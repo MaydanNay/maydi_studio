@@ -2,6 +2,7 @@ import { useState, useEffect, useLayoutEffect, useRef, type MouseEvent } from 'r
 import { motion } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
 import { ContactsHover } from './ContactsHover'
+import { SiteButton, SiteLink } from './SiteLink'
 import { navigate, usePath } from '../lib/nav'
 
 type NavbarProps = {
@@ -13,7 +14,7 @@ const links: { href: string; label: string; external?: boolean }[] = [
   { href: '#solution', label: 'Метод' },
   { href: '#how-it-works', label: 'Как работает' },
   { href: '/founders', label: 'Фаундеры' },
-  { href: '#cases', label: 'Кейсы' },
+  { href: '/projects', label: 'Проекты' },
   { href: '#ai-roaster', label: 'AI-прожарка' },
   { href: '#faq', label: 'FAQ' },
 ]
@@ -29,6 +30,9 @@ const STUDIO_GAP = 4
 
 const navLinkClass =
   'font-[family-name:var(--font-brand)] text-xs font-light tracking-tight text-white'
+
+const navBtnClass =
+  'site-header__nav-cta shrink-0 border border-white font-[family-name:var(--font-brand)] text-xs font-medium tracking-tight text-white'
 
 const studioTextClass =
   'whitespace-nowrap font-medium text-sm sm:text-base font-[family-name:var(--font-brand)] tracking-[-0.03em] text-white'
@@ -131,97 +135,126 @@ export function Navbar({ onBookCall }: NavbarProps) {
       />
 
       <header className="site-header-invert pointer-events-none fixed inset-x-0 top-0 z-50">
-        <nav className="relative mx-auto flex h-16 max-w-6xl items-center px-4 sm:px-6 lg:px-8">
+        <nav className="relative mx-auto flex h-16 w-full items-center px-5 md:h-[4.5rem] md:px-8">
           <div
-            className={`flex flex-1 items-center gap-6 transition-opacity duration-300 ${showNav ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
+            className={`flex flex-1 items-center transition-opacity duration-300 lg:hidden ${showNav ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
               }`}
           >
             <button
               type="button"
-              className="inline-flex text-white lg:hidden"
+              className="inline-flex text-white"
               onClick={() => setOpen((v) => !v)}
               aria-label={open ? 'Закрыть меню' : 'Открыть меню'}
               tabIndex={showNav ? 0 : -1}
             >
               {open ? <X size={20} /> : <Menu size={20} />}
             </button>
+          </div>
 
-            <ul className="hidden items-center gap-6 lg:flex">
-              {links.slice(0, 4).map((l) => (
-                <li key={l.href}>
-                  <a
+          <div
+            className={`hidden w-full grid-cols-4 items-center lg:grid ${showNav ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
+              } transition-opacity duration-300`}
+          >
+            <div className="col-span-2 grid grid-cols-2">
+              <div className="flex items-center justify-between pr-5 md:pr-6">
+                {links.slice(0, 2).map((l) => (
+                  <SiteLink
+                    key={l.href}
+                    hit="nav"
                     href={hrefFor(l.href)}
+                    label={l.label}
                     onClick={(e) => onNavClick(e, l.href)}
-                    {...(l.external ? { target: '_blank', rel: 'noreferrer' } : {})}
                     className={navLinkClass}
                     tabIndex={showNav ? 0 : -1}
-                  >
-                    {l.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
+                  />
+                ))}
+              </div>
+              <div className="flex items-center justify-between pr-10 md:pr-14">
+                {links.slice(2, 4).map((l) => (
+                  <SiteLink
+                    key={l.href}
+                    hit="nav"
+                    href={hrefFor(l.href)}
+                    label={l.label}
+                    onClick={(e) => onNavClick(e, l.href)}
+                    className={navLinkClass}
+                    tabIndex={showNav ? 0 : -1}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div className="col-span-2 grid grid-cols-2">
+              <div className="flex items-center justify-between pl-10 md:pl-14">
+                {links.slice(4, 6).map((l) => (
+                  <SiteLink
+                    key={l.href}
+                    hit="nav"
+                    href={hrefFor(l.href)}
+                    label={l.label}
+                    onClick={(e) => onNavClick(e, l.href)}
+                    className={navLinkClass}
+                    tabIndex={showNav ? 0 : -1}
+                  />
+                ))}
+              </div>
+              <div className="flex items-center justify-end gap-5 pl-5 md:gap-6 md:pl-6">
+                <SiteLink
+                  hit="nav"
+                  href={hrefFor(links[6].href)}
+                  label={links[6].label}
+                  onClick={(e) => onNavClick(e, links[6].href)}
+                  className={navLinkClass}
+                  tabIndex={showNav ? 0 : -1}
+                />
+                <ContactsHover variant="nav" />
+                <SiteButton
+                  hit="none"
+                  className={`${navBtnClass} ml-1 hidden sm:inline-flex md:ml-2`}
+                  onClick={onBookCall}
+                  tabIndex={showNav ? 0 : -1}
+                >
+                  Разбор
+                </SiteButton>
+              </div>
+            </div>
           </div>
 
           <SiteLogo scrolled={scrolled} />
 
-          <div
-            className={`flex flex-1 items-center justify-end gap-3 transition-opacity duration-300 ${showNav ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
-              }`}
-          >
-            <ul className="hidden items-center gap-6 lg:flex">
-              {links.slice(4).map((l) => (
-                <li key={l.href}>
-                  <a
-                    href={hrefFor(l.href)}
-                    onClick={(e) => onNavClick(e, l.href)}
-                    {...(l.external ? { target: '_blank', rel: 'noreferrer' } : {})}
-                    className={navLinkClass}
-                    tabIndex={showNav ? 0 : -1}
-                  >
-                    {l.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <ContactsHover variant="nav" placement="bottom" />
-            <button
-              type="button"
-              onClick={onBookCall}
-              className="hidden border border-white px-3 py-1.5 text-xs font-medium text-white sm:inline-flex"
-              tabIndex={showNav ? 0 : -1}
-            >
-              Разбор
-            </button>
-          </div>
+          <div className="flex flex-1 justify-end lg:hidden" aria-hidden />
         </nav>
 
         {open && (
           <div className="pointer-events-auto border-t border-white/30 lg:hidden">
             <ul className="flex flex-col px-4 py-3">
               {links.map((l) => (
-                <li key={l.href}>
-                  <a
+                <li key={l.href} className="py-2">
+                  <SiteLink
+                    hit="nav"
                     href={hrefFor(l.href)}
+                    label={l.label}
                     onClick={(e) => onNavClick(e, l.href)}
-                    {...(l.external ? { target: '_blank', rel: 'noreferrer' } : {})}
-                    className={`block py-3 ${navLinkClass}`}
-                  >
-                    {l.label}
-                  </a>
+                    className={navLinkClass}
+                    tabIndex={showNav ? 0 : -1}
+                  />
                 </li>
               ))}
-              <li className="space-y-2 pt-2 pb-1">
-                <button
-                  type="button"
+              <li className="py-2">
+                <ContactsHover variant="nav" className="w-full" />
+              </li>
+              <li className="pt-2 pb-1">
+                <SiteButton
+                  hit="default"
+                  className={`${navBtnClass} inline-flex w-full px-3 py-2.5 text-sm`}
                   onClick={() => {
                     setOpen(false)
                     onBookCall()
                   }}
-                  className="w-full border border-white px-3 py-2.5 text-sm font-medium text-white"
+                  tabIndex={showNav ? 0 : -1}
                 >
                   Забронировать разбор
-                </button>
+                </SiteButton>
               </li>
             </ul>
           </div>

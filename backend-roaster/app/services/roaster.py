@@ -239,13 +239,18 @@ class RoasterService:
         *,
         icp: IcpContext | None = None,
         mode: RoastMode = "standard",
+        image: str | None = None,
     ) -> RoastResponse:
         count = self.settings.roast_objection_count
-        source_type, source_label, content = await self._resolve_content(user_input)
+        source_type, source_label, content = await self._resolve_content(
+            user_input,
+            has_image=bool(image),
+        )
         icp_ctx = icp if icp and not icp.is_empty() else IcpContext()
 
         facts: OfferFacts | None = None
-        if self.settings.two_pass_enabled:
+        if self.settings.two_pass_enabled and not image:
+            # Vision creatives skip text-only fact pass
             facts = await self._extract_facts(
                 source_type=source_type,
                 source_label=source_label,
@@ -267,7 +272,11 @@ class RoasterService:
             icp_block=icp_ctx.as_prompt_block(),
             facts_block=facts.as_prompt_block()
             if facts
-            else "EXTRACTED_FACTS: (two-pass disabled - roast from source only)",
+            else (
+                "EXTRACTED_FACTS: (creative image attached - roast from visual + text)"
+                if image
+                else "EXTRACTED_FACTS: (two-pass disabled - roast from source only)"
+            ),
         )
 
         roast_model = self._model_for(mode, stage="roast")
@@ -290,6 +299,7 @@ class RoasterService:
                     user_prompt=prompt,
                     response_model=LlmRoastPayload,
                     model=roast_model,
+                    image=image,
                 )
                 objections = _normalize_objections(payload, count)
                 validate_objections_quality(objections)
@@ -379,10 +389,20 @@ class RoasterService:
         user_prompt: str,
         response_model: type[BaseModel],
         model: str,
+        image: str | None = None,
     ) -> dict[str, Any]:
-        messages = [
+        user_content: str | list[dict[str, Any]]
+        if image:
+            user_content = [
+                {"type": "text", "text": user_prompt},
+                {"type": "image_url", "image_url": {"url": image}},
+            ]
+        else:
+            user_content = user_prompt
+
+        messages: list[dict[str, Any]] = [
             {"role": "system", "content": system},
-            {"role": "user", "content": user_prompt},
+            {"role": "user", "content": user_content},
         ]
         try:
             completion = await self.client.beta.chat.completions.parse(
@@ -436,7 +456,7 @@ class RoasterService:
 
     async def _complete_json_object(
         self,
-        messages: list[dict[str, str]],
+        messages: list[dict[str, Any]],
         *,
         model: str,
     ) -> str:
@@ -473,15 +493,49 @@ class RoasterService:
             raise RoastError("LLM returned an empty response")
         return raw
 
-    async def _resolve_content(self, user_input: str) -> tuple[str, str, str]:
-        if looks_like_url(user_input):
+    async def _resolve_content(
+        self,
+        user_input: str,
+        *,
+        has_image: bool = False,
+    ) -> tuple[str, str, str]:
+        text = (user_input or "").strip()
+
+        if not text and has_image:
+            return (
+                "creative",
+                "Attached Creative",
+                (
+                    "Пользователь прикрепил креатив/изображение без текста. "
+                    "Прочитай визуал как рекламный оффер: headline, оффер, CTA, "
+                    "доказательства, цена, ЦА. Найди возражения ЛПР к конверсии."
+                ),
+            )
+
+        if looks_like_url(text):
             try:
-                safe_url = await normalize_url(user_input)
+                safe_url = await normalize_url(text)
                 page = await fetch_page_content(safe_url, self.settings)
             except UnsafeUrlError as exc:
                 raise RoastError(str(exc)) from exc
             except ScrapeError as exc:
                 raise RoastUpstreamError(str(exc), status_code=502) from exc
+            if has_image:
+                page = (
+                    page
+                    + "\n\n[Также прикреплён креатив/изображение — учитывай визуал "
+                    "вместе с лендингом.]"
+                )
+                return "url+creative", safe_url, page
             return "url", safe_url, page
 
-        return "offer_copy", "Direct Offer Copy", user_input
+        if has_image:
+            return (
+                "offer_copy+creative",
+                "Offer + Creative",
+                text
+                + "\n\n[Также прикреплён креатив/изображение — учитывай визуал "
+                "вместе с текстом оффера.]",
+            )
+
+        return "offer_copy", "Direct Offer Copy", text

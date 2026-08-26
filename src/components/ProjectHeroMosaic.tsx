@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useScroll } from 'framer-motion'
+import { isVideoSrc } from '../lib/media'
+import { ProjectMedia } from './ProjectMedia'
 
 type ProjectHeroMosaicProps = {
   src: string
@@ -42,6 +44,75 @@ export function ProjectHeroMosaic({
   overlay,
   titleSpread = false,
 }: ProjectHeroMosaicProps) {
+  const light = tone === 'light'
+
+  // Video cover — no mosaic canvas (needs a still frame)
+  if (isVideoSrc(src)) {
+    return (
+      <div className={`relative h-dvh min-h-[28rem] overflow-hidden ${light ? 'bg-[#f2f2f2]' : 'bg-[#0a0a0a]'}`}>
+        <ProjectMedia
+          src={src}
+          className="group absolute inset-0 z-[1]"
+          mediaClassName="h-full w-full object-cover"
+        />
+        <h1
+          className={`pointer-events-none absolute z-10 font-[family-name:var(--font-brand)] font-extrabold uppercase leading-[0.72] ${
+            light ? 'text-[#111111]' : 'text-[#ececec]'
+          } ${
+            titleSpread
+              ? 'inset-x-0 top-[38%] flex w-full -translate-y-1/2 items-center justify-between tracking-[-0.06em]'
+              : 'left-1/2 top-[40%] w-[96%] -translate-x-1/2 -translate-y-1/2 text-center tracking-[-0.04em]'
+          }`}
+          style={{ fontSize: `clamp(2.2rem, ${heroSize}, 12rem)` }}
+          aria-label={title}
+        >
+          {titleSpread
+            ? title.split('').map((letter, i) => (
+                <span key={`${letter}-${i}`} className="inline-block">
+                  {letter}
+                </span>
+              ))
+            : title}
+        </h1>
+        {overlay ? (
+          <img
+            src={overlay}
+            alt=""
+            className="pointer-events-none absolute left-1/2 top-[68%] z-[15] max-h-[min(58vh,520px)] w-auto max-w-[min(70vw,380px)] -translate-x-1/2 -translate-y-1/2 object-contain select-none"
+            draggable={false}
+          />
+        ) : null}
+        <div className="project-scroller z-30" aria-hidden>
+          <span
+            className={`mb-2 block font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.18em] ${
+              light ? 'text-[#111111]' : 'text-[#e8e8e8]'
+            }`}
+          >
+            {light ? '[ скролл ]' : 'Scroll'}
+          </span>
+          <div
+            className={`relative h-11 w-px overflow-hidden ${
+              light ? 'bg-[#111111]/25' : 'bg-white/25'
+            }`}
+          >
+            <div className={`project-scroller__bar ${light ? 'bg-[#111111]' : 'bg-[#e8e8e8]'}`} />
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  return <ProjectHeroMosaicImage {...{ src, title, heroSize, tone, overlay, titleSpread }} />
+}
+
+function ProjectHeroMosaicImage({
+  src,
+  title,
+  heroSize,
+  tone = 'dark',
+  overlay,
+  titleSpread = false,
+}: Omit<ProjectHeroMosaicProps, 'year' | 'role'>) {
   const trackRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const titleRef = useRef<HTMLHeadingElement>(null)

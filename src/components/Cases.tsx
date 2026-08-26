@@ -1,20 +1,29 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { motion } from 'framer-motion'
 import { navigate } from '../lib/nav'
-import { projects } from '../lib/projects'
-import { FadeUp, LineReveal, staggerItem } from './MotionText'
+import { useProjects } from '../context/ProjectsContext'
+import { FadeUp, LineReveal, motionViewport, staggerContainer, staggerItem } from './MotionText'
+import { ProjectMedia } from './ProjectMedia'
+import { SiteLink, SiteLinkText } from './SiteLink'
 
 export function Cases() {
+  const { homeProjects } = useProjects()
   const previewRef = useRef<HTMLDivElement>(null)
   const target = useRef({ x: 0, y: 0 })
   const pos = useRef({ x: 0, y: 0 })
   const size = useRef({ w: 360, h: 200 })
   const [hover, setHover] = useState<number | null>(null)
   const lastHover = useRef(0)
+  const hoverRef = useRef<number | null>(null)
+  hoverRef.current = hover
 
   useEffect(() => {
+    if (hover === null) return
+
     let frame = 0
+    let alive = true
     const tick = () => {
+      if (!alive || hoverRef.current === null) return
       pos.current.x += (target.current.x - pos.current.x) * 0.14
       pos.current.y += (target.current.y - pos.current.y) * 0.14
       const el = previewRef.current
@@ -24,8 +33,12 @@ export function Cases() {
       frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  }, [])
+
+    return () => {
+      alive = false
+      cancelAnimationFrame(frame)
+    }
+  }, [hover])
 
   const movePreview = (clientX: number, clientY: number, snap = false) => {
     const { w, h } = size.current
@@ -44,9 +57,13 @@ export function Cases() {
     navigate(`/projects/${slug}`)
   }
 
+  const fallback = homeProjects[0]
+  const previewProject =
+    hover !== null ? homeProjects[hover] : homeProjects[lastHover.current] ?? fallback
+
   return (
     <section
-      id="cases"
+      id="projects"
       className="section-shell relative"
       onMouseMove={(e) => movePreview(e.clientX, e.clientY)}
       onMouseLeave={() => setHover(null)}
@@ -57,30 +74,31 @@ export function Cases() {
         <header className="mb-10 flex items-end justify-between gap-6 pr-5 md:mb-14 md:pr-8">
           <h2 className="w-[50vw] pl-5 font-sans text-[clamp(1.6rem,4.2vw,3.15rem)] font-medium uppercase leading-[1.05] tracking-[0.04em] text-[#111111] md:pl-8">
             <LineReveal delay={0.05} className="block">
-              Что мы
-            </LineReveal>
-            <LineReveal delay={0.14} className="block w-full text-right">
-              построили
+              Проекты
             </LineReveal>
           </h2>
           <FadeUp delay={0.22} y={8}>
-            <p className="pb-1 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.14em] text-[#6b6b6b]">
-              26©
-            </p>
+            <SiteLink
+              href="/projects"
+              hit="default"
+              label="Все проекты →"
+              className="pb-1 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.14em] text-[#6b6b6b]"
+              onClick={(e) => {
+                e.preventDefault()
+                navigate('/projects')
+              }}
+            />
           </FadeUp>
         </header>
 
         <motion.div
           initial="hidden"
           whileInView="show"
-          viewport={{ once: true, amount: 0.1 }}
-          variants={{
-            hidden: {},
-            show: { transition: { staggerChildren: 0.1, delayChildren: 0.06 } },
-          }}
-          className="mx-auto w-full max-w-[1400px] border-t border-[#111111] px-5 md:px-8"
+          viewport={motionViewport}
+          variants={staggerContainer}
+          className="w-full border-t border-[#111111]"
         >
-          {projects.map((project, i) => (
+          {homeProjects.map((project, i) => (
             <motion.a
               key={project.slug}
               variants={staggerItem}
@@ -93,51 +111,43 @@ export function Cases() {
                 lastHover.current = i
                 setHover(i)
               }}
-              className="group grid grid-cols-1 gap-2 border-b border-[#111111] py-6 md:grid-cols-12 md:items-baseline md:gap-4 md:py-9"
+              className="group grid w-full grid-cols-1 gap-y-2 border-b border-[#111111] px-5 py-6 md:grid-cols-4 md:items-baseline md:gap-x-8 md:px-8 md:py-9"
             >
-              <span className="font-sans text-[clamp(1.35rem,2.6vw,2.15rem)] font-medium uppercase leading-[1.1] tracking-[0.04em] text-[#111111] transition-opacity duration-300 group-hover:opacity-45 md:col-span-4">
-                {project.name}
+              <span className="inline-flex font-sans text-[clamp(1.35rem,2.6vw,2.15rem)] font-medium uppercase leading-[1.1] tracking-[0.04em] text-[#111111] md:col-start-1">
+                <SiteLinkText label={project.name} />
               </span>
-              <span className="font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.12em] text-[#6b6b6b] md:col-span-3">
-                {project.tag}
+              <span className="inline-flex font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.12em] text-[#6b6b6b] md:col-start-2">
+                <SiteLinkText label={project.tag} />
               </span>
-              <span className="font-sans text-[12px] font-medium uppercase leading-[1.5] tracking-[0.06em] text-[#111111] md:col-span-5 md:text-right md:text-[13px]">
-                {project.blurb}
+              <span className="inline-flex font-sans text-[12px] font-medium uppercase leading-[1.5] tracking-[0.06em] text-[#111111] md:col-span-2 md:col-start-3 md:justify-end md:text-right md:text-[13px]">
+                <SiteLinkText label={project.blurb} />
               </span>
             </motion.a>
           ))}
         </motion.div>
-
-        <FadeUp delay={0.1}>
-          <a
-            href="https://maydi.net"
-            target="_blank"
-            rel="noreferrer"
-            className="mt-8 inline-flex px-5 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.14em] text-[#111111] transition-opacity hover:opacity-60 md:px-8"
-          >
-            все проекты({projects.length})
-          </a>
-        </FadeUp>
       </div>
 
-      <div
-        ref={previewRef}
-        className={`pointer-events-none fixed top-0 left-0 z-40 hidden overflow-hidden border border-[#111111] bg-[#111111] will-change-transform md:block ${
-          hover === null ? 'opacity-0' : 'opacity-100'
-        }`}
-        style={{
-          width: hover !== null ? projects[hover].preview.w : projects[lastHover.current].preview.w,
-          height: hover !== null ? projects[hover].preview.h : projects[lastHover.current].preview.h,
-          transition: 'opacity 0.22s ease, width 0.22s ease, height 0.22s ease',
-        }}
-        aria-hidden
-      >
-        <img
-          src={hover !== null ? projects[hover].hero : projects[lastHover.current].hero}
-          alt=""
-          className="h-full w-full object-cover"
-        />
-      </div>
+      {previewProject ? (
+        <div
+          ref={previewRef}
+          className={`pointer-events-none fixed top-0 left-0 z-40 hidden overflow-hidden border border-[#111111] bg-[#111111] will-change-transform md:block ${
+            hover === null ? 'opacity-0' : 'opacity-100'
+          }`}
+          style={{
+            width: previewProject.preview.w,
+            height: previewProject.preview.h,
+            transition: 'opacity 0.22s ease, width 0.22s ease, height 0.22s ease',
+          }}
+          aria-hidden
+        >
+          <ProjectMedia
+            src={previewProject.hero}
+            className="group h-full w-full"
+            mediaClassName="h-full w-full object-cover"
+            controllable={false}
+          />
+        </div>
+      ) : null}
     </section>
   )
 }

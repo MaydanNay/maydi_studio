@@ -1,5 +1,6 @@
 import { HeroAgentVision } from './HeroAgentVision'
-import { Reveal, SectionShell } from './SectionShell'
+import { Reveal } from './MotionText'
+import { SectionShell } from './SectionShell'
 
 export function HowItWorks() {
   return (

@@ -214,7 +214,7 @@ export function HeroAgentVision() {
 
                 {/* Подпись */}
                 <p className="max-w-[220px] text-center font-sans text-[11px] leading-[1.55] text-[#888]">
-                  Даже наш собственный сайт проходит тот же честный тест — без поблажек.
+                  Даже наш собственный сайт проходит тот же честный тест- без поблажек.
                 </p>
 
                 {/* Декоративная линия прогресса */}
@@ -245,7 +245,7 @@ export function HeroAgentVision() {
                   <p className="safari-status__label">mimora · итог разбора</p>
                   <span className="safari-status__badge safari-status__badge--ok">DONE</span>
                 </div>
-                <p className="safari-status__text">1 OK · 4 к доработке — и это наш собственный сайт.</p>
+                <p className="safari-status__text">1 OK · 4 к доработке- и это наш собственный сайт.</p>
               </motion.div>
             ) : (
               <motion.div

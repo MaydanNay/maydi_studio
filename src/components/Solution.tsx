@@ -2,24 +2,28 @@ import { useEffect, useRef, useState } from 'react'
 import { motion, useScroll, useTransform, useInView } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
 import { HeroAgentVision } from './HeroAgentVision'
-import { LineReveal, WordReveal, staggerItem } from './MotionText'
+import { SiteLinkText } from './SiteLink'
+import { LineReveal, WordReveal, staggerContainer, staggerItem, motionEase, motionViewport } from './MotionText'
 
 const steps = [
   {
     title: 'Сборка воронки',
-    body: 'Сайт и воронка за 7-10 дней - без шаблонов.',
+    body: ['Сайт и воронка за 7-10 дней -', 'без шаблонов.'],
   },
   {
     title: 'AI-фокус-группа',
-    body: '100 AI-респондентов в mimora - с профилем вашей ЦА.',
+    body: ['100 AI-респондентов', 'в mimora\u00A0-', 'с профилем вашей ЦА.'],
   },
   {
     title: 'Стресс-тест',
-    body: 'Убираем возражения - потом открываем трафик.',
+    body: ['Убираем возражения\u00A0-', 'потом открываем трафик.'],
   },
   {
     title: 'Запуск с уверенностью',
-    body: 'Трафик идёт только на версию, которая уже прошла проверку — без слепых A/B на живых деньгах.',
+    body: [
+      'Трафик идёт только на версию, которая уже прошла проверку -',
+      'без слепых A/B на живых деньгах.',
+    ],
   },
 ]
 
@@ -31,27 +35,22 @@ function PreviewPin() {
     target: trackRef,
     offset: ['start start', 'end end'],
   })
-  // Анимация окна — не трогаем
+  // Анимация окна- не трогаем
   const scale = useTransform(scrollYProgress, [0, 0.68, 0.86], [fromScale, 1, 1])
   // Текст «Как это работает»: плавно проваливается вниз и исчезает
   const textOpacity = useTransform(scrollYProgress, [0, 0.14], [1, 0])
   const textY = useTransform(scrollYProgress, [0, 0.14], [0, 80])
 
-  // Caption: большой внизу → уменьшается → поднимается → фиксируется → исчезает за окном
+  // Caption: поднимается и исчезает за окном
   const captionFontSize = useTransform(
     scrollYProgress,
     [0, 0.24],
-    ['clamp(1.1rem,2.2vw,1.7rem)', 'clamp(0.58rem,0.72vw,0.68rem)'],
+    ['clamp(0.75rem,1.15vw,0.875rem)', 'clamp(0.625rem,0.85vw,0.75rem)'],
   )
   // Поднимается вверх пока уменьшается, потом стоит на месте
   const captionY = useTransform(scrollYProgress, [0, 0.24, 0.42], [0, -60, -60])
-  // Исчезает позже — когда окно уже почти на весь экран
+  // Исчезает позже- когда окно уже почти на весь экран
   const captionOpacity = useTransform(scrollYProgress, [0.28, 0.42], [1, 0])
-  const captionLetterSpacing = useTransform(
-    scrollYProgress,
-    [0, 0.24],
-    ['0.02em', '0.13em'],
-  )
 
   // Entrance-анимация: срабатывает когда блок входит во viewport
   const isInView = useInView(trackRef, { once: true, margin: '-10% 0px' })
@@ -68,7 +67,7 @@ function PreviewPin() {
       <div className="sticky top-0 z-10 flex h-dvh w-full flex-col px-3 pb-3 pt-16 md:px-6 md:pb-5">
         <div className="page-columns" aria-hidden />
 
-        {/* «Как это работает» — исчезает быстро при скролле */}
+        {/* «Как это работает»- исчезает быстро при скролле */}
         <motion.div
           ref={labelRef}
           style={{ opacity: textOpacity, y: textY }}
@@ -78,12 +77,12 @@ function PreviewPin() {
             href="https://mimora.io"
             target="_blank"
             rel="noreferrer"
-            initial={{ opacity: 0, y: -16 }}
-            animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: -16 }}
-            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
-            className="group flex items-center gap-3 font-sans text-[clamp(1.6rem,4.2vw,3.15rem)] font-medium uppercase leading-[1.05] tracking-[0.04em] text-[#111111] hover:opacity-70 transition-opacity"
+            initial={{ opacity: 0, y: -22, skewX: 3, filter: 'blur(8px)' }}
+            animate={isInView ? { opacity: 1, y: 0, skewX: 0, filter: 'blur(0px)' } : { opacity: 0, y: -22, skewX: 3, filter: 'blur(8px)' }}
+            transition={{ duration: 0.78, ease: motionEase, delay: 0.1 }}
+            className="site-link site-link--hit group flex items-center gap-3 font-sans text-[clamp(1.6rem,4.2vw,3.15rem)] font-medium uppercase leading-[1.05] tracking-[0.16em] text-[#111111]"
           >
-            Как это работает
+            <SiteLinkText alwaysWide label="Как это работает" />
             <ArrowUpRight
               className="h-6 w-6 md:h-10 md:w-10 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"
               strokeWidth={1.5}
@@ -91,24 +90,20 @@ function PreviewPin() {
           </motion.a>
         </motion.div>
 
-        {/* Caption — ОТДЕЛЬНЫЙ контейнер: стартует ниже заголовка, уменьшается, поднимается, фиксируется, потом исчезает */}
         <motion.div
           style={{ opacity: captionOpacity, y: captionY }}
-          className="absolute left-0 right-0 top-[8.5rem] z-[6] flex w-full justify-center px-5"
+          className="absolute inset-x-0 top-[8.5rem] z-[6] w-full px-5 md:px-8"
         >
           <motion.p
-            initial={{ opacity: 0, y: -6 }}
-            animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: -6 }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1], delay: 0.22 }}
-            style={{
-              fontSize: captionFontSize,
-              letterSpacing: captionLetterSpacing,
-            }}
-            className="max-w-[720px] text-center font-[family-name:var(--font-jetbrains)] font-medium uppercase leading-[1.4] text-[#6b6b6b]"
+            initial={{ opacity: 0, y: -10, skewY: 1.5, filter: 'blur(6px)' }}
+            animate={isInView ? { opacity: 1, y: 0, skewY: 0, filter: 'blur(0px)' } : { opacity: 0, y: -10, skewY: 1.5, filter: 'blur(6px)' }}
+            transition={{ duration: 0.72, ease: motionEase, delay: 0.22 }}
+            style={{ fontSize: captionFontSize }}
+            className="mx-auto w-full text-center font-[family-name:var(--font-jetbrains)] font-normal uppercase leading-[1.5] tracking-[0.14em] text-[#6b6b6b] md:w-1/2"
           >
-            <span className="mr-1.5 text-[#C4846A]" aria-hidden>►</span>
-            Это реальный разбор нашего сайта mimora.io.
-            {' '}Так AI видит любой лендинг, включая наш.
+            <span className="block">Это реальный разбор нашего сайта mimora.io.</span>
+            <span className="block">Так AI видит любой лендинг,</span>
+            <span className="block">включая наш.</span>
           </motion.p>
         </motion.div>
 
@@ -129,8 +124,8 @@ export function Solution() {
       <section id="solution" className="section-shell relative">
         <div className="page-columns" aria-hidden />
 
-        <div className="relative z-10 mx-auto flex w-full max-w-[1400px] flex-col px-5 py-20 md:px-8 md:py-28">
-          <header className="mx-auto mb-12 max-w-[36rem] text-center md:mb-16">
+        <div className="relative z-10 w-full py-20 md:py-28">
+          <header className="mx-auto mb-12 max-w-[36rem] px-5 text-center md:mb-16 md:px-8">
             <h2 className="font-sans text-[clamp(1.6rem,4.2vw,3.15rem)] font-medium uppercase leading-[1.05] tracking-[0.04em] text-[#111111]">
               <LineReveal delay={0.05}>Тест до первого клика</LineReveal>
             </h2>
@@ -146,24 +141,25 @@ export function Solution() {
           <motion.div
             initial="hidden"
             whileInView="show"
-            viewport={{ once: true, amount: 0.15 }}
-            variants={{
-              hidden: {},
-              show: { transition: { staggerChildren: 0.1, delayChildren: 0.1 } },
-            }}
-            className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+            viewport={motionViewport}
+            variants={staggerContainer}
+            className="page-grid w-full gap-y-3 md:gap-y-0"
           >
             {steps.map((step) => (
               <motion.article
                 key={step.title}
                 variants={staggerItem}
-                className="flex min-h-[220px] flex-col justify-between border border-[#111111] bg-[#f3f3f3] p-5 md:aspect-square md:min-h-0 md:p-6"
+                className="mx-5 flex min-h-[220px] flex-col justify-between border border-[#111111] bg-[#f3f3f3] p-5 md:mx-3 md:aspect-square md:min-h-0 md:p-6"
               >
                 <h3 className="font-sans text-[clamp(1rem,1.6vw,1.25rem)] font-medium uppercase leading-[1.15] tracking-[0.04em] text-[#111111]">
                   {step.title}
                 </h3>
                 <p className="font-sans text-[12px] font-medium uppercase leading-[1.7] tracking-[0.06em] text-[#111111] md:text-[13px]">
-                  {step.body}
+                  {step.body.map((line) => (
+                    <span key={line} className="block">
+                      {line}
+                    </span>
+                  ))}
                 </p>
               </motion.article>
             ))}

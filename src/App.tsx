@@ -7,19 +7,23 @@ import { Problem } from './components/Problem'
 import { Solution } from './components/Solution'
 import { Founders } from './components/Founders'
 import { Cases } from './components/Cases'
+import { ProjectsIndex } from './components/ProjectsIndex'
 import { ProjectPage } from './components/ProjectPage'
 import { AiRoaster } from './components/AiRoaster'
 import { Faq } from './components/Faq'
 import { FooterCta } from './components/FooterCta'
 import { LeadModal } from './components/LeadModal'
+import { AdminPanel } from './components/admin/AdminPanel'
 import type { LeadContext } from './lib/leads'
 import { navigate, usePath } from './lib/nav'
-import { getProject } from './lib/projects'
+import { useProjects } from './context/ProjectsContext'
 import { SiteGrain } from './components/SiteGrain'
 
 export default function App() {
   const path = usePath()
+  const { getProject } = useProjects()
   const [loading, setLoading] = useState(true)
+  const [heroRevealed, setHeroRevealed] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
   const [leadContext, setLeadContext] = useState<LeadContext | null>(null)
 
@@ -35,19 +39,21 @@ export default function App() {
 
   const isHome = path === '/'
   const isFounders = path === '/founders'
-  const onProjectRoute = path === '/projects' || path.startsWith('/projects/')
-  const projectSlug = path.startsWith('/projects/')
-    ? decodeURIComponent(path.slice('/projects/'.length))
+  const isAdmin = path === '/admin'
+  const isProjectsIndex = path === '/projects'
+  const onProjectRoute = path.startsWith('/projects/')
+  const projectSlug = onProjectRoute
+    ? decodeURIComponent(path.slice('/projects/'.length)).replace(/\/$/, '')
     : ''
   const project = projectSlug ? getProject(projectSlug) : null
 
   useEffect(() => {
-    if (onProjectRoute && !project) navigate('/#cases')
+    if (onProjectRoute && !project) navigate('/projects')
   }, [onProjectRoute, project])
 
   useEffect(() => {
     if (!isHome || !window.location.hash) {
-      window.scrollTo(0, 0)
+      if (!isHome) window.scrollTo(0, 0)
       return
     }
     const hash = window.location.hash
@@ -57,20 +63,39 @@ export default function App() {
     return () => window.clearTimeout(id)
   }, [isHome, path])
 
+  if (isAdmin) {
+    return (
+      <>
+        <SiteCursor />
+        <AdminPanel />
+      </>
+    )
+  }
+
   return (
     <>
       <SiteCursor />
-      {loading && <PageLoader onComplete={() => setLoading(false)} />}
+      {loading && (
+        <PageLoader
+          onReveal={() => setHeroRevealed(true)}
+          onComplete={() => setLoading(false)}
+        />
+      )}
       <div className="blueprint min-h-screen text-[#111111]">
         <Navbar onBookCall={() => openModal({ source: 'booking' })} />
         <main>
           {isFounders ? (
             <Founders />
+          ) : isProjectsIndex ? (
+            <ProjectsIndex onBookCall={() => openModal({ source: 'footer' })} />
           ) : project ? (
             <ProjectPage key={project.slug} project={project} />
           ) : onProjectRoute ? null : (
             <>
-              <Hero onBookCall={() => openModal({ source: 'booking' })} />
+              <Hero
+                revealed={heroRevealed}
+                onBookCall={() => openModal({ source: 'booking' })}
+              />
               <Problem />
               <Solution />
               <Cases />

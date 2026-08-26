@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { X, Loader2 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { captureLead, type LeadContext } from '../lib/leads'
+import { SiteLink } from './SiteLink'
+import { motionEase } from './MotionText'
 
 type LeadModalProps = {
   open: boolean
@@ -35,166 +37,188 @@ export function LeadModal({ open, onClose, context }: LeadModalProps) {
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="lead-modal fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8">
           <motion.div
-            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+            className="absolute inset-0 bg-[#111111]/45"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.28, ease: motionEase }}
             onClick={onClose}
           />
+
           <motion.div
             role="dialog"
             aria-modal="true"
             aria-labelledby="lead-modal-title"
-            className="relative w-full max-w-xl border border-zinc-800 bg-zinc-950 p-8 sm:p-10"
-            initial={{ opacity: 0, y: 16, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.98 }}
-            transition={{ duration: 0.2 }}
+            className="lead-modal__panel relative w-full max-w-xl overflow-hidden border border-[#111111] bg-[#f2f2f2] text-[#111111]"
+            initial={{ opacity: 0, y: 28, skewY: 1.2, filter: 'blur(8px)' }}
+            animate={{ opacity: 1, y: 0, skewY: 0, filter: 'blur(0px)' }}
+            exit={{ opacity: 0, y: 16, filter: 'blur(4px)' }}
+            transition={{ duration: 0.45, ease: motionEase }}
           >
-            <button
-              type="button"
-              onClick={onClose}
-              className="absolute right-5 top-5 text-zinc-500 transition-colors hover:text-zinc-50 focus:outline-none focus-visible:ring-1 focus-visible:ring-zinc-50"
-              aria-label="Закрыть"
-            >
-              <X size={20} />
-            </button>
+            <div className="page-columns pointer-events-none absolute inset-0 opacity-50" aria-hidden />
+            <div className="lead-modal__grain pointer-events-none absolute inset-0" aria-hidden />
 
-            <p className="mb-4 font-mono text-xs uppercase tracking-[0.2em] text-zinc-500">
-              {fromRoast ? 'Post-Roast · Strategic Call' : 'Strategic Call'}
-            </p>
-            <h2
-              id="lead-modal-title"
-              className="mb-3 max-w-md text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl"
-            >
-              {fromRoast
-                ? 'Разберём эти возражения на созвоне'
-                : 'Забронировать стратегический разбор'}
-            </h2>
-            <p className="mb-6 text-base leading-relaxed text-zinc-400">
-              {fromRoast
-                ? '15 минут с фаундерами. Принесём план, как закрыть дыры из AI-аудита до запуска трафика.'
-                : '15 минут с фаундерами. Разберём ваш оффер, воронку и точки слива бюджета.'}
-            </p>
-
-            {fromRoast && context?.objectionTitles && context.objectionTitles.length > 0 && (
-              <div className="mb-6 border border-zinc-800 bg-zinc-900/50 p-4">
-                <p className="mb-2 font-mono text-[10px] uppercase tracking-wider text-zinc-600">
-                  roast attached · {context.roastSource || 'offer'}
+            <div className="relative z-10 px-5 py-7 md:px-8 md:py-9">
+              <div className="mb-8 flex items-start justify-between gap-6">
+                <p className="font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.2em] text-[#6b6b6b]">
+                  {fromRoast ? 'Post-Roast · Strategic Call' : 'Strategic Call'}
                 </p>
-                <ul className="space-y-1.5">
-                  {context.objectionTitles.map((title, i) => (
-                    <li key={title} className="font-mono text-xs text-zinc-400">
-                      {String(i + 1).padStart(2, '0')} · {title}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            <form
-              className="space-y-5"
-              onSubmit={(e) => {
-                e.preventDefault()
-                const form = e.currentTarget
-                const data = new FormData(form)
-                const name = String(data.get('name') || '').trim()
-                const contact = String(data.get('contact') || '').trim()
-                if (!name || !contact) return
-
-                setSubmitting(true)
-                setError(null)
-                void captureLead({
-                  name,
-                  contact,
-                  source: context?.source || 'booking',
-                  roast_source: context?.roastSource,
-                  objection_titles: context?.objectionTitles,
-                  niche: context?.niche,
-                  buyer_role: context?.buyerRole,
-                })
-                  .then(() => onClose())
-                  .catch(() => {
-                    setError('Не удалось отправить. Напишите напрямую в Telegram.')
-                  })
-                  .finally(() => setSubmitting(false))
-              }}
-            >
-              <div>
-                <label
-                  htmlFor="lead-name"
-                  className="mb-2 block font-mono text-xs uppercase tracking-wider text-zinc-500"
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="shrink-0 text-[#6b6b6b] transition-opacity hover:opacity-55 focus:outline-none"
+                  aria-label="Закрыть"
                 >
-                  Имя
-                </label>
-                <input
-                  id="lead-name"
-                  name="name"
-                  required
-                  disabled={submitting}
-                  placeholder="Майдан"
-                  className="w-full border border-zinc-800 bg-zinc-900 px-4 py-3.5 text-base text-zinc-50 placeholder:text-zinc-600 transition-colors focus:border-zinc-500 focus:outline-none disabled:opacity-60"
-                />
+                  <X size={18} strokeWidth={1.5} />
+                </button>
               </div>
-              <div>
-                <label
-                  htmlFor="lead-contact"
-                  className="mb-2 block font-mono text-xs uppercase tracking-wider text-zinc-500"
-                >
-                  Telegram / WhatsApp
-                </label>
-                <input
-                  id="lead-contact"
-                  name="contact"
-                  required
-                  disabled={submitting}
-                  placeholder="@MaydanMR / +77024383624"
-                  className="w-full border border-zinc-800 bg-zinc-900 px-4 py-3.5 text-base text-zinc-50 placeholder:text-zinc-600 transition-colors focus:border-zinc-500 focus:outline-none disabled:opacity-60"
-                />
-              </div>
-              {error && (
-                <p className="font-mono text-xs text-zinc-400" role="alert">
-                  {error}
-                </p>
+
+              <h2
+                id="lead-modal-title"
+                className="mb-4 max-w-[18ch] font-sans text-[clamp(1.45rem,3.4vw,2.15rem)] font-medium uppercase leading-[1.05] tracking-[0.04em] text-[#111111]"
+              >
+                {fromRoast
+                  ? 'Разберём эти возражения на созвоне'
+                  : 'Забронировать стратегический разбор'}
+              </h2>
+              <p className="mb-8 max-w-[34rem] font-sans text-[12px] font-medium uppercase leading-[1.7] tracking-[0.06em] text-[#111111] md:text-[13px]">
+                {fromRoast
+                  ? '15 минут с фаундерами. Принесём план, как закрыть дыры из AI-аудита до запуска трафика.'
+                  : '15 минут с фаундерами. Разберём ваш оффер, воронку и точки слива бюджета.'}
+              </p>
+
+              {fromRoast && context?.objectionTitles && context.objectionTitles.length > 0 && (
+                <div className="mb-8 border border-[#111111] bg-[#f2f2f2] p-4 md:p-5">
+                  <p className="mb-3 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.16em] text-[#6b6b6b]">
+                    roast attached · {context.roastSource || 'offer'}
+                  </p>
+                  <ul className="flex flex-col gap-2">
+                    {context.objectionTitles.map((title, i) => (
+                      <li
+                        key={title}
+                        className="font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em] text-[#111111]"
+                      >
+                        {String(i + 1).padStart(2, '0')} · {title}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
-              <button
-                type="submit"
-                disabled={submitting}
-                className="inline-flex w-full items-center justify-center gap-2 bg-zinc-50 px-5 py-4 text-base font-medium text-zinc-950 transition-colors hover:bg-zinc-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-50 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 disabled:opacity-60"
-              >
-                {submitting ? (
-                  <>
-                    <Loader2 size={18} className="animate-spin" />
-                    Отправка...
-                  </>
-                ) : (
-                  'Отправить заявку'
-                )}
-              </button>
-            </form>
 
-            <p className="mt-6 border-t border-zinc-800 pt-5 font-mono text-xs leading-relaxed text-zinc-600">
-              Или напрямую:{' '}
-              <a
-                href="https://t.me/MaydanMR"
-                target="_blank"
-                rel="noreferrer"
-                className="text-zinc-400 transition-colors hover:text-zinc-50"
+              <form
+                className="flex flex-col gap-7"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  const form = e.currentTarget
+                  const data = new FormData(form)
+                  const name = String(data.get('name') || '').trim()
+                  const contact = String(data.get('contact') || '').trim()
+                  if (!name || !contact) return
+
+                  setSubmitting(true)
+                  setError(null)
+                  void captureLead({
+                    name,
+                    contact,
+                    source: context?.source || 'booking',
+                    roast_source: context?.roastSource,
+                    objection_titles: context?.objectionTitles,
+                    niche: context?.niche,
+                    buyer_role: context?.buyerRole,
+                  })
+                    .then(() => onClose())
+                    .catch(() => {
+                      setError('Не удалось отправить. Напишите напрямую в Telegram.')
+                    })
+                    .finally(() => setSubmitting(false))
+                }}
               >
-                @MaydanMR
-              </a>
-              {' · '}
-              <a
-                href="https://t.me/chmahustle"
-                target="_blank"
-                rel="noreferrer"
-                className="text-zinc-400 transition-colors hover:text-zinc-50"
-              >
-                @chmahustle
-              </a>
-            </p>
+                <div>
+                  <label
+                    htmlFor="lead-name"
+                    className="mb-3 block font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.16em] text-[#6b6b6b]"
+                  >
+                    Имя
+                  </label>
+                  <div className="border-b border-[#111111] pb-3">
+                    <input
+                      id="lead-name"
+                      name="name"
+                      required
+                      disabled={submitting}
+                      placeholder="Майдан"
+                      className="w-full bg-transparent font-sans text-[14px] text-[#111111] placeholder:text-[#111111]/35 focus:outline-none disabled:opacity-50 md:text-[15px]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="lead-contact"
+                    className="mb-3 block font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.16em] text-[#6b6b6b]"
+                  >
+                    Telegram / WhatsApp
+                  </label>
+                  <div className="border-b border-[#111111] pb-3">
+                    <input
+                      id="lead-contact"
+                      name="contact"
+                      required
+                      disabled={submitting}
+                      placeholder="@MaydanMR / +77024383624"
+                      className="w-full bg-transparent font-sans text-[14px] text-[#111111] placeholder:text-[#111111]/35 focus:outline-none disabled:opacity-50 md:text-[15px]"
+                    />
+                  </div>
+                </div>
+
+                {error && (
+                  <p
+                    className="font-[family-name:var(--font-jetbrains)] text-[11px] leading-relaxed text-[#8a3a3a]"
+                    role="alert"
+                  >
+                    {error}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="inline-flex w-full items-center justify-center gap-2 bg-[#111111] px-4 py-3.5 text-[12px] font-medium uppercase tracking-[0.08em] text-[#f2f2f2] transition-opacity hover:opacity-80 focus:outline-none disabled:opacity-50"
+                >
+                  {submitting ? (
+                    <>
+                      <Loader2 size={15} className="animate-spin" strokeWidth={1.5} />
+                      Отправка…
+                    </>
+                  ) : (
+                    'Отправить заявку'
+                  )}
+                </button>
+              </form>
+
+              <p className="mt-8 border-t border-[#111111] pt-5 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase leading-relaxed tracking-[0.12em] text-[#6b6b6b]">
+                Или напрямую:{' '}
+                <SiteLink
+                  href="https://t.me/MaydanMR"
+                  target="_blank"
+                  rel="noreferrer"
+                  hit="none"
+                  label="@MaydanMR"
+                  className="text-[#111111]"
+                />
+                {' · '}
+                <SiteLink
+                  href="https://t.me/chmahustle"
+                  target="_blank"
+                  rel="noreferrer"
+                  hit="none"
+                  label="@chmahustle"
+                  className="text-[#111111]"
+                />
+              </p>
+            </div>
           </motion.div>
         </div>
       )}

@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type DragEvent } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Loader2, X, Plus, Paperclip } from 'lucide-react'
+import { Loader2, X, Plus } from 'lucide-react'
 import type { LeadContext } from '../lib/leads'
 import { loadRoastSession, saveRoastSession } from '../lib/roastStorage'
 import { RoastResultModal } from './RoastResultModal'
-import { LineReveal, WordReveal } from './MotionText'
+import { WordReveal, Reveal } from './MotionText'
+import { SiteLinkText } from './SiteLink'
 
 type RoastObjection = {
   id: string
@@ -120,14 +121,19 @@ async function roastOffer(
   signal: AbortSignal,
   icp?: IcpContext,
   mode: 'standard' | 'wow' = 'standard',
+  imageDataUrl?: string | null,
 ): Promise<RoastResponse> {
   const body: {
     input: string
     icp?: IcpContext
     mode: 'standard' | 'wow'
+    image?: string
   } = { input, mode }
   if (icp && (icp.niche || icp.buyer_role || icp.avg_check)) {
     body.icp = icp
+  }
+  if (imageDataUrl) {
+    body.image = imageDataUrl
   }
 
   let res: Response
@@ -154,6 +160,9 @@ async function roastOffer(
       const payload = (await res.json()) as { detail?: unknown }
       if (typeof payload.detail === 'string' && payload.detail.trim()) {
         detail = `error // ${payload.detail}`
+      } else if (Array.isArray(payload.detail)) {
+        const first = payload.detail[0] as { msg?: string } | undefined
+        if (first?.msg) detail = `error // ${first.msg}`
       }
     } catch {
       // keep default
@@ -171,11 +180,20 @@ async function roastOffer(
   }
 
   return {
-    source: String(data.source ?? input),
+    source: String(data.source ?? (input || 'Attached Creative')),
     objections,
     mode: data.mode === 'wow' ? 'wow' : 'standard',
     engine: data.engine ? String(data.engine) : undefined,
   }
+}
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result ?? ''))
+    reader.onerror = () => reject(reader.error ?? new Error('Не удалось прочитать файл'))
+    reader.readAsDataURL(file)
+  })
 }
 
 function slugFromSource(source: string): string {
@@ -308,7 +326,7 @@ function BuyerRoleSelect({
         </span>
       </button>
 
-      {/* Список — открывается ВВЕРХ */}
+      {/* Список- открывается ВВЕРХ */}
       <AnimatePresence>
         {open && (
           <motion.ul
@@ -350,9 +368,141 @@ function BuyerRoleSelect({
   )
 }
 
+function RoastFileAttachRow({
+  id,
+  disabled,
+  file,
+  dragOver,
+  onDragEnter,
+  onDragOver,
+  onDragLeave,
+  onDrop,
+  onPick,
+  onClear,
+}: {
+  id: string
+  disabled?: boolean
+  file: File | null
+  dragOver: boolean
+  onDragEnter: (e: DragEvent) => void
+  onDragOver: (e: DragEvent) => void
+  onDragLeave: (e: DragEvent) => void
+  onDrop: (e: DragEvent) => void
+  onPick: (file: File) => void
+  onClear: () => void
+}) {
+  const inputRef = useRef<HTMLInputElement>(null)
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!file) {
+      setPreviewUrl(null)
+      return
+    }
+    const url = URL.createObjectURL(file)
+    setPreviewUrl(url)
+    return () => URL.revokeObjectURL(url)
+  }, [file])
+
+  const clearFile = () => {
+    onClear()
+    if (inputRef.current) inputRef.current.value = ''
+  }
+
+  const sizeLabel = file
+    ? file.size >= 1024 * 1024
+      ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
+      : `${Math.max(1, Math.round(file.size / 1024))} KB`
+    : ''
+
+  const shortName = file
+    ? file.name.length > 28
+      ? `${file.name.slice(0, 18)}…${file.name.slice(-6)}`
+      : file.name
+    : ''
+
+  return (
+    <div
+      className={`roast-attach-row${dragOver ? ' roast-attach-row--drag' : ''}${file ? ' roast-attach-row--filled' : ''}`}
+      onDragEnter={onDragEnter}
+      onDragOver={onDragOver}
+      onDragLeave={onDragLeave}
+      onDrop={onDrop}
+    >
+      <input
+        ref={inputRef}
+        type="file"
+        id={id}
+        className="sr-only"
+        disabled={disabled}
+        accept="image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif"
+        onChange={(e) => {
+          const picked = e.target.files?.[0]
+          if (picked) onPick(picked)
+        }}
+      />
+
+      {file && previewUrl ? (
+        <div className="roast-attach-preview">
+          <div className="roast-attach-preview__thumb">
+            <img src={previewUrl} alt="" />
+          </div>
+          <div className="roast-attach-preview__meta min-w-0 flex-1">
+            <p className="truncate font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.12em] text-[#111111]">
+              {shortName}
+            </p>
+            <p className="mt-1 font-[family-name:var(--font-jetbrains)] text-[9px] uppercase tracking-[0.14em] text-[#6b6b6b]">
+              креатив · {sizeLabel}
+            </p>
+          </div>
+          <div className="roast-attach-preview__actions">
+            <label
+              htmlFor={id}
+              className={`roast-attach-preview__swap${disabled ? ' opacity-40 pointer-events-none' : ''}`}
+            >
+              заменить
+            </label>
+            <button
+              type="button"
+              onClick={clearFile}
+              disabled={disabled}
+              className="roast-attach-preview__remove"
+              aria-label="Убрать фото"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+      ) : (
+        <label
+          htmlFor={id}
+          className={`group roast-attach-row__trigger${disabled ? ' roast-attach-row__trigger--disabled' : ''}`}
+          aria-label="Прикрепить фото или креатив"
+        >
+          <span className="roast-attach roast-attach--inline shrink-0">
+            <span className="roast-attach__corners" aria-hidden />
+            <span className="roast-attach__icon">
+              <Plus size={14} strokeWidth={1.5} className="roast-attach__plus" />
+            </span>
+          </span>
+          <span className="font-sans text-[11px] font-medium uppercase tracking-[0.08em] text-[#6b6b6b] md:text-[12px]">
+            <SiteLinkText label="прикрепить фото · креатив" />
+          </span>
+          {dragOver && (
+            <span className="ml-auto font-sans text-[10px] font-medium uppercase tracking-[0.08em] text-[#6b6b6b]">
+              отпустите
+            </span>
+          )}
+        </label>
+      )}
+    </div>
+  )
+}
+
 export function AiRoaster({ onBookCall }: AiRoasterProps) {
   const [input, setInput] = useState('')
   const [attachedFile, setAttachedFile] = useState<File | null>(null)
+  const [dragOver, setDragOver] = useState(false)
   const [showIcp, setShowIcp] = useState(false)
   const [niche, setNiche] = useState('')
   const [buyerRole, setBuyerRole] = useState<BuyerRole | ''>('')
@@ -439,10 +589,31 @@ export function AiRoaster({ onBookCall }: AiRoasterProps) {
     abortRef.current?.abort()
   }
 
+  const pickAttachedFile = (file: File) => {
+    setAttachedFile(file)
+    setError(null)
+  }
+
+  const clearAttachedFile = () => {
+    setAttachedFile(null)
+  }
+
   const handleRoast = async () => {
     const trimmed = input.trim()
-    if (!trimmed) {
-      setError('error // empty_input: введите URL сайта или текст оффера')
+    const file = attachedFile
+
+    if (!trimmed && !file) {
+      setError('error // empty_input: введите URL / оффер или прикрепите фото')
+      return
+    }
+
+    if (file && !file.type.startsWith('image/')) {
+      setError('error // creative_mode: сейчас поддерживаются изображения (jpg/png/webp)')
+      return
+    }
+
+    if (file && file.size > 5.5 * 1024 * 1024) {
+      setError('error // file_too_large: изображение больше 5.5MB')
       return
     }
 
@@ -451,17 +622,11 @@ export function AiRoaster({ onBookCall }: AiRoasterProps) {
     abortRef.current = controller
     const timeoutId = window.setTimeout(() => controller.abort(), CLIENT_TIMEOUT_MS)
 
-    lastInputRef.current = trimmed
+    lastInputRef.current = trimmed || (file ? `[creative] ${file.name}` : '')
     const icp = buildIcp()
     lastIcpRef.current = icp
 
-    // Если прикреплен файл — пока показываем ошибку, так как нет бэкенда для файлов
-    if (attachedFile) {
-      setError('error // creative_mode: анализ файлов/изображений в разработке. Отправьте ссылку или текст.')
-      return
-    }
-
-    setScanMode(looksLikeUrl(trimmed) ? 'url' : 'copy')
+    setScanMode(file && !trimmed ? 'copy' : looksLikeUrl(trimmed) ? 'url' : 'copy')
     setError(null)
     setLoading(true)
     setResult(null)
@@ -470,17 +635,26 @@ export function AiRoaster({ onBookCall }: AiRoasterProps) {
     setCopySaved(false)
 
     try {
+      let imageDataUrl: string | null = null
+      if (file) {
+        imageDataUrl = await readFileAsDataUrl(file)
+        if (!imageDataUrl.startsWith('data:image/')) {
+          throw new RoastRequestError('error // creative_mode: не удалось прочитать изображение')
+        }
+      }
+
       const data = await roastOffer(
         trimmed,
         controller.signal,
         icp,
         'standard',
+        imageDataUrl,
       )
       setResult(data)
       setResultOpen(true)
       saveRoastSession({
         result: data,
-        originalInput: trimmed,
+        originalInput: trimmed || data.source,
         icp,
       })
     } catch (err) {
@@ -527,97 +701,74 @@ export function AiRoaster({ onBookCall }: AiRoasterProps) {
       <div className="page-columns" aria-hidden />
 
       <div className="relative z-10 w-full py-16 md:py-24">
-        <header className="mb-10 flex flex-col gap-4 px-5 md:mb-14 md:flex-row md:items-end md:justify-between md:px-8">
-          <h2 className="max-w-[18ch] font-sans text-[clamp(1.85rem,4.6vw,3.4rem)] font-medium uppercase leading-[1.02] tracking-[0.04em] text-[#111111]">
+        <div className="page-grid items-start">
+          <h2 className="px-5 font-sans text-[clamp(1.85rem,4.6vw,3.4rem)] font-medium uppercase leading-[1.02] tracking-[0.04em] text-[#111111] md:col-span-2 md:row-start-1 md:px-8">
             <WordReveal text="Сомневаетесь в конверсии?" delay={0.05} stagger={0.045} />
           </h2>
-          <p className="shrink-0 font-sans text-[12px] font-medium uppercase tracking-[0.08em] text-[#6b6b6b] md:pb-1 md:text-right">
-            <LineReveal delay={0.25}>прожарьте гипотезу за 15 секунд.</LineReveal>
-          </p>
-        </header>
 
-        {/* 4 cols = page-columns 25/50/75 - form spans first two */}
-        <div className="page-grid items-start">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-40px' }}
-            transition={{ duration: 0.65, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
-            className="flex flex-col px-5 py-2 md:col-span-2 md:px-8"
-          >
+          <Reveal delay={0.05} y={24} className="mt-8 flex flex-col md:col-span-2 md:row-start-2 md:mt-10 md:px-8 md:pl-8 md:pr-8">
 
-            {/* Поле ввода */}
-            <div className="mb-4">
+            <div className="mb-4 px-5 md:px-0">
               <label
                 htmlFor="roast-input"
-                className="mb-3 block font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.16em] text-[#6b6b6b]"
+                className="mb-3 block font-sans text-[11px] font-medium uppercase tracking-[0.08em] text-[#6b6b6b] md:text-[12px]"
               >
-                Вставьте ссылку на сайт, впишите оффер, креатив или прикрепите файл
+                Вставьте ссылку, оффер или прикрепите фото — можно всё вместе
               </label>
 
-              <div className="relative flex items-end gap-2 border-b border-[#111111] bg-transparent pb-3">
-                <div className="relative shrink-0">
-                  <input
-                    type="file"
-                    id="roast-file-upload"
-                    className="hidden"
-                    disabled={loading}
-                    onChange={(e) => {
-                      const file = e.target.files?.[0]
-                      if (file) setAttachedFile(file)
-                    }}
-                  />
-                  <label
-                    htmlFor="roast-file-upload"
-                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#111111]/5 text-[#111111] transition-colors hover:bg-[#111111]/10"
-                    title="Прикрепить файл или креатив"
-                  >
-                    <Plus size={18} strokeWidth={1.5} />
-                  </label>
-                </div>
-
-                <div className="flex w-full flex-col">
-                  {attachedFile && (
-                    <div className="mb-2 flex items-center gap-2">
-                      <span className="flex items-center gap-1.5 rounded-full bg-[#111111]/5 px-2.5 py-1 font-mono text-[11px] text-[#111111]">
-                        <Paperclip size={12} />
-                        <span className="max-w-[150px] truncate">{attachedFile.name}</span>
-                        <button
-                          type="button"
-                          onClick={() => setAttachedFile(null)}
-                          className="ml-1 hover:text-[#C4846A]"
-                        >
-                          <X size={12} />
-                        </button>
-                      </span>
-                    </div>
-                  )}
-                  <textarea
-                    id="roast-input"
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' && !e.shiftKey && !loading) {
-                        e.preventDefault()
-                        void handleRoast()
-                      }
-                    }}
-                    placeholder="https://maydi.net/ или ваш оффер..."
-                    disabled={loading}
-                    rows={input.includes('\n') || input.length > 50 ? 3 : 1}
-                    className="w-full resize-none bg-transparent font-sans text-[14px] leading-relaxed text-[#111111] placeholder:text-[#111111]/35 focus:outline-none disabled:opacity-50"
-                  />
-                </div>
+              <div className="border-b border-[#111111] pb-3">
+                <textarea
+                  id="roast-input"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey && !loading) {
+                      e.preventDefault()
+                      void handleRoast()
+                    }
+                  }}
+                  placeholder="https://maydi.net/ · оффер · или только фото ниже"
+                  disabled={loading}
+                  rows={input.includes('\n') || input.length > 50 ? 3 : 1}
+                  className="w-full resize-none bg-transparent font-sans text-[14px] leading-relaxed text-[#111111] placeholder:text-[#111111]/35 focus:outline-none disabled:opacity-50"
+                />
               </div>
+
+              <RoastFileAttachRow
+                id="roast-file-upload"
+                disabled={loading}
+                file={attachedFile}
+                dragOver={dragOver}
+                onDragEnter={(e) => {
+                  e.preventDefault()
+                  if (!loading) setDragOver(true)
+                }}
+                onDragOver={(e) => {
+                  e.preventDefault()
+                  if (!loading) setDragOver(true)
+                }}
+                onDragLeave={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node)) setDragOver(false)
+                }}
+                onDrop={(e) => {
+                  e.preventDefault()
+                  setDragOver(false)
+                  if (loading) return
+                  const dropped = e.dataTransfer.files?.[0]
+                  if (dropped) pickAttachedFile(dropped)
+                }}
+                onPick={pickAttachedFile}
+                onClear={clearAttachedFile}
+              />
             </div>
 
-            <div className="mt-6 flex flex-col gap-4">
+            <div className="mt-6 flex flex-col gap-4 px-5 md:px-0">
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                 <button
                   type="button"
                   onClick={() => setShowIcp((v) => !v)}
                   disabled={loading}
-                  className="font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.12em] text-[#6b6b6b] transition-colors hover:text-[#111111] disabled:opacity-50"
+                  className="font-sans text-[11px] font-medium uppercase tracking-[0.08em] text-[#6b6b6b] transition-colors hover:text-[#111111] disabled:opacity-50 md:text-[12px]"
                 >
                   {showIcp ? '▾' : '▸'} Уточнить целевую аудиторию
                 </button>
@@ -680,7 +831,7 @@ export function AiRoaster({ onBookCall }: AiRoasterProps) {
 
             {error && (
               <p
-                className="mt-5 font-[family-name:var(--font-jetbrains)] text-[11px] leading-relaxed text-[#8a3a3a]"
+                className="mt-5 px-5 font-[family-name:var(--font-jetbrains)] text-[11px] leading-relaxed text-[#8a3a3a] md:px-0"
                 role="alert"
               >
                 {error}
@@ -737,35 +888,24 @@ export function AiRoaster({ onBookCall }: AiRoasterProps) {
                 </motion.div>
               )}
             </AnimatePresence>
+          </Reveal>
 
-            <p className="mt-12 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.12em] text-[#6b6b6b]">
-              без регистрации · результат сразу
+          <Reveal delay={0.12} y={22} className="mt-8 px-5 font-sans text-[13px] font-normal leading-[1.75] tracking-[0.01em] text-[#111111] md:col-start-3 md:row-start-2 md:mt-10 md:px-6 md:text-[14px] md:leading-[1.8]">
+            <p>
+              Ссылка, текст оффера или фото креатива — по отдельности или вместе. За 15 секунд
+              три главные причины, почему клиенты уходят без покупки.
             </p>
-          </motion.div>
+            <p className="mt-6">
+              Mimora читает лендинг как ЛПР: оффер, доказательство, цена, CTA.
+            </p>
+          </Reveal>
 
-          <motion.p
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-40px' }}
-            transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-            className="px-5 py-2 font-sans text-[13px] font-medium leading-[1.85] tracking-[0.02em] text-[#111111] md:px-6 md:text-[14px]"
-          >
-            Ссылка или текст оффера - за 15 секунд три главные причины, почему клиенты уходят без
-            покупки.
-            <br />
-            <br />
-            Mimora читает лендинг как ЛПР: оффер, доказательство, цена, CTA.
-          </motion.p>
-
-          <motion.p
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-40px' }}
-            transition={{ duration: 0.65, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-            className="px-5 py-2 font-sans text-[13px] font-medium leading-[1.85] tracking-[0.02em] text-[#111111] md:px-6 md:pr-8 md:text-[14px]"
-          >
-            Без регистрации. Результат — сразу в интерфейсе. Отчёт можно скачать и переслать команде.
-          </motion.p>
+          <Reveal delay={0.18} y={22} className="mt-8 px-5 font-sans text-[13px] font-normal leading-[1.75] tracking-[0.01em] text-[#111111] md:col-start-4 md:row-start-2 md:mt-[4.5rem] md:px-6 md:pr-8 md:text-[14px] md:leading-[1.8]">
+            <p>
+              Без регистрации. Результат — сразу в интерфейсе. Отчёт можно скачать и переслать
+              команде.
+            </p>
+          </Reveal>
         </div>
       </div>
 

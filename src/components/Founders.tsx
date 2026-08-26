@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
+import { LineReveal, Reveal, WordReveal, motionViewport, staggerContainer, staggerItem } from './MotionText'
 
 const highlights = [
   'Создатели AI-платформы mimora',
@@ -139,33 +140,38 @@ export function Founders() {
       <div className="page-columns" aria-hidden />
 
       <div className="relative z-10 grid min-h-svh grid-cols-1 pt-16 md:grid-cols-2">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-col justify-center px-5 py-16 md:px-8 md:py-24 lg:px-12"
-        >
+        <Reveal className="flex flex-col justify-center px-5 py-16 md:px-8 md:py-24 lg:px-12">
           <p className="mb-5 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.18em] text-[#6b6b6b]">
             Maydan & Diana
           </p>
           <h1 className="max-w-[12ch] font-sans text-[clamp(1.6rem,4.2vw,3.15rem)] font-medium uppercase leading-[1.05] tracking-[0.04em] text-[#111111]">
-            Инженеры и авторы технологии
+            <LineReveal delay={0.08}>Инженеры и авторы технологии</LineReveal>
           </h1>
           <p className="mt-6 max-w-[32rem] font-sans text-[13px] font-medium uppercase leading-[1.85] tracking-[0.06em] text-[#111111] md:text-[15px]">
-            Объединили инженерный опыт и симуляцию аудиторий, чтобы воронки работали с
-            предсказуемой конверсией - без слепых A/B-тестов на вашем бюджете.
+            <WordReveal
+              text="Объединили инженерный опыт и симуляцию аудиторий, чтобы воронки работали с предсказуемой конверсией - без слепых A/B-тестов на вашем бюджете."
+              delay={0.18}
+              stagger={0.028}
+            />
           </p>
-          <ul className="mt-10 flex flex-col gap-2">
+          <motion.ul
+            initial="hidden"
+            whileInView="show"
+            viewport={motionViewport}
+            variants={staggerContainer}
+            className="mt-10 flex flex-col gap-2"
+          >
             {highlights.map((item) => (
-              <li
+              <motion.li
                 key={item}
+                variants={staggerItem}
                 className="font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.08em] text-[#6b6b6b]"
               >
                 {item}
-              </li>
+              </motion.li>
             ))}
-          </ul>
-        </motion.div>
+          </motion.ul>
+        </Reveal>
 
         <div className="min-h-[50vh] border-[#111111] md:min-h-0 md:border-l">
           <PixelReveal src="/founders.webp" alt="Maydan и Diana - co-founders maydiStudio" />

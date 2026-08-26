@@ -78,7 +78,12 @@ async def roast_offer(
             ) from exc
 
     try:
-        result = await service.roast(body.input, icp=body.icp, mode=body.mode)
+        result = await service.roast(
+            body.input,
+            icp=body.icp,
+            mode=body.mode,
+            image=body.image,
+        )
         elapsed_ms = int((time.perf_counter() - started) * 1000)
         response.headers["X-Process-Time-Ms"] = str(elapsed_ms)
         response.headers["X-Roast-Mode"] = result.mode

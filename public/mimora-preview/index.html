@@ -1252,7 +1252,7 @@ body>*:not(.nav-wrap):not(#hero):not(.hero){display:none!important}
       if (!visible.length) return;
       var idx = visible.indexOf(active);
       var nextIdx = (idx + 1) % visible.length;
-      /* Если следующий шаг — это возврат к началу цикла, сначала показываем summary */
+      /* Если следующий шаг- это возврат к началу цикла, сначала показываем summary */
       if (nextIdx === 0 && idx !== 0) {
         inSummary = true;
         try { parent.postMessage({ source: 'maydi-scan', id: 'summary' }, '*'); } catch (e) {}

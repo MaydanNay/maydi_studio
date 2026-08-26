@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { isSiteNavTarget } from '../lib/siteNav'
 
 export function SiteCursor() {
-  const [pos, setPos] = useState({ x: -100, y: -100 })
+  const cursorRef = useRef<HTMLDivElement>(null)
+  const navHoverRef = useRef(false)
   const [enabled, setEnabled] = useState(false)
 
   useEffect(() => {
@@ -15,21 +17,44 @@ export function SiteCursor() {
   useEffect(() => {
     if (!enabled) return
 
-    const onMove = (e: MouseEvent) => {
-      setPos({ x: e.clientX, y: e.clientY })
+    const el = cursorRef.current
+    if (!el) return
+
+    const setNavHover = (active: boolean) => {
+      if (navHoverRef.current === active) return
+      navHoverRef.current = active
+      el.classList.toggle('site-cursor--nav', active)
     }
 
+    const onMove = (e: MouseEvent) => {
+      el.style.left = `${e.clientX}px`
+      el.style.top = `${e.clientY}px`
+
+      const target = e.target
+      if (!(target instanceof Element)) {
+        setNavHover(false)
+        return
+      }
+
+      setNavHover(isSiteNavTarget(target))
+    }
+
+    const onLeave = () => setNavHover(false)
+
     document.addEventListener('mousemove', onMove, { passive: true })
-    return () => document.removeEventListener('mousemove', onMove)
+    document.addEventListener('mouseleave', onLeave)
+    return () => {
+      document.removeEventListener('mousemove', onMove)
+      document.removeEventListener('mouseleave', onLeave)
+    }
   }, [enabled])
 
   if (!enabled) return null
 
   return (
-    <div
-      className="site-cursor"
-      style={{ left: pos.x, top: pos.y }}
-      aria-hidden
-    />
+    <div ref={cursorRef} className="site-cursor" aria-hidden>
+      <span className="site-cursor__cross" />
+      <span className="site-cursor__arrow" />
+    </div>
   )
 }

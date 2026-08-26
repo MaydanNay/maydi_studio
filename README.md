@@ -4,6 +4,9 @@
   cp .env.example .env
   npm run dev 
 
+# админка проектов
+  /admin  (пароль из VITE_ADMIN_PASSWORD, по умолчанию maydi)
+
 # запуск ток фронт без ии
   npm install && npm run dev  
 

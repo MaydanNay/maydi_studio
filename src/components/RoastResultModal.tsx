@@ -96,7 +96,7 @@ export function RoastResultModal({
         buyer_role: buyerRole,
       })
       setLeadDone(true)
-      // TODO: здесь нужно запустить фоновый расширенный AI-анализ (endpoint + задержка отправки email — уточнить у команды)
+      // TODO: здесь нужно запустить фоновый расширенный AI-анализ (endpoint + задержка отправки email- уточнить у команды)
     } catch {
       setLeadError('Не удалось отправить. Откройте форму разбора или напишите в Telegram.')
     } finally {
@@ -217,7 +217,7 @@ export function RoastResultModal({
                   Разбор по вашему аудиту
                 </h3>
                 <p className="mb-6 text-sm leading-relaxed text-zinc-400">
-                  Оставьте контакт — бесплатно разберём эти возражения на 15-минутном созвоне с фаундерами.
+                  Оставьте контакт- бесплатно разберём эти возражения на 15-минутном созвоне с фаундерами.
                   {' '}Плюс пришлём на почту расширенный AI-разбор вашего сайта.
                 </p>
 
@@ -249,7 +249,7 @@ export function RoastResultModal({
                       value={leadEmail}
                       onChange={(e) => setLeadEmail(e.target.value)}
                       disabled={leadSubmitting}
-                      placeholder="Email — пришлём расширенный AI-разбор (необязательно)"
+                      placeholder="Email- пришлём расширенный AI-разбор (необязательно)"
                       className="w-full border border-zinc-700 bg-[#1D1D1D] px-3 py-3 font-mono text-sm text-zinc-50 placeholder:text-zinc-600 focus:border-zinc-500 focus:outline-none disabled:opacity-60"
                     />
                     {leadError && (

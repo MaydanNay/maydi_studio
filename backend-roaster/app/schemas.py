@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 Severity = Literal["HIGH", "MED", "LOW"]
@@ -65,14 +65,17 @@ class IcpContext(BaseModel):
 
 
 class RoastRequest(BaseModel):
-    """Accepts a landing-page URL or raw offer copy + optional ICP context."""
+    """Accepts URL, offer copy, creative image, or any combination."""
 
     input: str = Field(
-        ...,
-        min_length=1,
+        default="",
         max_length=50_000,
-        description="Landing page URL or offer copy text",
+        description="Landing page URL or offer copy text (optional if image is provided)",
         examples=["https://example.com", "Мы помогаем B2B-компаниям…"],
+    )
+    image: str | None = Field(
+        default=None,
+        description="Optional creative image as a data URL (image/jpeg|png|webp|gif)",
     )
     icp: IcpContext | None = Field(
         default=None,
@@ -86,10 +89,27 @@ class RoastRequest(BaseModel):
     @field_validator("input")
     @classmethod
     def strip_input(cls, value: str) -> str:
+        return (value or "").strip()
+
+    @field_validator("image")
+    @classmethod
+    def validate_image(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
         cleaned = value.strip()
         if not cleaned:
-            raise ValueError("input must not be empty")
+            return None
+        if not cleaned.startswith("data:image/"):
+            raise ValueError("image must be a data URL starting with data:image/")
+        if len(cleaned) > 8_000_000:
+            raise ValueError("image is too large (max ~6MB)")
         return cleaned
+
+    @model_validator(mode="after")
+    def require_input_or_image(self) -> "RoastRequest":
+        if not self.input and not self.image:
+            raise ValueError("Provide a URL/offer text and/or an image creative")
+        return self
 
 
 class RoastObjection(BaseModel):

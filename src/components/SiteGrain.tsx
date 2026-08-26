@@ -1,6 +1,14 @@
 import { useEffect, useRef } from 'react'
 
-/** Live film grain - redraws noise every frame so movement is always visible */
+const FRAME_COUNT = 8
+const FPS = 12
+const SCALE = 0.22
+/** Soft grain — visible but not loud */
+const PIXEL_ALPHA = 28
+
+/**
+ * Film grain via cycling pre-baked noise frames (cheap).
+ */
 export function SiteGrain() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
@@ -13,57 +21,80 @@ export function SiteGrain() {
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let raf = 0
-    let w = 0
-    let h = 0
-    let image: ImageData | null = null
+    let frameIndex = 0
+    let lastPaint = 0
+    let frames: ImageData[] = []
 
-    const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
-      w = Math.ceil(window.innerWidth * dpr)
-      h = Math.ceil(window.innerHeight * dpr)
-      // keep canvas light: half-res then CSS scale
-      const cw = Math.max(1, Math.floor(w * 0.45))
-      const ch = Math.max(1, Math.floor(h * 0.45))
-      canvas.width = cw
-      canvas.height = ch
-      image = ctx.createImageData(cw, ch)
+    const bakeFrames = (w: number, h: number) => {
+      const next: ImageData[] = []
+      for (let f = 0; f < FRAME_COUNT; f++) {
+        const image = ctx.createImageData(w, h)
+        const { data } = image
+        for (let i = 0; i < data.length; i += 4) {
+          const v = (Math.random() * 255) | 0
+          data[i] = v
+          data[i + 1] = v
+          data[i + 2] = v
+          data[i + 3] = PIXEL_ALPHA
+        }
+        next.push(image)
+      }
+      frames = next
     }
 
-    const paint = () => {
-      if (!image) return
-      const { data } = image
-      for (let i = 0; i < data.length; i += 4) {
-        const v = (Math.random() * 255) | 0
-        data[i] = v
-        data[i + 1] = v
-        data[i + 2] = v
-        data[i + 3] = 28
-      }
-      ctx.putImageData(image, 0, 0)
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25)
+      const w = Math.ceil(window.innerWidth * dpr)
+      const h = Math.ceil(window.innerHeight * dpr)
+      const cw = Math.max(1, Math.floor(w * SCALE))
+      const ch = Math.max(1, Math.floor(h * SCALE))
+      canvas.width = cw
+      canvas.height = ch
+      bakeFrames(cw, ch)
+      frameIndex = 0
+      if (frames[0]) ctx.putImageData(frames[0], 0, 0)
+    }
+
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick)
+      if (document.hidden) return
+      if (now - lastPaint < 1000 / FPS) return
+      lastPaint = now
+      if (!frames.length) return
+      frameIndex = (frameIndex + 1) % frames.length
+      ctx.putImageData(frames[frameIndex], 0, 0)
     }
 
     resize()
-    paint()
 
     if (!reduced) {
-      const tick = () => {
-        paint()
-        raf = requestAnimationFrame(tick)
-      }
       raf = requestAnimationFrame(tick)
     }
 
+    const onVisibility = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(raf)
+        raf = 0
+      } else if (!reduced && !raf) {
+        lastPaint = 0
+        raf = requestAnimationFrame(tick)
+      }
+    }
+
     window.addEventListener('resize', resize)
+    document.addEventListener('visibilitychange', onVisibility)
+
     return () => {
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', resize)
+      document.removeEventListener('visibilitychange', onVisibility)
     }
   }, [])
 
   return (
     <canvas
       ref={canvasRef}
-      className="pointer-events-none fixed inset-0 z-[9998] h-full w-full opacity-[0.22] mix-blend-multiply"
+      className="pointer-events-none fixed inset-0 z-[9998] h-full w-full opacity-[0.16] mix-blend-multiply"
       aria-hidden
     />
   )

@@ -1,4 +1,10 @@
-import { FadeUp, LineReveal } from './MotionText'
+import { FadeUp, LineReveal, DotReveal } from './MotionText'
+
+const headline =
+  'font-sans text-[clamp(1.7rem,6.2vw,5rem)] font-medium uppercase leading-[0.98] tracking-[0.04em] text-[#111111]'
+
+const subhead =
+  'font-sans text-[10px] font-medium uppercase leading-[1.32] tracking-[0.05em] text-[#111111] sm:text-[11px] md:text-[12px] md:leading-[1.34]'
 
 export function Problem() {
   return (
@@ -13,35 +19,63 @@ export function Problem() {
           </span>
         </FadeUp>
 
-        <h2 className="w-full px-5 font-sans text-[clamp(1.7rem,6.2vw,5rem)] font-medium uppercase leading-[1.12] tracking-[0.04em] text-[#111111] md:px-8">
-          <span className="flex w-full justify-between">
-            <LineReveal delay={0.05}>Классический</LineReveal>
-            <LineReveal delay={0.12}>запуск</LineReveal>
-          </span>
-          <span className="flex w-full justify-between">
-            <LineReveal delay={0.18}>сжигает</LineReveal>
-            <LineReveal delay={0.24}>бюджет</LineReveal>
-          </span>
-          <span className="flex w-full items-center justify-between gap-4">
-            <LineReveal delay={0.3}>
+        <h2 className="w-full overflow-visible px-5 md:px-8">
+          <div className="problem-copy-grid grid grid-cols-[minmax(0,1fr)_minmax(11.5rem,17rem)_minmax(0,1fr)] grid-rows-[auto_auto_auto] gap-x-3 gap-y-0 overflow-visible sm:gap-x-5 md:gap-x-8">
+            <LineReveal delay={0.05} className={`${headline} col-start-1 row-start-1`}>
+              Классический
+            </LineReveal>
+            <LineReveal delay={0.12} from="right" className={`${headline} col-start-3 row-start-1 text-right`}>
+              запуск
+            </LineReveal>
+
+            <LineReveal
+              delay={0.18}
+              className={`${headline} col-start-1 row-start-2 self-start -mt-1 md:-mt-1.5`}
+            >
+              сжигает
+            </LineReveal>
+            <LineReveal
+              delay={0.24}
+              from="right"
+              className={`${headline} col-start-3 row-start-2 self-start -mt-1 text-right md:-mt-1.5`}
+            >
+              бюджет
+            </LineReveal>
+
+            <LineReveal delay={0.3} className={`${headline} col-start-1 row-start-3 self-end -mt-1 md:-mt-1.5`}>
               <span className="whitespace-nowrap">до первой</span>
             </LineReveal>
+            <LineReveal
+              delay={0.34}
+              from="right"
+              className={`${headline} col-start-3 row-start-3 self-end -mt-1 text-right md:-mt-1.5`}
+            >
+              заявки
+            </LineReveal>
+
             <FadeUp
               delay={0.38}
               y={10}
-              className="flex w-[11rem] shrink-0 flex-col gap-1 text-left font-sans text-[10px] font-medium uppercase leading-[1.45] tracking-[0.06em] text-[#111111] sm:w-[13rem] md:w-[15.5rem] md:text-[12px]"
+              className={`problem-subhead ${subhead} col-start-2 row-start-2 row-span-2 flex w-full max-w-none flex-col gap-1 self-end -translate-y-2 translate-x-8 pl-3 text-left md:-translate-y-2.5 md:translate-x-10 md:gap-1.5 md:pl-4`}
             >
-              <span>Вы платите за сайт и креативы, не зная реакции ЛПР.</span>
-              <span>A/B-тесты на живом трафике - это недели и слитый бюджет.</span>
-              <span>Реклама уходит в молоко, а решение принимает рынок - только постфактум.</span>
+              <span className="-ml-5 block md:-ml-8">
+                <span className="block">Вы платите за сайт и креативы,</span>
+                <span className="block">не зная реакции ЛПР.</span>
+              </span>
+              <span className="block translate-x-4 md:translate-x-6">
+                A/B-тесты на живом трафике- это недели и слитый бюджет.
+              </span>
+              <span className="block translate-x-4 md:translate-x-6">
+                Реклама уходит в молоко, а решение принимает рынок- только постфактум.
+              </span>
             </FadeUp>
-            <LineReveal delay={0.34}>заявки</LineReveal>
-          </span>
+          </div>
         </h2>
 
-        <FadeUp delay={0.45} y={8}>
-          <span className="mt-16 inline-block h-2 w-2 rounded-full bg-black md:mt-20" aria-hidden />
-        </FadeUp>
+        <DotReveal
+          delay={0.45}
+          className="mt-16 inline-block h-2 w-2 rounded-full bg-black md:mt-20"
+        />
       </div>
     </section>
   )
