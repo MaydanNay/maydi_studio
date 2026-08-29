@@ -824,7 +824,7 @@ export function AiRoaster({ onBookCall }: AiRoasterProps) {
                   onClick={() => void handleRoast()}
                   className="relative z-0 inline-flex w-full items-center justify-center bg-[#111111] px-4 py-3.5 text-[12px] font-medium uppercase tracking-[0.08em] text-[#f2f2f2] transition-opacity hover:opacity-80 focus:outline-none"
                 >
-                  Запустить AI-прожарку
+                  Запустить прожарку за 15 сек
                 </button>
               )}
             </div>
@@ -892,11 +892,10 @@ export function AiRoaster({ onBookCall }: AiRoasterProps) {
 
           <Reveal delay={0.12} y={22} className="mt-8 px-5 font-sans text-[13px] font-normal leading-[1.75] tracking-[0.01em] text-[#111111] md:col-start-3 md:row-start-2 md:mt-10 md:px-6 md:text-[14px] md:leading-[1.8]">
             <p>
-              Ссылка, текст оффера или фото креатива — по отдельности или вместе. За 15 секунд
-              три главные причины, почему клиенты уходят без покупки.
+              Ссылка, оффер или креатив — за ~15 секунд три причины, почему ЛПР уходит без заявки.
             </p>
             <p className="mt-6">
-              Mimora читает лендинг как ЛПР: оффер, доказательство, цена, CTA.
+              Тот же mimora, что тестирует воронки клиентов до запуска трафика.
             </p>
           </Reveal>
 

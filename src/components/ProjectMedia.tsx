@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
-import { isVideoSrc } from '../lib/media'
+import { isVideoSrc, publicUrl } from '../lib/media'
 
 type ProjectMediaProps = {
   src: string
@@ -27,6 +27,7 @@ export function ProjectMedia({
   controllable = true,
   draggable = false,
 }: ProjectMediaProps) {
+  const resolved = publicUrl(src)
   const video = isVideoSrc(src)
   const ref = useRef<HTMLVideoElement>(null)
   const [paused, setPaused] = useState(false)
@@ -39,12 +40,12 @@ export function ProjectMedia({
       el.muted = true
       void el.play().catch(() => setPaused(true))
     }
-  }, [src, video, autoPlay])
+  }, [resolved, video, autoPlay])
 
   if (!video) {
     return (
       <div className={className}>
-        <img src={src} alt={alt} className={mediaClassName} draggable={draggable} />
+        <img src={resolved} alt={alt} className={mediaClassName} loading="lazy" decoding="async" draggable={draggable} />
       </div>
     )
   }
@@ -83,7 +84,7 @@ export function ProjectMedia({
     >
       <video
         ref={ref}
-        src={src}
+        src={resolved}
         className={mediaClassName}
         muted
         loop

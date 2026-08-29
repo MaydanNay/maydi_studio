@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react'
+import { lazy, Suspense, useState, useCallback, useEffect } from 'react'
 import { PageLoader } from './components/PageLoader'
 import { SiteCursor } from './components/SiteCursor'
 import { Navbar } from './components/Navbar'
@@ -13,11 +13,14 @@ import { AiRoaster } from './components/AiRoaster'
 import { Faq } from './components/Faq'
 import { FooterCta } from './components/FooterCta'
 import { LeadModal } from './components/LeadModal'
-import { AdminPanel } from './components/admin/AdminPanel'
 import type { LeadContext } from './lib/leads'
 import { navigate, usePath } from './lib/nav'
 import { useProjects } from './context/ProjectsContext'
 import { SiteGrain } from './components/SiteGrain'
+
+const AdminPanel = lazy(() =>
+  import('./components/admin/AdminPanel').then((m) => ({ default: m.AdminPanel })),
+)
 
 export default function App() {
   const path = usePath()
@@ -67,7 +70,9 @@ export default function App() {
     return (
       <>
         <SiteCursor />
-        <AdminPanel />
+        <Suspense fallback={null}>
+          <AdminPanel />
+        </Suspense>
       </>
     )
   }

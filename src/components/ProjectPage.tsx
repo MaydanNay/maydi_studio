@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { navigate } from '../lib/nav'
+import { navigate, appHref } from '../lib/nav'
 import { useProjects } from '../context/ProjectsContext'
 import type { Project } from '../lib/projects'
 import { ProjectHeroMosaic } from './ProjectHeroMosaic'
@@ -97,7 +97,7 @@ export function ProjectPage({ project }: ProjectPageProps) {
       <section className="section-shell relative min-h-[50vh] md:min-h-[60vh]">
         <div className="page-columns" aria-hidden />
         <a
-          href={`/projects/${next.slug}`}
+          href={appHref(`/projects/${next.slug}`)}
           onClick={(e) => {
             e.preventDefault()
             navigate(`/projects/${next.slug}`)

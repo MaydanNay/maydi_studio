@@ -1,11 +1,31 @@
+# путь на проде
+  maydi.net/studio  (Vite base: /studio/)
+
 # запуск фронта
-  cd /home/diana/progects/maydi_studio
+  cd maydi_studio
   npm install
   cp .env.example .env
-  npm run dev 
+  npm run dev
+  # → http://localhost:5174/studio/
 
-# админка проектов
-  /admin  (пароль из VITE_ADMIN_PASSWORD, по умолчанию maydi)
+# админка проектов + заявки
+  /studio/admin
+  пароль: ADMIN_PASSWORD в backend-roaster/.env (не VITE_*)
+  проекты и заявки → SQLite (data/maydi.db)
+  медиа → data/uploads
+
+# запуск ток фронт без ии
+  npm install && npm run dev
+
+# запуск бэки
+  cd maydi_studio/backend-roaster
+  python3 -m venv .venv
+  source .venv/bin/activate
+  pip install -r requirements.txt
+  cp .env.example .env
+  # задай ADMIN_PASSWORD и ADMIN_SESSION_SECRET
+  uvicorn app.main:app --reload --port 8000
+
 
 # запуск ток фронт без ии
   npm install && npm run dev  

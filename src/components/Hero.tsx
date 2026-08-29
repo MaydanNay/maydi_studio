@@ -55,14 +55,14 @@ export function Hero({ onBookCall: _onBookCall, revealed = true }: HeroProps) {
             <div className="flex max-w-[30rem] flex-col gap-6 font-sans text-[10px] font-medium uppercase leading-[1.5] tracking-[0.06em] text-[#111111] md:max-w-[32rem] md:gap-7 md:text-[12px] md:leading-[1.55]">
               <p>
                 <WordReveal
-                  text="Разрабатываем сайты, платформы и воронки для бизнеса со сложным циклом продажи и чеком от 1 млн ₸."
+                  text="Сайты и воронки для B2B с чеком от 1 млн ₸. Каждый запуск — с AI-тестом до первого рубля в рекламу."
                   delay={0.1}
                   stagger={0.025}
                 />
               </p>
               <p>
                 <WordReveal
-                  text="Каждую гипотезу- от интерфейса до креатива- тестируем на AI-респондентах в AI-симуляции mimora, до запуска основного трафика."
+                  text="mimora проверяет оффер на AI-аудитории. После запуска — витрина агента на Mixlink за день."
                   delay={0.28}
                   stagger={0.025}
                 />

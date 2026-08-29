@@ -1,14 +1,17 @@
 import { useId, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react'
 import type { Project } from '../../lib/projects'
 import { isVideoSrc, mediaLabel } from '../../lib/media'
-import { readFileAsDataUrl } from '../../lib/projectStore'
+import { uploadMedia } from '../../lib/api'
 import { ProjectMedia } from '../ProjectMedia'
 
 type ProjectFormProps = {
   initial: Project
   previousSlug?: string
   onCancel: () => void
-  onSave: (project: Project, previousSlug?: string) => { ok: true } | { ok: false; error: string }
+  onSave: (
+    project: Project,
+    previousSlug?: string,
+  ) => Promise<{ ok: true } | { ok: false; error: string }>
 }
 
 function Field({
@@ -42,9 +45,12 @@ export function ProjectForm({ initial, previousSlug, onCancel, onSave }: Project
     const file = e.target.files?.[0]
     if (!file) return
     setBusy(true)
+    setError('')
     try {
-      const url = await readFileAsDataUrl(file)
+      const url = await uploadMedia(file)
       set('hero', url)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Не удалось загрузить файл')
     } finally {
       setBusy(false)
       e.target.value = ''
@@ -55,9 +61,12 @@ export function ProjectForm({ initial, previousSlug, onCancel, onSave }: Project
     const file = e.target.files?.[0]
     if (!file) return
     setBusy(true)
+    setError('')
     try {
-      const url = await readFileAsDataUrl(file)
+      const url = await uploadMedia(file)
       set('overlay', url)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Не удалось загрузить файл')
     } finally {
       setBusy(false)
       e.target.value = ''
@@ -68,23 +77,28 @@ export function ProjectForm({ initial, previousSlug, onCancel, onSave }: Project
     const files = Array.from(e.target.files ?? [])
     if (!files.length) return
     setBusy(true)
+    setError('')
     try {
-      const urls = await Promise.all(files.map(readFileAsDataUrl))
+      const urls = await Promise.all(files.map(uploadMedia))
       set('gallery', [...draft.gallery, ...urls])
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Не удалось загрузить файлы')
     } finally {
       setBusy(false)
       e.target.value = ''
     }
   }
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
-    const result = onSave(draft, previousSlug)
-    if (!result.ok) {
-      setError(result.error)
-      return
-    }
+    setBusy(true)
     setError('')
+    try {
+      const result = await onSave(draft, previousSlug)
+      if (!result.ok) setError(result.error)
+    } finally {
+      setBusy(false)
+    }
   }
 
   const lines = [...draft.headlineLines, '', '', ''].slice(0, 3)
@@ -204,8 +218,7 @@ export function ProjectForm({ initial, previousSlug, onCancel, onSave }: Project
       <section className="mt-8 border-t border-[#111111]/15 pt-6">
         <p className="admin-field__label mb-3">Обложка страницы проекта (hero)</p>
         <p className="mb-3 font-[family-name:var(--font-jetbrains)] text-[10px] leading-relaxed text-[#6b6b6b]">
-          Фото или видео (.mp4 / .webm). Видео лучше класть в /public и указывать URL — загрузка в браузер быстро
-          упирается в лимит хранилища.
+          Фото или видео (.mp4 / .webm). Файлы сохраняются на сервер в `data/uploads`.
         </p>
 
         <div className="admin-inline">
@@ -216,7 +229,7 @@ export function ProjectForm({ initial, previousSlug, onCancel, onSave }: Project
               onChange={(e) => {
                 if (!e.target.value.startsWith('(')) set('hero', e.target.value)
               }}
-              placeholder="/projects/cover.jpg или /projects/reel.mp4"
+              placeholder="/projects/cover.jpg или /api/v1/media/..."
             />
           </Field>
           <label className="admin-btn admin-btn--file">

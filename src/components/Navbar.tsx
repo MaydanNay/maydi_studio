@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
 import { ContactsHover } from './ContactsHover'
 import { SiteButton, SiteLink } from './SiteLink'
-import { navigate, usePath } from '../lib/nav'
+import { navigate, usePath, appHref } from '../lib/nav'
 
 type NavbarProps = {
   onBookCall: () => void
@@ -55,7 +55,7 @@ function SiteLogo({ scrolled }: { scrolled: boolean }) {
 
   return (
     <a
-      href="/"
+      href={appHref('/')}
       onClick={(e) => {
         e.preventDefault()
         navigate('/')
@@ -114,8 +114,8 @@ export function Navbar({ onBookCall }: NavbarProps) {
   const showNav = scrolled || open || !isHeroPage
 
   const hrefFor = (href: string) => {
-    if (href.startsWith('#') && !isHome) return `/${href}`
-    return href
+    if (href.startsWith('#') && !isHome) return appHref(`/${href}`)
+    return appHref(href)
   }
 
   const onNavClick = (event: MouseEvent<HTMLAnchorElement>, href: string) => {

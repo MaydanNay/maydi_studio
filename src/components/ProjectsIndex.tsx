@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { motion } from 'framer-motion'
-import { navigate } from '../lib/nav'
+import { navigate, appHref } from '../lib/nav'
 import { useProjects } from '../context/ProjectsContext'
 import { ProjectsHero } from './ProjectsHero'
 import { FooterCta } from './FooterCta'
@@ -130,7 +130,7 @@ export function ProjectsIndex({ onBookCall }: ProjectsIndexProps) {
                 <motion.a
                   key={project.slug}
                   variants={staggerItem}
-                  href={`/projects/${project.slug}`}
+                  href={appHref(`/projects/${project.slug}`)}
                   onClick={(e) => openProject(e, project.slug)}
                   onMouseEnter={(e) => {
                     size.current = { w: project.preview.w, h: project.preview.h }

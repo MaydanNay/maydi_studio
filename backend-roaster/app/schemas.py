@@ -162,3 +162,73 @@ class LeadResponse(BaseModel):
     ok: bool = True
     id: str
     telegram_notified: bool = False
+
+
+class AdminLoginRequest(BaseModel):
+    password: str = Field(..., min_length=1, max_length=200)
+
+
+class AdminMeResponse(BaseModel):
+    ok: bool = True
+    authenticated: bool = True
+
+
+class ProjectPreview(BaseModel):
+    w: int = 360
+    h: int = 220
+
+
+class ProjectPayload(BaseModel):
+    slug: str = ""
+    name: str = Field(..., min_length=1, max_length=200)
+    tag: str = ""
+    blurb: str = ""
+    headlineLines: list[str] = Field(default_factory=list)
+    url: str = ""
+    year: str = ""
+    role: str = ""
+    note: str = ""
+    galleryText: list[str] = Field(default_factory=lambda: ["", ""])
+    hero: str = Field(..., min_length=1)
+    heroSize: str = "14vw"
+    heroTone: Literal["dark", "light"] = "dark"
+    overlay: str | None = None
+    gallery: list[str] = Field(default_factory=list)
+    preview: ProjectPreview = Field(default_factory=ProjectPreview)
+
+
+class ProjectResponse(ProjectPayload):
+    sortOrder: int = 0
+
+
+class ProjectListResponse(BaseModel):
+    projects: list[ProjectResponse]
+
+
+class ProjectMoveRequest(BaseModel):
+    direction: Literal[-1, 1]
+
+
+class ProjectUpsertRequest(ProjectPayload):
+    previousSlug: str | None = None
+
+
+class MediaUploadResponse(BaseModel):
+    url: str
+
+
+class LeadListItem(BaseModel):
+    id: str
+    createdAt: str
+    ip: str | None = None
+    name: str
+    contact: str
+    source: str
+    roastSource: str | None = None
+    objectionTitles: list[str] = Field(default_factory=list)
+    niche: str | None = None
+    buyerRole: str | None = None
+
+
+class LeadListResponse(BaseModel):
+    leads: list[LeadListItem]

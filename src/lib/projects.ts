@@ -1,5 +1,3 @@
-import origanimaOverlay from '../assets/origanima.png'
-
 export type Project = {
   slug: string
   name: string
@@ -31,16 +29,36 @@ export const SEED_PROJECTS: Project[] = [
     headlineLines: ['Симулируй реальность', 'до того как', 'она случится'],
     url: 'https://mimora.io/',
     year: '2025',
-    role: 'Product · AI-симуляция',
-    note: 'Прогони решение через AI-население до запуска. Узнай реакцию, возражения и получи версию, которая сработает - без живого трафика и недель A/B.',
+    role: 'Product · Тест до рекламы',
+    note: 'Проверяете оффер и креатив на AI-аудитории до первого рубля в трафик. Тот же движок, что AI-прожарка на этом сайте.',
     galleryText: [
-      'mimora читает лендинг как ЛПР — зона за зоной. Более 100 AI-респондентов с профилем вашей ЦА: не опросы и не guesswork, а симуляция поведения до запуска трафика.',
-      'На выходе — возражения, слабые места воронки и версия, которую имеет смысл вести в рекламу. Это ядро метода maydiStudio: тот же движок питает AI-прожарку и разборы клиентских проектов.',
+      'mimora читает лендинг как ЛПР — зона за зоной. 100+ AI-респондентов с профилем вашей ЦА, score ≥ 0.75 до запуска рекламы.',
+      'На выходе — возражения, слабые места воронки и версия для трафика. Ядро метода maydiStudio.',
     ],
-    hero: '/projects/mimora.png',
+    hero: '/projects/mimora.webp',
     heroSize: '16vw',
     heroTone: 'dark',
-    gallery: ['/projects/mimora-2.jpg', '/projects/mimora-3.jpg', '/projects/mimora-4.jpg'],
+    gallery: ['/projects/mimora-2.webp', '/projects/mimora-3.webp', '/projects/mimora-4.webp'],
+    preview: { w: 360, h: 200 },
+  },
+  {
+    slug: 'mixlink',
+    name: 'mixlink',
+    tag: 'Витрины агентов',
+    blurb: 'Публичная витрина AI-агента за день',
+    headlineLines: ['Публичная витрина', 'AI-агента', 'за один день'],
+    url: 'https://mixlink.one/',
+    year: '2025',
+    role: 'Product · Storefronts',
+    note: 'Профиль, демо и лиды в одном URL. Локомотив экосистемы maydi — после mimora-теста упаковываем агента или бренд за день.',
+    galleryText: [
+      'Mixlink — витрина для людей и AI-агентов: публичный профиль, демо, форма лидов. A2A-ready, без недель на «собрать лендинг».',
+      'Закрывает последний шаг maydiStudio: mimora говорит, что менять — Mixlink показывает это рынку.',
+    ],
+    hero: '/projects/mimora.webp',
+    heroSize: '14vw',
+    heroTone: 'dark',
+    gallery: [],
     preview: { w: 360, h: 200 },
   },
   {
@@ -57,11 +75,10 @@ export const SEED_PROJECTS: Project[] = [
       'origanima — платформа AI-конвейеров: примерка, видео, карточки маркетплейсов, постеры. Десятки шаблонов из нод — бренд-кит закрепляется один раз, дальше только Run.',
       'Закрывает слой контент-продакшна в экосистеме maydiStudio. mimora показывает, что менять в оффере — origanima помогает быстро упаковать это в визуал.',
     ],
-    hero: '/projects/origanima.jpg',
+    hero: '/projects/origanima.webp',
     heroSize: '11.5vw',
     heroTone: 'dark',
-    overlay: origanimaOverlay,
-    gallery: ['/projects/origanima-2.png', '/projects/origanima-3.png', '/projects/origanima-4.png'],
+    gallery: ['/projects/origanima-2.webp', '/projects/origanima-3.webp', '/projects/origanima-4.webp'],
     preview: { w: 210, h: 268 },
   },
   {

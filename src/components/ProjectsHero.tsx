@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useProjects } from '../context/ProjectsContext'
-import { isVideoSrc } from '../lib/media'
+import { isVideoSrc, publicUrl } from '../lib/media'
 import type { Project } from '../lib/projects'
 
 type Particle = {
@@ -16,9 +16,9 @@ type Particle = {
 function collectSources(list: Project[]) {
   const srcs: string[] = []
   for (const p of list) {
-    if (p.hero && !isVideoSrc(p.hero)) srcs.push(p.hero)
+    if (p.hero && !isVideoSrc(p.hero)) srcs.push(publicUrl(p.hero))
     for (const g of p.gallery) {
-      if (!isVideoSrc(g)) srcs.push(g)
+      if (!isVideoSrc(g)) srcs.push(publicUrl(g))
     }
   }
   if (srcs.length === 0) return []

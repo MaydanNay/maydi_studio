@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useScroll } from 'framer-motion'
-import { isVideoSrc } from '../lib/media'
+import { isVideoSrc, publicUrl } from '../lib/media'
 import { ProjectMedia } from './ProjectMedia'
 
 type ProjectHeroMosaicProps = {
@@ -76,7 +76,7 @@ export function ProjectHeroMosaic({
         </h1>
         {overlay ? (
           <img
-            src={overlay}
+            src={publicUrl(overlay)}
             alt=""
             className="pointer-events-none absolute left-1/2 top-[68%] z-[15] max-h-[min(58vh,520px)] w-auto max-w-[min(70vw,380px)] -translate-x-1/2 -translate-y-1/2 object-contain select-none"
             draggable={false}
@@ -136,7 +136,7 @@ function ProjectHeroMosaicImage({
   useEffect(() => {
     const img = new Image()
     img.decoding = 'async'
-    img.src = src
+    img.src = publicUrl(src)
     imgRef.current = img
     return () => {
       imgRef.current = null
@@ -279,7 +279,7 @@ function ProjectHeroMosaicImage({
         {overlay ? (
           <img
             ref={overlayRef}
-            src={overlay}
+            src={publicUrl(overlay)}
             alt=""
             className="pointer-events-none absolute left-1/2 top-[68%] z-[15] max-h-[min(58vh,520px)] w-auto max-w-[min(70vw,380px)] -translate-x-1/2 -translate-y-1/2 object-contain select-none"
             draggable={false}

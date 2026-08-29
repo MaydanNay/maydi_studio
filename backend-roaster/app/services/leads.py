@@ -5,13 +5,13 @@ from __future__ import annotations
 import json
 import logging
 from datetime import datetime, timezone
-from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
 import httpx
 
 from app.config import Settings
+from app.db import connect
 from app.schemas import LeadRequest
 
 logger = logging.getLogger(__name__)
@@ -19,14 +19,6 @@ logger = logging.getLogger(__name__)
 
 class LeadStoreError(Exception):
     """Raised when a lead cannot be persisted."""
-
-
-def _leads_path(settings: Settings) -> Path:
-    path = Path(settings.leads_file)
-    if not path.is_absolute():
-        path = Path(__file__).resolve().parent.parent.parent / path
-    path.parent.mkdir(parents=True, exist_ok=True)
-    return path
 
 
 def _telegram_text(lead_id: str, body: LeadRequest) -> str:
@@ -72,24 +64,32 @@ async def _notify_telegram(settings: Settings, text: str) -> bool:
 
 async def save_lead(body: LeadRequest, settings: Settings, *, ip: str) -> dict[str, Any]:
     lead_id = uuid4().hex[:12]
-    record = {
-        "id": lead_id,
-        "created_at": datetime.now(timezone.utc).isoformat(),
-        "ip": ip,
-        "name": body.name,
-        "contact": body.contact,
-        "source": body.source,
-        "roast_source": body.roast_source,
-        "objection_titles": body.objection_titles,
-        "niche": body.niche,
-        "buyer_role": body.buyer_role,
-    }
+    created_at = datetime.now(timezone.utc).isoformat()
 
-    path = _leads_path(settings)
     try:
-        with path.open("a", encoding="utf-8") as fh:
-            fh.write(json.dumps(record, ensure_ascii=False) + "\n")
-    except OSError as exc:
+        with connect(settings) as conn:
+            conn.execute(
+                """
+                INSERT INTO leads (
+                  id, created_at, ip, name, contact, source, roast_source,
+                  objection_titles, niche, buyer_role
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    lead_id,
+                    created_at,
+                    ip,
+                    body.name,
+                    body.contact,
+                    body.source,
+                    body.roast_source,
+                    json.dumps(body.objection_titles, ensure_ascii=False),
+                    body.niche,
+                    body.buyer_role,
+                ),
+            )
+            conn.commit()
+    except Exception as exc:
         raise LeadStoreError(f"Failed to persist lead: {exc}") from exc
 
     notified = await _notify_telegram(settings, _telegram_text(lead_id, body))
@@ -100,3 +100,30 @@ async def save_lead(body: LeadRequest, settings: Settings, *, ip: str) -> dict[s
         notified,
     )
     return {"id": lead_id, "telegram_notified": notified}
+
+
+def list_leads(settings: Settings, *, limit: int = 200) -> list[dict[str, Any]]:
+    limit = max(1, min(limit, 500))
+    with connect(settings) as conn:
+        rows = conn.execute(
+            "SELECT * FROM leads ORDER BY created_at DESC LIMIT ?",
+            (limit,),
+        ).fetchall()
+    out: list[dict[str, Any]] = []
+    for row in rows:
+        titles = json.loads(row["objection_titles"] or "[]")
+        out.append(
+            {
+                "id": row["id"],
+                "createdAt": row["created_at"],
+                "ip": row["ip"],
+                "name": row["name"],
+                "contact": row["contact"],
+                "source": row["source"],
+                "roastSource": row["roast_source"],
+                "objectionTitles": titles,
+                "niche": row["niche"],
+                "buyerRole": row["buyer_role"],
+            }
+        )
+    return out

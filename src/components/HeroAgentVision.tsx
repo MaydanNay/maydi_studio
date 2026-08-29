@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { publicUrl } from '../lib/media'
 
-const PREVIEW_URL = '/mimora-preview/index.html?scan=3'
+const PREVIEW_URL = `${publicUrl('/mimora-preview/index.html')}?scan=3`
 
 type RegionId = 'nav.bar' | 'h1.title' | 'p.lead' | 'button.cta' | 'button.ghost'
 

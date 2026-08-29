@@ -3,7 +3,6 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
@@ -29,8 +28,8 @@ class Settings(BaseSettings):
         "http://localhost:3000"
     )
 
-    # LLM (OpenAI)
-    openai_api_key: str = Field(..., description="Required OpenAI API key")
+    # LLM (OpenAI) — optional so admin/DB can run without roast keys
+    openai_api_key: str = ""
     openai_base_url: str = "https://api.openai.com/v1"
     openai_model: str = "gpt-4o-mini"
     openai_model_wow: str = "gpt-4o"
@@ -55,10 +54,19 @@ class Settings(BaseSettings):
     rate_limit_window_seconds: int = 3600
     rate_limit_wow_requests: int = 3
 
-    # Lead capture
+    # Lead capture (legacy jsonl kept for one-time import)
     leads_file: str = "data/leads.jsonl"
     telegram_bot_token: str = ""
     telegram_chat_id: str = ""
+
+    # Admin + SQLite
+    admin_password: str = "maydi"
+    admin_session_secret: str = ""
+    admin_session_days: int = 14
+    # Set true only behind HTTPS (maydi.net). Keep false for local docker http://localhost:8080
+    secure_cookies: bool = False
+    database_path: str = "data/maydi.db"
+    uploads_dir: str = "data/uploads"
 
     @property
     def cors_origin_list(self) -> list[str]:

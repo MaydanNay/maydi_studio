@@ -1,8 +1,8 @@
 import { motion } from 'framer-motion'
-import butterflyFooter from '../assets/butterfly_footer.png'
+import butterflyFooter from '../assets/butterfly_footer.webp'
 import { ContactsHover } from './ContactsHover'
 import { SiteLink } from './SiteLink'
-import { navigate } from '../lib/nav'
+import { navigate, appHref } from '../lib/nav'
 import { useProjects } from '../context/ProjectsContext'
 import { MediaReveal, Reveal, motionViewport, staggerContainer, staggerItem } from './MotionText'
 
@@ -21,7 +21,7 @@ function FooterLink({
 }) {
   return (
     <SiteLink
-      href={href}
+      href={appHref(href)}
       hit="default"
       label={`${label}${external ? ' ↗' : ''}`}
       {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
@@ -54,6 +54,8 @@ export function FooterCta({ onBookCall: _onBookCall }: FooterCtaProps) {
         { href: '/founders', label: 'Фаундеры' },
         { href: '#ai-roaster', label: 'AI-прожарка' },
         { href: '#contact', label: 'Контакт' },
+        { href: 'https://maydi.net/', label: 'maydi.net', external: true },
+        { href: 'https://mixlink.one/', label: 'Mixlink', external: true },
       ],
     },
     {
@@ -77,6 +79,8 @@ export function FooterCta({ onBookCall: _onBookCall }: FooterCtaProps) {
           <img
             src={butterflyFooter}
             alt=""
+            loading="lazy"
+            decoding="async"
             className="pointer-events-none w-full max-w-none translate-y-[58%] select-none object-contain object-bottom"
             draggable={false}
             aria-hidden

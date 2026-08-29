@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { LineReveal, Reveal, WordReveal, motionViewport, staggerContainer, staggerItem } from './MotionText'
+import { publicUrl } from '../lib/media'
 
 const highlights = [
-  'Создатели AI-платформы mimora',
-  'Работа напрямую с фаундерами и ЛПР',
-  'Сдача под ключ с личным контролем',
+  'mimora — тест до рекламы · Mixlink — витрина агента',
+  'Maidan — AI под капотом · Diana — доверие на экране',
+  'Работа напрямую с фаундерами, без агентской прослойки',
 ]
 
 function coverCrop(
@@ -145,11 +146,11 @@ export function Founders() {
             Maydan & Diana
           </p>
           <h1 className="max-w-[12ch] font-sans text-[clamp(1.6rem,4.2vw,3.15rem)] font-medium uppercase leading-[1.05] tracking-[0.04em] text-[#111111]">
-            <LineReveal delay={0.08}>Инженеры и авторы технологии</LineReveal>
+            <LineReveal delay={0.08}>Полный цикл AI-продукта</LineReveal>
           </h1>
           <p className="mt-6 max-w-[32rem] font-sans text-[13px] font-medium uppercase leading-[1.85] tracking-[0.06em] text-[#111111] md:text-[15px]">
             <WordReveal
-              text="Объединили инженерный опыт и симуляцию аудиторий, чтобы воронки работали с предсказуемой конверсией - без слепых A/B-тестов на вашем бюджете."
+              text="Maidan строит AI, который держит контекст в production. Diana — интерфейс, которому ЛПР доверяет с первого экрана. Воронка, тест mimora, витрина Mixlink — одна команда."
               delay={0.18}
               stagger={0.028}
             />
@@ -174,7 +175,7 @@ export function Founders() {
         </Reveal>
 
         <div className="min-h-[50vh] border-[#111111] md:min-h-0 md:border-l">
-          <PixelReveal src="/founders.webp" alt="Maydan и Diana - co-founders maydiStudio" />
+          <PixelReveal src={publicUrl('/founders.webp')} alt="Maydan и Diana - co-founders maydiStudio" />
         </div>
       </div>
     </section>

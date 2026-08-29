@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { motion } from 'framer-motion'
-import { navigate } from '../lib/nav'
+import { navigate, appHref } from '../lib/nav'
 import { useProjects } from '../context/ProjectsContext'
 import { FadeUp, LineReveal, motionViewport, staggerContainer, staggerItem } from './MotionText'
 import { ProjectMedia } from './ProjectMedia'
@@ -79,7 +79,7 @@ export function Cases() {
           </h2>
           <FadeUp delay={0.22} y={8}>
             <SiteLink
-              href="/projects"
+              href={appHref('/projects')}
               hit="default"
               label="Все проекты →"
               className="pb-1 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.14em] text-[#6b6b6b]"
@@ -102,7 +102,7 @@ export function Cases() {
             <motion.a
               key={project.slug}
               variants={staggerItem}
-              href={`/projects/${project.slug}`}
+              href={appHref(`/projects/${project.slug}`)}
               onClick={(e) => openProject(e, project.slug)}
               onMouseEnter={(e) => {
                 size.current = { w: project.preview.w, h: project.preview.h }
