@@ -60,12 +60,12 @@ class Settings(BaseSettings):
     telegram_chat_id: str = ""
 
     # Admin + SQLite
-    admin_password: str = "maydi"
+    admin_password: str = "mimora"
     admin_session_secret: str = ""
     admin_session_days: int = 14
-    # Set true only behind HTTPS (maydi.net). Keep false for local docker http://localhost:8080
+    # Set true only behind HTTPS (mimora.io). Keep false for local docker http://localhost:8080
     secure_cookies: bool = False
-    database_path: str = "data/maydi.db"
+    database_path: str = "data/mimora.db"
     uploads_dir: str = "data/uploads"
 
     @property

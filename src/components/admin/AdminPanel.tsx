@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ApiError, api } from '../../lib/api'
 import { useProjects } from '../../context/ProjectsContext'
-import { navigate, appHref } from '../../lib/nav'
+import { navigate } from '../../lib/nav'
 import type { Project } from '../../lib/projects'
 import { ProjectMedia } from '../ProjectMedia'
 import { ProjectForm } from './ProjectForm'
@@ -36,9 +36,9 @@ export function AdminPanel() {
   const [leadsError, setLeadsError] = useState('')
 
   useEffect(() => {
-    document.title = 'Admin · maydiStudio'
+    document.title = 'Admin · mimora'
     return () => {
-      document.title = 'maydiStudio'
+      document.title = 'mimora'
     }
   }, [])
 
@@ -107,7 +107,7 @@ export function AdminPanel() {
     return (
       <div className="admin-page">
         <div className="mx-auto w-full max-w-md border border-[#111111] bg-white p-6 md:p-8">
-          <p className="admin-field__label">maydiStudio</p>
+          <p className="admin-field__label">mimora</p>
           <h1 className="mt-2 font-sans text-2xl font-medium uppercase tracking-[0.04em]">Admin</h1>
           <form onSubmit={login} className="mt-8 flex flex-col gap-4">
             <label className="admin-field">
@@ -165,7 +165,7 @@ export function AdminPanel() {
         <div className="admin-shell">
           <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#111111] pb-6">
             <div>
-              <p className="admin-field__label">maydiStudio · admin</p>
+              <p className="admin-field__label">mimora · admin</p>
               <h1 className="mt-2 font-sans text-[clamp(1.6rem,3.5vw,2.4rem)] font-medium uppercase tracking-[0.04em]">
                 Заявки
               </h1>
@@ -218,12 +218,12 @@ export function AdminPanel() {
       <div className="admin-shell">
         <header className="mb-8 grid gap-6 border-b border-[#111111] pb-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
           <div className="min-w-0">
-            <p className="admin-field__label">maydiStudio · admin</p>
+            <p className="admin-field__label">mimora · admin</p>
             <h1 className="mt-2 font-sans text-[clamp(1.6rem,3.5vw,2.4rem)] font-medium uppercase tracking-[0.04em]">
               Проекты
             </h1>
             <p className="mt-2 max-w-xl font-[family-name:var(--font-jetbrains)] text-[11px] leading-relaxed text-[#6b6b6b]">
-              Первые 3 в списке — на главной. Данные в SQLite на сервере. Пароль — в `.env` бэка.
+              Внутренний каталог (публичные /projects сняты). Данные в SQLite. Пароль — в `.env` бэка.
             </p>
           </div>
           <div className="admin-toolbar">
@@ -292,8 +292,6 @@ function ProjectRow({
   onDelete: () => void
   onMove: (dir: -1 | 1) => void
 }) {
-  const onHome = index < 3
-
   return (
     <li className="admin-row">
       <div className="admin-row__thumb">
@@ -314,10 +312,10 @@ function ProjectRow({
             {project.name}
           </p>
           <span className="admin-field__label mb-0">{project.tag}</span>
-          {onHome ? <span className="admin-field__label mb-0 text-[#111111]">· главная</span> : null}
+          <span className="admin-field__label mb-0 text-[#6b6b6b]">{project.slug}</span>
         </div>
         <p className="mt-1 truncate font-[family-name:var(--font-jetbrains)] text-[11px] text-[#6b6b6b]">
-          {appHref(`/projects/${project.slug}`)} · {project.blurb}
+          {project.blurb}
         </p>
       </div>
 

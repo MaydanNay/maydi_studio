@@ -1,6 +1,6 @@
 const VIDEO_EXT = /\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i
 
-/** Root-relative public asset → URL under Vite `base` (`/studio/...`). */
+/** Root-relative public asset → URL under Vite `base`. */
 export function publicUrl(src: string): string {
   if (!src) return src
   if (/^(https?:|data:|blob:)/i.test(src)) return src

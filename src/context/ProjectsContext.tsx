@@ -10,8 +10,6 @@ import {
 import { ApiError, api } from '../lib/api'
 import {
   emptyProject,
-  getHomeProjects,
-  getNextProjectFrom,
   getProjectFrom,
   SEED_PROJECTS,
   slugify,
@@ -20,12 +18,10 @@ import {
 
 type ProjectsContextValue = {
   projects: Project[]
-  homeProjects: Project[]
   loading: boolean
   error: string | null
   refresh: () => Promise<void>
   getProject: (slug: string) => Project | null
-  getNextProject: (slug: string) => Project | null
   upsertProject: (
     project: Project,
     previousSlug?: string,
@@ -132,12 +128,10 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
   const value = useMemo<ProjectsContextValue>(
     () => ({
       projects,
-      homeProjects: getHomeProjects(projects),
       loading,
       error,
       refresh,
       getProject: (slug) => getProjectFrom(projects, slug),
-      getNextProject: (slug) => getNextProjectFrom(projects, slug),
       upsertProject,
       deleteProject,
       moveProject,

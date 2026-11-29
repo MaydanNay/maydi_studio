@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 
-<head><base href="https://mimora.io/"><style>
+<head><base href="https://b2c.mimora.io/"><style>
 #cookieConsent,.cookie-consent{display:none!important}
 .banner{display:none!important}
 html,body{overflow:hidden!important;height:100%!important;overscroll-behavior:none!important}
@@ -206,8 +206,8 @@ body>*:not(.nav-wrap):not(#hero):not(.hero){display:none!important}
   <!-- ============ TOP BANNER ============ -->
   <div class="banner">
     <a href="https://helixa.cc" target="_blank" rel="noopener">
-      <span data-en="HELIXA - MIMORA'S PROPRIETARY CORE → READ WHITEPAPER"
-        data-ru="HELIXA - ПРОПРИЕТАРНОЕ ЯДРО MIMORA → ЧИТАТЬ WHITEPAPER">HELIXA - ПРОПРИЕТАРНОЕ ЯДРО MIMORA → ЧИТАТЬ WHITEPAPER</span>
+      <span data-en="HELIXA - mimora's PROPRIETARY CORE → READ WHITEPAPER"
+        data-ru="HELIXA - ПРОПРИЕТАРНОЕ ЯДРО mimora → ЧИТАТЬ WHITEPAPER">HELIXA - ПРОПРИЕТАРНОЕ ЯДРО mimora → ЧИТАТЬ WHITEPAPER</span>
     </a>
   </div>
 
@@ -1082,14 +1082,14 @@ body>*:not(.nav-wrap):not(#hero):not(.hero){display:none!important}
           <label class="wait-form-field">
             <span class="wait-form-field__label" data-en="Company" data-ru="Компания">Компания</span>
             <input type="text" name="company" maxlength="300" autocomplete="organization"
-              data-en-placeholder="MayDi" data-ru-placeholder="MayDi" placeholder="MayDi">
+              data-en-placeholder="mimora" data-ru-placeholder="mimora" placeholder="mimora">
           </label>
         </div>
         <label class="wait-form-field">
           <span class="wait-form-field__label"><span data-en="Email" data-ru="Email">Email</span> <span
               class="wait-form-field__req" aria-hidden="true">*</span></span>
           <input type="email" name="email" required autocomplete="email"
-            data-en-placeholder="maydan@maydi.com" data-ru-placeholder="maydan@maydi.com" placeholder="maydan@maydi.com">
+            data-en-placeholder="maydan@mimora.io" data-ru-placeholder="maydan@mimora.io" placeholder="maydan@mimora.io">
         </label>
         <label class="wait-form-field">
           <span class="wait-form-field__label"><span data-en="Message" data-ru="Сообщение">Сообщение</span> <span
@@ -1160,7 +1160,7 @@ body>*:not(.nav-wrap):not(#hero):not(.hero){display:none!important}
           </div>
         </div>
       </div>
-      <div class="foot-strip">MIMORA.IO · SYNTHETIC AUDIENCE INTELLIGENCE · BUILD 2025.04 · STATUS [ACTIVE]</div>
+      <div class="foot-strip">mimora.io · SYNTHETIC AUDIENCE INTELLIGENCE · BUILD 2025.04 · STATUS [ACTIVE]</div>
       <div class="foot-bot">
         <span>© 2026 mimora</span>
         <a href="https://www.instagram.com/mimora.io?igsh=MW81bnBxNWN5bnN2dg%3D%3D&utm_source=qr" target="_blank"
@@ -1197,11 +1197,11 @@ body>*:not(.nav-wrap):not(#hero):not(.hero){display:none!important}
     var PAD = 8;
     var active = 3;
     var root = document.createElement('div');
-    root.setAttribute('data-maydi-scan', '1');
+    root.setAttribute('data-mimora-scan', '1');
     root.style.cssText = 'position:fixed;inset:0;z-index:2147483646;pointer-events:none;';
 
     function ping(id) {
-      try { parent.postMessage({ source: 'maydi-scan', id: id }, '*'); } catch (e) {}
+      try { parent.postMessage({ source: 'mimora-scan', id: id }, '*'); } catch (e) {}
     }
 
     function draw() {
@@ -1255,7 +1255,7 @@ body>*:not(.nav-wrap):not(#hero):not(.hero){display:none!important}
       /* Если следующий шаг- это возврат к началу цикла, сначала показываем summary */
       if (nextIdx === 0 && idx !== 0) {
         inSummary = true;
-        try { parent.postMessage({ source: 'maydi-scan', id: 'summary' }, '*'); } catch (e) {}
+        try { parent.postMessage({ source: 'mimora-scan', id: 'summary' }, '*'); } catch (e) {}
         root.innerHTML = '';
         setTimeout(function () {
           inSummary = false;

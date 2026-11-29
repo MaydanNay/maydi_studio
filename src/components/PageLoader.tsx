@@ -1,13 +1,17 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 
-const BRAND = 'MAYDI STUDIO'
+const BRAND = 'mimora'
 const TYPE_MS = 68
 const PAUSE_AFTER_TYPE_MS = 480
-const ZOOM_MS = 1400
+const ZOOM_MS = 560
 const TEXT_OUT_MS = 220
 const SPLIT_MS = 980
 const BG_LIGHT = '#f2f2f2'
+/**
+ * Focus pin on the lower black stroke of "a" (not above the glyph).
+ */
+const A_PIN = { left: '28%', top: '58%' }
 
 type Phase = 'typing' | 'pause' | 'zoom' | 'textOut' | 'split' | 'done'
 
@@ -29,17 +33,18 @@ function LoaderBackdrop() {
 export function PageLoader({ onReveal, onComplete }: PageLoaderProps) {
   const [phase, setPhase] = useState<Phase>('typing')
   const [typedLen, setTypedLen] = useState(0)
-  const [scale, setScale] = useState(1)
-  const [origin, setOrigin] = useState({ x: 0, y: 0 })
   const [textVisible, setTextVisible] = useState(true)
 
-  const lastCharRef = useRef<HTMLSpanElement>(null)
-  const textRowRef = useRef<HTMLParagraphElement>(null)
+  const rowRef = useRef<HTMLParagraphElement>(null)
+  const charRef = useRef<HTMLSpanElement>(null)
+  const focusRef = useRef<HTMLSpanElement>(null)
   const revealedRef = useRef(false)
 
   const typed = BRAND.slice(0, typedLen)
-  const body = typed.slice(0, -1)
-  const lastChar = typed.slice(-1)
+  const word = phase === 'typing' ? typed : BRAND
+  const body = word.slice(0, -1)
+  const lastChar = word.slice(-1)
+  const pinReady = lastChar === 'a' || lastChar === 'A'
 
   useEffect(() => {
     if (phase !== 'typing') return
@@ -58,31 +63,61 @@ export function PageLoader({ onReveal, onComplete }: PageLoaderProps) {
   }, [phase])
 
   useLayoutEffect(() => {
-    if (phase !== 'zoom' || !lastCharRef.current || !textRowRef.current) return
+    if (phase !== 'zoom') return
+    const row = rowRef.current
+    const char = charRef.current
+    const focus = focusRef.current
+    if (!row || !char || !focus) return
 
-    const char = lastCharRef.current.getBoundingClientRect()
-    const row = textRowRef.current.getBoundingClientRect()
+    let fadeText = 0
+    let endZoom = 0
+    let raf = 0
+    let cancelled = false
 
-    const originX = char.left + char.width / 2 - row.left
-    const originY = char.top + char.height / 2 - row.top
+    const run = () => {
+      if (cancelled || !rowRef.current || !charRef.current || !focusRef.current) return
+      const rowEl = rowRef.current
+      const charEl = charRef.current
+      const focusEl = focusRef.current
 
-    setOrigin({ x: originX, y: originY })
+      const rowRect = rowEl.getBoundingClientRect()
+      const focusRect = focusEl.getBoundingClientRect()
+      const charRect = charEl.getBoundingClientRect()
 
-    const leftClearScale = originX > 0 ? 1 + (row.left + 48) / originX : 1
-    const coverScale = Math.max(
-      (window.innerWidth / char.width) * 1.85,
-      (window.innerHeight / char.height) * 1.85,
-      leftClearScale * 1.12,
-      56,
-    )
+      // Origin in the element's local (untransformed) space — pin stays glued to screen
+      const ox = focusRect.left - rowRect.left
+      const oy = focusRect.top - rowRect.top
 
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => setScale(coverScale))
+      // Zoom into a patch of black ink until it covers the viewport
+      const patchW = Math.max(3, charRect.width * 0.18)
+      const patchH = Math.max(3, charRect.height * 0.16)
+      const endScale = Math.max(
+        (window.innerWidth / patchW) * 1.75,
+        (window.innerHeight / patchH) * 1.75,
+      )
+
+      rowEl.style.transition = 'none'
+      rowEl.style.transformOrigin = `${ox}px ${oy}px`
+      rowEl.style.transform = 'scale(1)'
+      void rowEl.offsetWidth
+
+      raf = requestAnimationFrame(() => {
+        if (cancelled) return
+        rowEl.style.transition = `transform ${ZOOM_MS}ms cubic-bezier(0.65, 0, 0.35, 1), opacity 0.18s ease`
+        rowEl.style.transform = `scale(${endScale})`
+      })
+
+      fadeText = window.setTimeout(() => setTextVisible(false), ZOOM_MS - 160)
+      endZoom = window.setTimeout(() => setPhase('textOut'), ZOOM_MS)
+    }
+
+    void document.fonts.ready.then(() => {
+      if (!cancelled) raf = requestAnimationFrame(run)
     })
 
-    const fadeText = window.setTimeout(() => setTextVisible(false), ZOOM_MS - 160)
-    const endZoom = window.setTimeout(() => setPhase('textOut'), ZOOM_MS)
     return () => {
+      cancelled = true
+      cancelAnimationFrame(raf)
       window.clearTimeout(fadeText)
       window.clearTimeout(endZoom)
     }
@@ -116,7 +151,7 @@ export function PageLoader({ onReveal, onComplete }: PageLoaderProps) {
         onReveal()
       }
       onComplete()
-    }, 6000)
+    }, 7000)
     document.body.style.overflow = 'hidden'
     return () => {
       window.clearTimeout(fallback)
@@ -124,9 +159,13 @@ export function PageLoader({ onReveal, onComplete }: PageLoaderProps) {
     }
   }, [onReveal, onComplete])
 
-  if (phase === 'done') return null
+  useEffect(() => {
+    const row = rowRef.current
+    if (!row) return
+    row.style.opacity = textVisible ? '1' : '0'
+  }, [textVisible])
 
-  const isZooming = phase === 'zoom' || phase === 'textOut'
+  if (phase === 'done') return null
 
   return (
     <div className="page-loader fixed inset-0 z-[500] overflow-hidden" aria-label="Загрузка">
@@ -163,24 +202,28 @@ export function PageLoader({ onReveal, onComplete }: PageLoaderProps) {
             </span>
           </div>
 
-          <div className="relative z-10 flex h-full items-center px-5 md:px-8">
+          <div className="relative z-10 flex h-full items-end px-5 pb-[18vh] md:px-8 md:pb-[20vh]">
             <div className="w-full md:grid md:grid-cols-4 md:gap-x-8">
-              <div className="md:col-span-3 md:col-start-1">
+              <div className="relative md:col-span-3 md:col-start-1 overflow-visible">
                 <p
-                  ref={textRowRef}
-                  className="inline-block font-[family-name:var(--font-brand)] text-[clamp(2rem,10vw,5.25rem)] font-medium uppercase leading-[0.94] tracking-[0.04em] text-[#111111] will-change-transform"
-                  style={{
-                    transform: isZooming ? `scale(${scale})` : undefined,
-                    transformOrigin: isZooming ? `${origin.x}px ${origin.y}px` : undefined,
-                    opacity: textVisible ? 1 : 0,
-                    transition:
-                      phase === 'zoom'
-                        ? `transform ${ZOOM_MS}ms cubic-bezier(0.65, 0, 0.35, 1), opacity 0.18s ease`
-                        : 'opacity 0.18s ease',
-                  }}
+                  ref={rowRef}
+                  className="inline-block font-[family-name:var(--font-brand)] text-[clamp(2rem,10vw,5.25rem)] font-medium leading-[0.94] tracking-[0.04em] text-[#111111] will-change-transform"
+                  style={{ textRendering: 'geometricPrecision' }}
                 >
                   <span>{body}</span>
-                  <span ref={lastCharRef}>{lastChar}</span>
+                  {pinReady ? (
+                    <span ref={charRef} className="relative inline-block">
+                      {lastChar}
+                      <span
+                        ref={focusRef}
+                        className="pointer-events-none absolute h-0 w-0"
+                        style={{ left: A_PIN.left, top: A_PIN.top }}
+                        aria-hidden
+                      />
+                    </span>
+                  ) : (
+                    <span>{lastChar}</span>
+                  )}
                   {phase === 'typing' && typedLen < BRAND.length && (
                     <span className="page-loader__caret ml-1 inline-block" aria-hidden />
                   )}

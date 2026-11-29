@@ -6,7 +6,7 @@
     <line x1="1200.0" y1="0" x2="1200.0" y2="1000"/>
   </g>
   <text x="64" y="72" fill="#6b6b6b" font-family="ui-monospace, monospace" font-size="18" letter-spacing="4">PLACEHOLDER · MAYDISTUDIO</text>
-  <text x="64" y="500.0" fill="#111111" font-family="ui-sans-serif, system-ui, sans-serif" font-size="64" font-weight="600" letter-spacing="2">MIMORA</text>
+  <text x="64" y="500.0" fill="#111111" font-family="ui-sans-serif, system-ui, sans-serif" font-size="64" font-weight="600" letter-spacing="2">mimora</text>
   <text x="64" y="556.0" fill="#6b6b6b" font-family="ui-monospace, monospace" font-size="20" letter-spacing="3">01 · SIMULATION UI</text>
   <rect x="64" y="904" width="12" height="12" fill="#111111"/>
 </svg>

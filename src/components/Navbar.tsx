@@ -1,5 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useRef, type MouseEvent } from 'react'
-import { motion } from 'framer-motion'
+import { useState, useEffect, type MouseEvent } from 'react'
 import { Menu, X } from 'lucide-react'
 import { ContactsHover } from './ContactsHover'
 import { SiteButton, SiteLink } from './SiteLink'
@@ -13,20 +12,9 @@ const links: { href: string; label: string; external?: boolean }[] = [
   { href: '#problem', label: 'Проблема' },
   { href: '#solution', label: 'Метод' },
   { href: '#how-it-works', label: 'Как работает' },
-  { href: '/founders', label: 'Фаундеры' },
-  { href: '/projects', label: 'Проекты' },
   { href: '#ai-roaster', label: 'AI-прожарка' },
   { href: '#faq', label: 'FAQ' },
 ]
-
-const logoEase = [0.22, 1, 0.36, 1] as const
-
-const logoTransition = {
-  duration: 0.6,
-  ease: logoEase,
-}
-
-const STUDIO_GAP = 4
 
 const navLinkClass =
   'font-[family-name:var(--font-brand)] text-xs font-light tracking-tight text-white'
@@ -34,25 +22,7 @@ const navLinkClass =
 const navBtnClass =
   'site-header__nav-cta shrink-0 border border-white font-[family-name:var(--font-brand)] text-xs font-medium tracking-tight text-white'
 
-const studioTextClass =
-  'whitespace-nowrap font-medium text-sm sm:text-base font-[family-name:var(--font-brand)] tracking-[-0.03em] text-white'
-
-function SiteLogo({ scrolled }: { scrolled: boolean }) {
-  const measureRef = useRef<HTMLSpanElement>(null)
-  const [studioWidth, setStudioWidth] = useState<number | null>(null)
-
-  useLayoutEffect(() => {
-    const el = measureRef.current
-    if (!el) return
-
-    const measure = () => setStudioWidth(el.offsetWidth)
-    measure()
-
-    const ro = new ResizeObserver(measure)
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
-
+function SiteLogo() {
   return (
     <a
       href={appHref('/')}
@@ -60,28 +30,10 @@ function SiteLogo({ scrolled }: { scrolled: boolean }) {
         e.preventDefault()
         navigate('/')
       }}
-      className="site-header__logo pointer-events-auto absolute left-1/2 top-1/2 inline-flex -translate-x-1/2 -translate-y-1/2 items-center font-[family-name:var(--font-brand)] text-sm leading-none tracking-[-0.03em] text-white sm:text-base"
-      aria-label="maydiStudio"
+      className="site-header__logo pointer-events-auto absolute left-1/2 top-1/2 inline-flex -translate-x-1/2 -translate-y-1/2 items-center font-[family-name:var(--font-brand)] text-sm font-semibold leading-none tracking-[-0.03em] text-white sm:text-base"
+      aria-label="mimora"
     >
-      <span className="shrink-0 font-semibold">.md</span>
-
-      <span ref={measureRef} aria-hidden className={`pointer-events-none invisible absolute ${studioTextClass}`}>
-        Studio
-      </span>
-
-      <motion.span
-        initial={false}
-        animate={{
-          opacity: scrolled ? 0 : 1,
-          maxWidth: scrolled ? 0 : (studioWidth ?? undefined),
-          marginLeft: scrolled ? 0 : STUDIO_GAP,
-        }}
-        transition={logoTransition}
-        className={`inline-block overflow-hidden ${studioTextClass}`}
-        aria-hidden={scrolled}
-      >
-        Studio
-      </motion.span>
+      mimora
     </a>
   )
 }
@@ -91,7 +43,7 @@ export function Navbar({ onBookCall }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const isHome = path === '/'
-  const isHeroPage = isHome || path.startsWith('/projects')
+  const isHeroPage = isHome
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 48)
@@ -170,7 +122,7 @@ export function Navbar({ onBookCall }: NavbarProps) {
                 ))}
               </div>
               <div className="flex items-center justify-between pr-10 md:pr-14">
-                {links.slice(2, 4).map((l) => (
+                {links.slice(2, 3).map((l) => (
                   <SiteLink
                     key={l.href}
                     hit="nav"
@@ -186,7 +138,7 @@ export function Navbar({ onBookCall }: NavbarProps) {
 
             <div className="col-span-2 grid grid-cols-2">
               <div className="flex items-center justify-between pl-10 md:pl-14">
-                {links.slice(4, 6).map((l) => (
+                {links.slice(3, 4).map((l) => (
                   <SiteLink
                     key={l.href}
                     hit="nav"
@@ -201,9 +153,9 @@ export function Navbar({ onBookCall }: NavbarProps) {
               <div className="flex items-center justify-end gap-5 pl-5 md:gap-6 md:pl-6">
                 <SiteLink
                   hit="nav"
-                  href={hrefFor(links[6].href)}
-                  label={links[6].label}
-                  onClick={(e) => onNavClick(e, links[6].href)}
+                  href={hrefFor(links[4].href)}
+                  label={links[4].label}
+                  onClick={(e) => onNavClick(e, links[4].href)}
                   className={navLinkClass}
                   tabIndex={showNav ? 0 : -1}
                 />
@@ -220,7 +172,7 @@ export function Navbar({ onBookCall }: NavbarProps) {
             </div>
           </div>
 
-          <SiteLogo scrolled={scrolled} />
+          <SiteLogo />
 
           <div className="flex flex-1 justify-end lg:hidden" aria-hidden />
         </nav>

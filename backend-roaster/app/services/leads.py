@@ -23,7 +23,7 @@ class LeadStoreError(Exception):
 
 def _telegram_text(lead_id: str, body: LeadRequest) -> str:
     lines = [
-        "🔥 New lead - maydiStudio",
+        "🔥 New lead - mimora",
         f"id: {lead_id}",
         f"source: {body.source}",
         f"name: {body.name}",

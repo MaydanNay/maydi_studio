@@ -3,7 +3,6 @@ import butterflyFooter from '../assets/butterfly_footer.webp'
 import { ContactsHover } from './ContactsHover'
 import { SiteLink } from './SiteLink'
 import { navigate, appHref } from '../lib/nav'
-import { useProjects } from '../context/ProjectsContext'
 import { MediaReveal, Reveal, motionViewport, staggerContainer, staggerItem } from './MotionText'
 
 type FooterCtaProps = {
@@ -36,9 +35,10 @@ function FooterLink({
 }
 
 export function FooterCta({ onBookCall: _onBookCall }: FooterCtaProps) {
-  const { projects } = useProjects()
-
-  const sections = [
+  const sections: {
+    title: string
+    links: { href: string; label: string; external?: boolean }[]
+  }[] = [
     {
       title: 'Разделы',
       links: [
@@ -49,23 +49,19 @@ export function FooterCta({ onBookCall: _onBookCall }: FooterCtaProps) {
       ],
     },
     {
-      title: 'Студия',
+      title: 'mimora',
       links: [
-        { href: '/founders', label: 'Фаундеры' },
         { href: '#ai-roaster', label: 'AI-прожарка' },
         { href: '#contact', label: 'Контакт' },
-        { href: 'https://maydi.net/', label: 'maydi.net', external: true },
-        { href: 'https://mixlink.one/', label: 'Mixlink', external: true },
       ],
     },
     {
-      title: 'Проекты',
+      title: 'Документы',
       links: [
-        { href: '/projects', label: 'Все проекты' },
-        ...projects.slice(0, 6).map((p) => ({
-          href: `/projects/${p.slug}`,
-          label: p.name,
-        })),
+        { href: 'https://mimora.io/terms', label: 'Публичная оферта', external: true },
+        { href: 'https://mimora.io/privacy', label: 'Конфиденциальность', external: true },
+        { href: 'https://mimora.io/payment', label: 'Оплата и возврат', external: true },
+        { href: 'https://support.mimora.io/', label: 'Справка', external: true },
       ],
     },
   ]
@@ -108,7 +104,7 @@ export function FooterCta({ onBookCall: _onBookCall }: FooterCtaProps) {
               <ul className="flex flex-col gap-2.5">
                 {section.links.map((link) => (
                   <li key={link.href + link.label}>
-                    <FooterLink href={link.href} label={link.label} />
+                    <FooterLink href={link.href} label={link.label} external={link.external} />
                   </li>
                 ))}
               </ul>
@@ -126,7 +122,7 @@ export function FooterCta({ onBookCall: _onBookCall }: FooterCtaProps) {
               <ContactsHover variant="footer" placement="bottom" />
             </div>
             <p className="font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] text-[#6b6b6b]">
-              © 2026 maydiStudio
+              © 2026 mimora
             </p>
           </motion.div>
         </motion.div>

@@ -16,7 +16,7 @@ from app.config import Settings
 logger = logging.getLogger(__name__)
 
 _SCHEME_RE = re.compile(r"^https?://", re.IGNORECASE)
-# bare domain / domain+path without scheme (maydi.net, www.x.ru/pricing)
+# bare domain / domain+path without scheme (mimora.io, www.x.ru/pricing)
 _BARE_DOMAIN_RE = re.compile(
     r"^(?:www\.)?"
     r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"

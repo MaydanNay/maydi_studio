@@ -8,8 +8,7 @@ export default defineConfig(({ mode }) => {
   const roastTarget = env.VITE_OFFER_ROASTER_PROXY_TARGET || apiTarget
 
   return {
-    // Deployed under maydi.net/studio
-    base: '/studio/',
+    base: '/',
     plugins: [react(), tailwindcss()],
     server: {
       proxy: {

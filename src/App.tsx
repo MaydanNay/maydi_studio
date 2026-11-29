@@ -5,28 +5,30 @@ import { Navbar } from './components/Navbar'
 import { Hero } from './components/Hero'
 import { Problem } from './components/Problem'
 import { Solution } from './components/Solution'
-import { Founders } from './components/Founders'
-import { Cases } from './components/Cases'
-import { ProjectsIndex } from './components/ProjectsIndex'
-import { ProjectPage } from './components/ProjectPage'
-import { AiRoaster } from './components/AiRoaster'
 import { Faq } from './components/Faq'
 import { FooterCta } from './components/FooterCta'
 import { LeadModal } from './components/LeadModal'
 import type { LeadContext } from './lib/leads'
 import { navigate, usePath } from './lib/nav'
-import { useProjects } from './context/ProjectsContext'
-import { SiteGrain } from './components/SiteGrain'
 
 const AdminPanel = lazy(() =>
   import('./components/admin/AdminPanel').then((m) => ({ default: m.AdminPanel })),
 )
+const AiRoaster = lazy(() =>
+  import('./components/AiRoaster').then((m) => ({ default: m.AiRoaster })),
+)
+
+function isRetiredPublicPath(path: string) {
+  return path === '/founders' || path === '/projects' || path.startsWith('/projects/')
+}
 
 export default function App() {
   const path = usePath()
-  const { getProject } = useProjects()
-  const [loading, setLoading] = useState(true)
-  const [heroRevealed, setHeroRevealed] = useState(false)
+  const isHome = path === '/'
+  const isAdmin = path === '/admin'
+
+  const [loading, setLoading] = useState(() => isHome)
+  const [heroRevealed, setHeroRevealed] = useState(() => !isHome)
   const [modalOpen, setModalOpen] = useState(false)
   const [leadContext, setLeadContext] = useState<LeadContext | null>(null)
 
@@ -40,19 +42,9 @@ export default function App() {
     setLeadContext(null)
   }, [])
 
-  const isHome = path === '/'
-  const isFounders = path === '/founders'
-  const isAdmin = path === '/admin'
-  const isProjectsIndex = path === '/projects'
-  const onProjectRoute = path.startsWith('/projects/')
-  const projectSlug = onProjectRoute
-    ? decodeURIComponent(path.slice('/projects/'.length)).replace(/\/$/, '')
-    : ''
-  const project = projectSlug ? getProject(projectSlug) : null
-
   useEffect(() => {
-    if (onProjectRoute && !project) navigate('/projects')
-  }, [onProjectRoute, project])
+    if (isRetiredPublicPath(path)) navigate('/')
+  }, [path])
 
   useEffect(() => {
     if (!isHome || !window.location.hash) {
@@ -77,6 +69,10 @@ export default function App() {
     )
   }
 
+  if (isRetiredPublicPath(path)) {
+    return <SiteCursor />
+  }
+
   return (
     <>
       <SiteCursor />
@@ -89,30 +85,20 @@ export default function App() {
       <div className="blueprint min-h-screen text-[#111111]">
         <Navbar onBookCall={() => openModal({ source: 'booking' })} />
         <main>
-          {isFounders ? (
-            <Founders />
-          ) : isProjectsIndex ? (
-            <ProjectsIndex onBookCall={() => openModal({ source: 'footer' })} />
-          ) : project ? (
-            <ProjectPage key={project.slug} project={project} />
-          ) : onProjectRoute ? null : (
-            <>
-              <Hero
-                revealed={heroRevealed}
-                onBookCall={() => openModal({ source: 'booking' })}
-              />
-              <Problem />
-              <Solution />
-              <Cases />
-              <AiRoaster onBookCall={openModal} />
-              <Faq />
-              <FooterCta onBookCall={() => openModal({ source: 'footer' })} />
-            </>
-          )}
+          <Hero
+            revealed={heroRevealed}
+            onBookCall={() => openModal({ source: 'booking' })}
+          />
+          <Problem />
+          <Solution />
+          <Suspense fallback={null}>
+            <AiRoaster onBookCall={openModal} />
+          </Suspense>
+          <Faq />
+          <FooterCta onBookCall={() => openModal({ source: 'footer' })} />
         </main>
         <LeadModal open={modalOpen} onClose={closeModal} context={leadContext} />
       </div>
-      <SiteGrain />
     </>
   )
 }

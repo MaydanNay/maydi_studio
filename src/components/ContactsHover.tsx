@@ -143,8 +143,8 @@ function ContactsDrawer({
             <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-6 md:px-8 md:py-8">
               <div className="mb-8 flex items-start justify-between gap-4 border-b border-[#111111] pb-5">
                 <div>
-                  <p className="mb-2 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] text-[#6b6b6b]">
-                    maydiStudio
+                  <p className="mb-2 font-[family-name:var(--font-jetbrains)] text-[10px] tracking-[0.14em] text-[#6b6b6b]">
+                    mimora
                   </p>
                   <h2 className="font-sans text-[clamp(1.45rem,4vw,2rem)] font-medium uppercase leading-[1.02] tracking-[0.04em] text-[#111111]">
                     Связь

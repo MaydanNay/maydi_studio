@@ -85,8 +85,8 @@ export function LeadModal({ open, onClose, context }: LeadModalProps) {
               </h2>
               <p className="mb-8 max-w-[34rem] font-sans text-[12px] font-medium uppercase leading-[1.7] tracking-[0.06em] text-[#111111] md:text-[13px]">
                 {fromRoast
-                  ? '15 мин с фаундерами. План закрытия дыр из AI-аудита — до запуска трафика.'
-                  : '15 мин с фаундерами. Оффер, воронка, точки слива бюджета — и нужен ли Mixlink.'}
+                  ? '15 мин. Разберём дыры из AI-прожарки и что править в оффере до запуска трафика.'
+                  : '15 мин. Оффер, креатив, точки слива — как проверить решение в mimora до рекламы.'}
               </p>
 
               {fromRoast && context?.objectionTitles && context.objectionTitles.length > 0 && (

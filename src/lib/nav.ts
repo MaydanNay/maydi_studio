@@ -11,7 +11,7 @@ function stripBase(pathname: string): string {
   return pathname
 }
 
-/** App path (`/` or `/projects/...`) → real URL path under base. */
+/** App path (`/` or `/admin`) → real URL path under base. */
 function withBase(appPath: string): string {
   const normalized = appPath.replace(/\/+$/, '') || '/'
   if (!BASE) return normalized
@@ -19,13 +19,13 @@ function withBase(appPath: string): string {
   return `${BASE}${normalized}`
 }
 
-/** Current in-app path (base stripped): `/`, `/projects`, `/admin`, … */
+/** Current in-app path (base stripped): `/`, `/admin`, … */
 export function getPath() {
   const path = stripBase(window.location.pathname).replace(/\/+$/, '')
   return path === '' ? '/' : path
 }
 
-/** In-app href for anchors: `/projects` → `/studio/projects`. */
+/** In-app href for anchors (respects Vite base). */
 export function appHref(to: string): string {
   if (!to || /^(https?:|mailto:|tel:)/i.test(to)) return to
   if (to.startsWith('#')) {

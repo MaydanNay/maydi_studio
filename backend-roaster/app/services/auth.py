@@ -12,7 +12,7 @@ from fastapi import HTTPException, Request, Response, status
 
 from app.config import Settings
 
-COOKIE_NAME = "maydi_admin"
+COOKIE_NAME = "mimora_admin"
 
 
 @dataclass(frozen=True)

@@ -17,8 +17,8 @@ from app.services.scraper import (
 
 
 def test_looks_like_url_accepts_bare_domain_and_https() -> None:
-    assert looks_like_url("maydi.net")
-    assert looks_like_url("https://maydi.net/pricing")
+    assert looks_like_url("mimora.io")
+    assert looks_like_url("https://mimora.io/pricing")
     assert looks_like_url("www.example.com/path?x=1")
     assert not looks_like_url("просто текст оффера про ROI")
     assert not looks_like_url("ftp://example.com")

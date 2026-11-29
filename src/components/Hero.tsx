@@ -34,7 +34,7 @@ export function Hero({ onBookCall: _onBookCall, revealed = true }: HeroProps) {
         />
 
         <h1 className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex w-full items-end justify-between font-[family-name:var(--font-brand)] text-[16.5vw] font-extrabold leading-[0.72] text-[#F3F3F3]">
-          <LetterReveal text="MAYDI" className="flex w-full items-end justify-between" delay={0.35} />
+          <LetterReveal text="mimora" className="flex w-full items-end justify-between" delay={0.35} />
         </h1>
 
         <SmartScanner
@@ -48,28 +48,28 @@ export function Hero({ onBookCall: _onBookCall, revealed = true }: HeroProps) {
         <div className="relative z-10 grid min-h-[58vh] grid-cols-1 px-6 pt-28 pb-12 md:grid-cols-4 md:px-0 md:pt-44 md:pb-14">
           <div className="flex flex-col items-center text-center md:col-span-2 md:col-start-2 md:px-10">
             <FadeUp delay={0.05}>
-              <p className="mb-10 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.28em] text-[#6b6b6b] md:mb-14">
-                Maydi Studio
+              <p className="mb-10 font-[family-name:var(--font-jetbrains)] text-[10px] tracking-[0.28em] text-[#6b6b6b] md:mb-14">
+                mimora
               </p>
             </FadeUp>
             <div className="flex max-w-[30rem] flex-col gap-6 font-sans text-[10px] font-medium uppercase leading-[1.5] tracking-[0.06em] text-[#111111] md:max-w-[32rem] md:gap-7 md:text-[12px] md:leading-[1.55]">
               <p>
                 <WordReveal
-                  text="Сайты и воронки для B2B с чеком от 1 млн ₸. Каждый запуск — с AI-тестом до первого рубля в рекламу."
+                  text="mimora — платформа synthetic audience intelligence. Тестируйте оффер и креатив на AI-аудитории до первого ₸ на рекламу."
                   delay={0.1}
                   stagger={0.025}
                 />
               </p>
               <p>
                 <WordReveal
-                  text="mimora проверяет оффер на AI-аудитории. После запуска — витрина агента на Mixlink за день."
+                  text="Симулируем реакцию ЛПР: что поняли, чему не поверили, что остановит покупку — до Meta и живого трафика."
                   delay={0.28}
                   stagger={0.025}
                 />
               </p>
               <p className="max-w-[22rem] self-center md:max-w-[24rem]">
                 <WordReveal
-                  text="Вы работаете напрямую с фаундерами, без агентской прослойки."
+                  text="Для маркетологов, фаундеров и команд, которые запускают догадки дороже, чем проверку."
                   delay={0.5}
                   stagger={0.025}
                 />
