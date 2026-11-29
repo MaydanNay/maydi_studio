@@ -2,110 +2,143 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from 'react'
+import { ApiError, api } from '../lib/api'
 import {
   emptyProject,
-  getHomeProjects,
-  getNextProjectFrom,
   getProjectFrom,
+  SEED_PROJECTS,
   slugify,
   type Project,
 } from '../lib/projects'
-import { loadProjects, resetProjects, saveProjects } from '../lib/projectStore'
 
 type ProjectsContextValue = {
   projects: Project[]
-  homeProjects: Project[]
+  loading: boolean
+  error: string | null
+  refresh: () => Promise<void>
   getProject: (slug: string) => Project | null
-  getNextProject: (slug: string) => Project | null
-  upsertProject: (project: Project, previousSlug?: string) => { ok: true } | { ok: false; error: string }
-  deleteProject: (slug: string) => void
-  moveProject: (slug: string, direction: -1 | 1) => void
-  resetToSeed: () => void
+  upsertProject: (
+    project: Project,
+    previousSlug?: string,
+  ) => Promise<{ ok: true } | { ok: false; error: string }>
+  deleteProject: (slug: string) => Promise<void>
+  moveProject: (slug: string, direction: -1 | 1) => Promise<void>
+  resetToSeed: () => Promise<void>
   createDraft: () => Project
 }
 
 const ProjectsContext = createContext<ProjectsContextValue | null>(null)
 
-export function ProjectsProvider({ children }: { children: ReactNode }) {
-  const [projects, setProjects] = useState<Project[]>(() => loadProjects())
+function normalizeList(raw: Project[]): Project[] {
+  return raw.map((p) => ({
+    ...p,
+    headlineLines: Array.isArray(p.headlineLines) ? p.headlineLines : [],
+    gallery: Array.isArray(p.gallery) ? p.gallery : [],
+    galleryText: (p.galleryText?.length === 2
+      ? p.galleryText
+      : ['', '']) as [string, string],
+    preview: p.preview ?? { w: 360, h: 220 },
+  }))
+}
 
-  const commit = useCallback((next: Project[]) => {
-    setProjects(next)
-    saveProjects(next)
+export function ProjectsProvider({ children }: { children: ReactNode }) {
+  const [projects, setProjects] = useState<Project[]>(SEED_PROJECTS)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  const refresh = useCallback(async () => {
+    try {
+      const data = await api<{ projects: Project[] }>('/api/v1/projects')
+      setProjects(normalizeList(data.projects))
+      setError(null)
+    } catch (err) {
+      console.warn('Failed to load projects from API, using seed fallback', err)
+      setError(err instanceof Error ? err.message : 'Не удалось загрузить проекты')
+      setProjects(SEED_PROJECTS)
+    } finally {
+      setLoading(false)
+    }
   }, [])
 
+  useEffect(() => {
+    void refresh()
+  }, [refresh])
+
   const upsertProject = useCallback(
-    (project: Project, previousSlug?: string) => {
+    async (project: Project, previousSlug?: string) => {
       const slug = slugify(project.slug || project.name)
       if (!slug) return { ok: false as const, error: 'Укажите название или slug' }
       if (!project.name.trim()) return { ok: false as const, error: 'Укажите название проекта' }
       if (!project.hero.trim()) return { ok: false as const, error: 'Нужна обложка (фото или видео)' }
 
-      const nextProject: Project = {
-        ...project,
-        slug,
-        headlineLines: project.headlineLines.map((l) => l.trim()).filter(Boolean),
-        gallery: project.gallery.filter(Boolean),
-        overlay: project.overlay?.trim() || undefined,
+      try {
+        await api<Project>('/api/v1/admin/projects', {
+          method: 'PUT',
+          body: JSON.stringify({
+            ...project,
+            slug,
+            previousSlug,
+          }),
+        })
+        await refresh()
+        return { ok: true as const }
+      } catch (err) {
+        const message =
+          err instanceof ApiError ? err.message : err instanceof Error ? err.message : 'Ошибка сохранения'
+        return { ok: false as const, error: message }
       }
-
-      const list = [...projects]
-      const oldSlug = previousSlug ?? slug
-      const existingIndex = list.findIndex((p) => p.slug === oldSlug)
-      const clash = list.find((p) => p.slug === slug && p.slug !== oldSlug)
-      if (clash) return { ok: false as const, error: `Slug «${slug}» уже занят` }
-
-      if (existingIndex >= 0) list[existingIndex] = nextProject
-      else list.push(nextProject)
-
-      commit(list)
-      return { ok: true as const }
     },
-    [commit, projects],
+    [refresh],
   )
 
   const deleteProject = useCallback(
-    (slug: string) => {
-      commit(projects.filter((p) => p.slug !== slug))
+    async (slug: string) => {
+      await api(`/api/v1/admin/projects/${encodeURIComponent(slug)}`, { method: 'DELETE' })
+      await refresh()
     },
-    [commit, projects],
+    [refresh],
   )
 
   const moveProject = useCallback(
-    (slug: string, direction: -1 | 1) => {
-      const i = projects.findIndex((p) => p.slug === slug)
-      const j = i + direction
-      if (i < 0 || j < 0 || j >= projects.length) return
-      const list = [...projects]
-      const tmp = list[i]
-      list[i] = list[j]
-      list[j] = tmp
-      commit(list)
+    async (slug: string, direction: -1 | 1) => {
+      const data = await api<{ projects: Project[] }>(
+        `/api/v1/admin/projects/${encodeURIComponent(slug)}/move`,
+        {
+          method: 'POST',
+          body: JSON.stringify({ direction }),
+        },
+      )
+      setProjects(normalizeList(data.projects))
     },
-    [commit, projects],
+    [],
   )
 
-  const resetToSeed = useCallback(() => {
-    commit(resetProjects())
-  }, [commit])
+  const resetToSeed = useCallback(async () => {
+    const data = await api<{ projects: Project[] }>('/api/v1/admin/projects/reset-seed', {
+      method: 'POST',
+    })
+    setProjects(normalizeList(data.projects))
+  }, [])
 
   const value = useMemo<ProjectsContextValue>(
     () => ({
       projects,
-      homeProjects: getHomeProjects(projects),
+      loading,
+      error,
+      refresh,
       getProject: (slug) => getProjectFrom(projects, slug),
-      getNextProject: (slug) => getNextProjectFrom(projects, slug),
       upsertProject,
       deleteProject,
       moveProject,
       resetToSeed,
       createDraft: emptyProject,
     }),
-    [projects, upsertProject, deleteProject, moveProject, resetToSeed],
+    [projects, loading, error, refresh, upsertProject, deleteProject, moveProject, resetToSeed],
   )
 
   return <ProjectsContext.Provider value={value}>{children}</ProjectsContext.Provider>

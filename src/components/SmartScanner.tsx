@@ -114,9 +114,9 @@ export function SmartScanner({ videoRef, containerRef }: SmartScannerProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
-    const container = containerRef.current
+    const containerEl = containerRef.current
     const canvas = canvasRef.current
-    if (!container || !canvas) return
+    if (!containerEl || !canvas) return
 
     const ctx = canvas.getContext('2d')
     if (!ctx) return
@@ -128,13 +128,36 @@ export function SmartScanner({ videoRef, containerRef }: SmartScannerProps) {
     if (!sctx) return
     sctx.imageSmoothingEnabled = false
 
+    // Locals for nested tick (keeps TS narrowing)
+    const container = containerEl
+    const draw = ctx
+    const sampleCtx = sctx
+
     const mouse = { x: 0, y: 0, tx: -1, ty: -1, vx: 0, vy: 0 }
     const live = { on: false, alpha: 0 }
     const angle = { a: Math.random() * Math.PI * 2 }
     let lastScatter = { x: 0, y: 0 }
     let raf = 0
     let dpr = 1
+    let inView = true
     const start = performance.now()
+
+    const clearCanvas = () => {
+      const r = container.getBoundingClientRect()
+      draw.setTransform(dpr, 0, 0, dpr, 0, 0)
+      draw.clearRect(0, 0, r.width, r.height)
+    }
+
+    const stopLoop = () => {
+      if (!raf) return
+      cancelAnimationFrame(raf)
+      raf = 0
+    }
+
+    const ensureLoop = () => {
+      if (raf || document.hidden || !inView) return
+      raf = requestAnimationFrame(tick)
+    }
 
     const cells: Cell[] = [
       { kind: 'crop', metric: 'x', seed: 1, tx: 56, ty: -48, x: 56, y: -48 },
@@ -160,79 +183,53 @@ export function SmartScanner({ videoRef, containerRef }: SmartScannerProps) {
       canvas.style.height = `${r.height}px`
     }
 
-    const setPos = (clientX: number, clientY: number) => {
-      const r = container.getBoundingClientRect()
-      // Only the first viewport band of the hero stage (video), not the text block below
-      const stageH = Math.min(r.height, window.innerHeight)
-      const inside =
-        clientX >= r.left &&
-        clientX <= r.right &&
-        clientY >= r.top &&
-        clientY <= r.top + stageH
+    const strokeBox = (x: number, y: number, w: number, h: number) => {
+      draw.strokeStyle = 'rgba(0,0,0,0.45)'
+      draw.lineWidth = 2
+      draw.strokeRect(x + 1, y + 1, w - 2, h - 2)
+      draw.strokeStyle = '#fff'
+      draw.lineWidth = 1
+      draw.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1)
+    }
 
-      if (!inside) {
-        if (live.on) {
-          live.on = false
-          delete document.documentElement.dataset.heroProbe
-        }
+    function tick(now: number) {
+      raf = 0
+      if (document.hidden || !inView) {
+        clearCanvas()
         return
       }
 
-      mouse.tx = clientX - r.left
-      mouse.ty = clientY - r.top
-      live.on = true
-      document.documentElement.dataset.heroProbe = '1'
-
-      const dist = Math.hypot(mouse.tx - lastScatter.x, mouse.ty - lastScatter.y)
-      if (dist > r.width * 0.07) {
-        lastScatter = { x: mouse.tx, y: mouse.ty }
-        scatter()
-      }
-    }
-
-    const onMove = (e: PointerEvent) => setPos(e.clientX, e.clientY)
-
-    const onLeave = () => {
-      live.on = false
-      delete document.documentElement.dataset.heroProbe
-    }
-
-    const strokeBox = (x: number, y: number, w: number, h: number) => {
-      ctx.strokeStyle = 'rgba(0,0,0,0.45)'
-      ctx.lineWidth = 2
-      ctx.strokeRect(x + 1, y + 1, w - 2, h - 2)
-      ctx.strokeStyle = '#fff'
-      ctx.lineWidth = 1
-      ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1)
-    }
-
-    const tick = (now: number) => {
-      raf = requestAnimationFrame(tick)
       const t = (now - start) / 1000
       const r = container.getBoundingClientRect()
       const video = videoRef.current
 
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      ctx.clearRect(0, 0, r.width, r.height)
-
-      if (mouse.tx < 0 && !live.on) return
+      draw.setTransform(dpr, 0, 0, dpr, 0, 0)
+      draw.clearRect(0, 0, r.width, r.height)
 
       const lx = mouse.x
       const ly = mouse.y
-      mouse.x += (mouse.tx - mouse.x) * 0.16
-      mouse.y += (mouse.ty - mouse.y) * 0.16
+      if (mouse.tx >= 0) {
+        mouse.x += (mouse.tx - mouse.x) * 0.16
+        mouse.y += (mouse.ty - mouse.y) * 0.16
+      }
       mouse.vx = mouse.x - lx
       mouse.vy = mouse.y - ly
       live.alpha += ((live.on ? 1 : 0) - live.alpha) * 0.18
-      if (live.alpha < 0.03) return
+
+      if (live.alpha < 0.03) {
+        live.alpha = 0
+        return
+      }
+
+      raf = requestAnimationFrame(tick)
 
       cells.forEach((c) => {
         c.x += (c.tx - c.x) * 0.13
         c.y += (c.ty - c.y) * 0.13
       })
 
-      ctx.globalAlpha = live.alpha
-      ctx.imageSmoothingEnabled = false
+      draw.globalAlpha = live.alpha
+      draw.imageSmoothingEnabled = false
 
       let score = 0.08
       let gx = 0
@@ -249,9 +246,9 @@ export function SmartScanner({ videoRef, containerRef }: SmartScannerProps) {
         const mapped = mapVideo(r.left + mouse.x, r.top + mouse.y, container, video)
         if (mapped.ok) {
           const half = SAMPLE / 2
-          sctx.clearRect(0, 0, SAMPLE, SAMPLE)
+          sampleCtx.clearRect(0, 0, SAMPLE, SAMPLE)
           try {
-            sctx.drawImage(
+            sampleCtx.drawImage(
               video,
               mapped.vx - half,
               mapped.vy - half,
@@ -265,7 +262,7 @@ export function SmartScanner({ videoRef, containerRef }: SmartScannerProps) {
           } catch {
             // tainted / not ready - keep fallbacks
           }
-          const pix = sctx.getImageData(0, 0, SAMPLE, SAMPLE).data
+          const pix = sampleCtx.getImageData(0, 0, SAMPLE, SAMPLE).data
           const mid = (Math.floor(half) * SAMPLE + Math.floor(half)) * 4
           const rgb = [pix[mid], pix[mid + 1], pix[mid + 2]]
           score = objectScore(rgb[0], rgb[1], rgb[2])
@@ -303,28 +300,27 @@ export function SmartScanner({ videoRef, containerRef }: SmartScannerProps) {
         const left = Math.round(mouse.x + c.x - size.w / 2)
         const top = Math.round(mouse.y + c.y - size.h / 2)
 
-        // Dark plate behind crop/swatch so panels read on light frames
         if (c.kind === 'crop' || c.kind === 'swatch' || c.kind === 'bars') {
-          ctx.fillStyle = 'rgba(0,0,0,0.35)'
-          ctx.fillRect(left, top, size.w, size.h)
+          draw.fillStyle = 'rgba(0,0,0,0.35)'
+          draw.fillRect(left, top, size.w, size.h)
         }
 
         if (c.kind === 'crop') {
-          ctx.drawImage(sample, left, top, size.w, size.h)
+          draw.drawImage(sample, left, top, size.w, size.h)
         }
 
         if (c.kind === 'arrows') {
-          ctx.strokeStyle = 'rgba(255,255,255,0.95)'
-          ctx.lineWidth = 1
+          draw.strokeStyle = 'rgba(255,255,255,0.95)'
+          draw.lineWidth = 1
           const dx = Math.cos(ang) * 3.1
           const dy = Math.sin(ang) * 3.1
           for (let py = top + 6; py < top + size.h - 5; py += 8) {
             for (let px = left + 6; px < left + size.w - 5; px += 8) {
-              ctx.beginPath()
-              ctx.moveTo(px - dx, py - dy)
-              ctx.lineTo(px + dx, py + dy)
-              ctx.lineTo(px + dx - dy * 0.4, py + dy + dx * 0.4)
-              ctx.stroke()
+              draw.beginPath()
+              draw.moveTo(px - dx, py - dy)
+              draw.lineTo(px + dx, py + dy)
+              draw.lineTo(px + dx - dy * 0.4, py + dy + dx * 0.4)
+              draw.stroke()
             }
           }
         }
@@ -334,8 +330,8 @@ export function SmartScanner({ videoRef, containerRef }: SmartScannerProps) {
           const barW = (size.w - gap * 5) / 4
           for (let i = 0; i < 4; i++) {
             const bh = Math.max(4, cols[i] * (size.h - 8))
-            ctx.fillStyle = '#fff'
-            ctx.fillRect(left + gap + i * (barW + gap), top + size.h - 4 - bh, barW, bh)
+            draw.fillStyle = '#fff'
+            draw.fillRect(left + gap + i * (barW + gap), top + size.h - 4 - bh, barW, bh)
           }
         }
 
@@ -345,10 +341,10 @@ export function SmartScanner({ videoRef, containerRef }: SmartScannerProps) {
           const oy = top + (size.h - sq) / 2
           for (let i = 0; i < 4; i++) {
             const [sr, sg, sb] = swatches[i]
-            ctx.fillStyle = `rgb(${sr},${sg},${sb})`
-            ctx.fillRect(left + gap + i * (sq + gap), oy, sq, sq)
-            ctx.strokeStyle = '#fff'
-            ctx.strokeRect(
+            draw.fillStyle = `rgb(${sr},${sg},${sb})`
+            draw.fillRect(left + gap + i * (sq + gap), oy, sq, sq)
+            draw.strokeStyle = '#fff'
+            draw.strokeRect(
               left + gap + i * (sq + gap) + 0.5,
               oy + 0.5,
               sq - 1,
@@ -362,30 +358,94 @@ export function SmartScanner({ videoRef, containerRef }: SmartScannerProps) {
         const value =
           c.metric === 'x' ? mouse.x : c.metric === 'y' ? mouse.y : score
         const prec = c.metric === 'score' ? 2 : 5
-        drawFloat(ctx, value.toFixed(prec), left + size.w + 8, top + 4, z)
+        drawFloat(draw, value.toFixed(prec), left + size.w + 8, top + 4, z)
       })
 
-      ctx.globalAlpha = 1
+      draw.globalAlpha = 1
+    }
+
+    const setPos = (clientX: number, clientY: number) => {
+      const r = container.getBoundingClientRect()
+      const stageH = Math.min(r.height, window.innerHeight)
+      const inside =
+        clientX >= r.left &&
+        clientX <= r.right &&
+        clientY >= r.top &&
+        clientY <= r.top + stageH
+
+      if (!inside) {
+        if (live.on) {
+          live.on = false
+          delete document.documentElement.dataset.heroProbe
+          ensureLoop()
+        }
+        return
+      }
+
+      mouse.tx = clientX - r.left
+      mouse.ty = clientY - r.top
+      live.on = true
+      document.documentElement.dataset.heroProbe = '1'
+
+      const dist = Math.hypot(mouse.tx - lastScatter.x, mouse.ty - lastScatter.y)
+      if (dist > r.width * 0.07) {
+        lastScatter = { x: mouse.tx, y: mouse.ty }
+        scatter()
+      }
+      ensureLoop()
+    }
+
+    const onMove = (e: PointerEvent) => setPos(e.clientX, e.clientY)
+
+    const onLeave = () => {
+      if (!live.on && live.alpha < 0.03) return
+      live.on = false
+      delete document.documentElement.dataset.heroProbe
+      ensureLoop()
+    }
+
+    const onVisibility = () => {
+      if (document.hidden) {
+        stopLoop()
+        clearCanvas()
+      } else if (live.on || live.alpha > 0.03) {
+        ensureLoop()
+      }
     }
 
     resize()
     scatter()
-    raf = requestAnimationFrame(tick)
 
     window.addEventListener('pointermove', onMove, { passive: true })
     window.addEventListener('blur', onLeave)
     document.addEventListener('mouseleave', onLeave)
     window.addEventListener('resize', resize)
+    document.addEventListener('visibilitychange', onVisibility)
     const ro = new ResizeObserver(resize)
     ro.observe(container)
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry?.isIntersecting ?? false
+        if (!inView) {
+          stopLoop()
+          clearCanvas()
+        } else if (live.on || live.alpha > 0.03) {
+          ensureLoop()
+        }
+      },
+      { threshold: 0.05 },
+    )
+    io.observe(container)
 
     return () => {
-      cancelAnimationFrame(raf)
+      stopLoop()
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('blur', onLeave)
       document.removeEventListener('mouseleave', onLeave)
       window.removeEventListener('resize', resize)
+      document.removeEventListener('visibilitychange', onVisibility)
       ro.disconnect()
+      io.disconnect()
       delete document.documentElement.dataset.heroProbe
     }
   }, [containerRef, videoRef])

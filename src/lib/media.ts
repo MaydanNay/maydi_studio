@@ -1,5 +1,20 @@
 const VIDEO_EXT = /\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i
 
+/** Root-relative public asset → URL under Vite `base`. */
+export function publicUrl(src: string): string {
+  if (!src) return src
+  if (/^(https?:|data:|blob:)/i.test(src)) return src
+  // API media / absolute API paths stay at site origin (proxied), not under /studio
+  if (src.startsWith('/api/')) {
+    const apiBase = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? ''
+    return `${apiBase}${src}`
+  }
+  const base = import.meta.env.BASE_URL || '/'
+  if (src.startsWith(base)) return src
+  if (src.startsWith('/')) return `${base}${src.slice(1)}`
+  return `${base}${src}`
+}
+
 /** Detect video by data-URL mime or file extension */
 export function isVideoSrc(src: string | undefined | null): boolean {
   if (!src) return false

@@ -26,7 +26,7 @@ export type StoredRoastSession = {
   icp?: StoredIcp
 }
 
-const STORAGE_KEY = 'maydi.roast.last_result.v1'
+const STORAGE_KEY = 'mimora.roast.last_result.v1'
 const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000 // 7 days
 
 function isValidResult(value: unknown): value is RoastResult {

@@ -35,15 +35,19 @@ export const HeroVideoReveal = forwardRef<HTMLVideoElement, HeroVideoRevealProps
     }
 
     useEffect(() => {
+      if (!revealed) return
+
       const video = innerRef.current
       if (!video) return
 
-      let raf = 0
+      let loopRaf = 0
+      let revealRaf = 0
       let cancelled = false
+      let revealStarted = false
 
       const tick = () => {
         if (cancelled) return
-        raf = requestAnimationFrame(tick)
+        loopRaf = requestAnimationFrame(tick)
 
         const duration = video.duration
         if (!Number.isFinite(duration) || duration < 0.3 || video.readyState < 2) return
@@ -66,33 +70,9 @@ export const HeroVideoReveal = forwardRef<HTMLVideoElement, HeroVideoRevealProps
         }
       }
 
-      const startPlayback = () => {
-        if (cancelled) return
-        video.playbackRate = 1
-        void video.play().catch(() => {})
-        raf = requestAnimationFrame(tick)
-      }
-
-      if (video.readyState >= 2) startPlayback()
-      else video.addEventListener('loadeddata', startPlayback, { once: true })
-
-      return () => {
-        cancelled = true
-        cancelAnimationFrame(raf)
-      }
-    }, [])
-
-    useEffect(() => {
-      if (!revealed) return
-
-      const video = innerRef.current
-      let raf = 0
-      let cancelled = false
-      let started = false
-
       const runReveal = () => {
-        if (cancelled || started) return
-        started = true
+        if (cancelled || revealStarted) return
+        revealStarted = true
         const t0 = performance.now()
 
         const frame = (now: number) => {
@@ -109,20 +89,32 @@ export const HeroVideoReveal = forwardRef<HTMLVideoElement, HeroVideoRevealProps
           )
           dispRef.current?.setAttribute('scale', String(deform * 78))
 
-          if (t < 1) raf = requestAnimationFrame(frame)
+          if (t < 1) revealRaf = requestAnimationFrame(frame)
           else setSettled(true)
         }
 
-        raf = requestAnimationFrame(frame)
+        revealRaf = requestAnimationFrame(frame)
       }
 
-      if (video && video.readyState >= 2) runReveal()
-      else if (video) video.addEventListener('loadeddata', runReveal, { once: true })
-      else runReveal()
+      const startPlayback = () => {
+        if (cancelled) return
+        video.playbackRate = 1
+        void video.play().catch(() => {})
+        loopRaf = requestAnimationFrame(tick)
+        runReveal()
+      }
+
+      if (video.readyState >= 2) startPlayback()
+      else video.addEventListener('loadeddata', startPlayback, { once: true })
+
+      // Kick network fetch after reveal (preload=metadata alone may not load media)
+      if (video.readyState < 2) video.load()
 
       return () => {
         cancelled = true
-        cancelAnimationFrame(raf)
+        cancelAnimationFrame(loopRaf)
+        cancelAnimationFrame(revealRaf)
+        video.pause()
       }
     }, [revealed])
 
@@ -165,11 +157,10 @@ export const HeroVideoReveal = forwardRef<HTMLVideoElement, HeroVideoRevealProps
           <video
             ref={setVideoRef}
             className={className}
-            src={butterflySrc}
-            autoPlay
+            src={revealed ? butterflySrc : undefined}
             muted
             playsInline
-            preload="auto"
+            preload="metadata"
             aria-hidden
             style={
               settled
@@ -177,7 +168,7 @@ export const HeroVideoReveal = forwardRef<HTMLVideoElement, HeroVideoRevealProps
                 : {
                     filter: `url(#hero-video-displace) blur(${deform * 5}px) saturate(${1 + deform * 0.35})`,
                     transform: `scale(${1 + deform * 0.09})`,
-                    opacity: 0.18 + progress * 0.82,
+                    opacity: revealed ? 0.18 + progress * 0.82 : 0,
                   }
             }
           />

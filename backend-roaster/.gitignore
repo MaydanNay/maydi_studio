@@ -11,12 +11,16 @@ ENV/
 
 # Env & secrets
 .env
-.env.local
+.env.*
+!.env.example
 *.pem
+
+# Runtime data (SQLite + uploads)
 data/
 
 # Tooling / IDE
 .pytest_cache/
+pytest-cache-files-*/
 .mypy_cache/
 .ruff_cache/
 .coverage

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { publicUrl } from '../lib/media'
 
-const PREVIEW_URL = '/mimora-preview/index.html?scan=3'
+/* v=b2c — assets live on b2c.mimora.io; bump when preview base/snapshot changes */
+const PREVIEW_URL = `${publicUrl('/mimora-preview/index.html')}?scan=3&v=b2c`
 
 type RegionId = 'nav.bar' | 'h1.title' | 'p.lead' | 'button.cta' | 'button.ghost'
 
@@ -94,7 +96,7 @@ export function HeroAgentVision() {
   /* Обработка postMessage от iframe */
   useEffect(() => {
     const onMsg = (event: MessageEvent) => {
-      if (event.data?.source !== 'maydi-scan') return
+      if (event.data?.source !== 'mimora-scan') return
       if (event.data.id === 'summary') {
         setShowSummary(true)
         return

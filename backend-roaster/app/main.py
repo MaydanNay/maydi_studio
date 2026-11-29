@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -10,6 +11,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from app import __version__
 from app.api.routes import router
 from app.config import get_settings
+from app.db import init_db
+from app.seed import import_leads_jsonl_if_needed, seed_projects_if_empty
 
 logging.basicConfig(
     level=logging.INFO,
@@ -18,6 +21,15 @@ logging.basicConfig(
 
 settings = get_settings()
 
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    init_db(settings)
+    seed_projects_if_empty(settings)
+    import_leads_jsonl_if_needed(settings)
+    yield
+
+
 app = FastAPI(
     title=settings.app_name,
     version=__version__,
@@ -25,6 +37,7 @@ app = FastAPI(
         "Standalone B2B landing-page critique engine. "
         "POST a URL or offer copy; receive ranked conversion objections."
     ),
+    lifespan=lifespan,
 )
 
 _origins = settings.cors_origin_list
@@ -48,4 +61,6 @@ async def root() -> dict[str, str]:
         "docs": "/docs",
         "health": f"{settings.api_prefix}/health",
         "roast": f"{settings.api_prefix}/tools/roast",
+        "projects": f"{settings.api_prefix}/projects",
+        "admin": f"{settings.api_prefix}/admin/me",
     }

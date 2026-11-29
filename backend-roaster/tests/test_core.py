@@ -17,8 +17,8 @@ from app.services.scraper import (
 
 
 def test_looks_like_url_accepts_bare_domain_and_https() -> None:
-    assert looks_like_url("maydi.net")
-    assert looks_like_url("https://maydi.net/pricing")
+    assert looks_like_url("mimora.io")
+    assert looks_like_url("https://mimora.io/pricing")
     assert looks_like_url("www.example.com/path?x=1")
     assert not looks_like_url("просто текст оффера про ROI")
     assert not looks_like_url("ftp://example.com")
@@ -184,17 +184,21 @@ def test_icp_prompt_block() -> None:
     assert "B2B EdTech" in block and "CFO" in block and "80к" in block
 
 
-def test_save_lead_jsonl(tmp_path, monkeypatch) -> None:
+def test_save_lead_sqlite(tmp_path) -> None:
     import asyncio
 
     from app.config import Settings
+    from app.db import init_db
     from app.schemas import LeadRequest
     from app.services import leads as leads_mod
 
     settings = Settings(
         openai_api_key="sk-test",
-        leads_file=str(tmp_path / "leads.jsonl"),
+        database_path=str(tmp_path / "test.db"),
+        uploads_dir=str(tmp_path / "uploads"),
+        admin_password="test",
     )
+    init_db(settings)
 
     async def _run() -> None:
         body = LeadRequest(
@@ -207,7 +211,10 @@ def test_save_lead_jsonl(tmp_path, monkeypatch) -> None:
         saved = await leads_mod.save_lead(body, settings, ip="1.1.1.1")
         assert saved["id"]
         assert saved["telegram_notified"] is False
-        text = (tmp_path / "leads.jsonl").read_text(encoding="utf-8")
-        assert "Test" in text and "ai_roaster" in text and "Цена" in text
+        items = leads_mod.list_leads(settings)
+        assert len(items) == 1
+        assert items[0]["name"] == "Test"
+        assert items[0]["source"] == "ai_roaster"
+        assert "Цена" in items[0]["objectionTitles"]
 
     asyncio.run(_run())
