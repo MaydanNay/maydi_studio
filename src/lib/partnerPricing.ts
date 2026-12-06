@@ -26,8 +26,8 @@ export const PARTNER_PRICING = {
   RESELLER_DISCOUNT: 0.3,
   /** Ориентир комиссии платёжной системы. */
   PAYMENT_FEE: 0.03,
-  /** Докупка кредитов, ₸ за кредит: розница и для агентств. */
-  creditPrice: { retail: 1.2, reseller: 0.85 },
+  /** Докупка кредитов вне тарифа, ₸ за кредит: розница и для партнёров. По подписке кредит дешевле (см. subscriptionCreditRange). */
+  creditPrice: { retail: 5, reseller: 3 },
   creditMinPack: 5000,
   /** Демо-кредиты партнёру в месяц на пилоте. */
   DEMO_CREDITS_PER_MONTH: 2000,
@@ -146,6 +146,15 @@ function pct(share: number): string {
   return `${Math.round(share * 100)}%`
 }
 
+/** Цена кредита по подписке, ₸: от самой низкой до самой высокой среди платных тарифов (розница ÷ кредиты). */
+export function subscriptionCreditRange(): { min: number; max: number } {
+  const prices = PARTNER_PRICING.plans
+    .filter((p) => typeof p.credits === 'number' && typeof p.retail === 'number' && p.retail > 0)
+    .map((p) => (p.retail as number) / (p.credits as number))
+  const round2 = (n: number) => Math.round(n * 100) / 100
+  return { min: round2(Math.min(...prices)), max: round2(Math.max(...prices)) }
+}
+
 /** Числа для подстановки в тексты: `{PRICE_PRO}` и т.п. Тексты не содержат цифр тарифов, только токены. */
 export function partnerTokens(): Record<string, string> {
   const P = PARTNER_PRICING
@@ -167,6 +176,7 @@ export function partnerTokens(): Record<string, string> {
     RESELLER_AGENCY: formatTenge(resellerPrice('agency')),
     CREDIT_RETAIL: `${comma(P.creditPrice.retail)}${NBSP}₸`,
     CREDIT_RESELLER: `${comma(P.creditPrice.reseller)}${NBSP}₸`,
+    SUB_CREDIT_RANGE: `${comma(subscriptionCreditRange().min)}–${comma(subscriptionCreditRange().max)}${NBSP}₸`,
     CREDIT_MIN: formatNumber(P.creditMinPack),
     PRO_SHARE_MONTH: formatTenge(roundTo10(P.retail.pro * P.REFERRAL_SHARE)),
     OFFER_CHECK_5: String(P.examples.offerCheck5),

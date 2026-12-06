@@ -1,0 +1,82 @@
+import { useEffect } from 'react'
+import { pricingRu as T } from '../../i18n/pricing.ru'
+import { DIRECTORY_PARTNERS, type DirectoryPartner } from '../../data/partnersDirectory'
+import { appHref, navigate } from '../../lib/nav'
+import { Section } from './PartnersPage'
+import './partners.css'
+
+function PartnerCard({ partner }: { partner: DirectoryPartner }) {
+  return (
+    <article className="flex min-h-[220px] flex-col justify-between border border-[#111111] bg-[#f3f3f3] p-5 md:p-6" data-testid="directory-partner">
+      <div>
+        <p className="partners-eyebrow mb-3">
+          {T.partnersList.kind[partner.kind]}
+          {partner.city ? ` · ${partner.city}` : ''}
+        </p>
+        <h3 className="mb-3 font-[family-name:var(--font-brand)] text-[1.25rem] leading-[1.15] tracking-[-0.02em] text-[#111111]">{partner.name}</h3>
+        <p className="partners-body text-[14px]">{partner.about}</p>
+      </div>
+      <div className="mt-6">
+        {partner.tags && partner.tags.length > 0 && (
+          <p className="mb-3 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.12em] text-[#6b6b6b]">{partner.tags.join(' · ')}</p>
+        )}
+        {partner.link && (
+          <a href={partner.link} target="_blank" rel="noreferrer" className="font-sans text-[13px] font-medium text-[#111111] underline underline-offset-2">
+            {T.partnersList.visit}
+          </a>
+        )}
+      </div>
+    </article>
+  )
+}
+
+export function PartnersGrid({ partners }: { partners: ReadonlyArray<DirectoryPartner> }) {
+  return (
+    <div className="grid gap-3 md:grid-cols-3 md:gap-4" data-testid="directory-grid">
+      {partners.map((p) => (
+        <PartnerCard key={p.id} partner={p} />
+      ))}
+    </div>
+  )
+}
+
+export function PartnersListPage() {
+  useEffect(() => {
+    const prev = document.title
+    document.title = 'mimora'
+    window.scrollTo(0, 0)
+    return () => {
+      document.title = prev
+    }
+  }, [])
+
+  const go = (to: string) => (e: React.MouseEvent) => {
+    e.preventDefault()
+    navigate(to)
+  }
+
+  return (
+    <div className="partners-page">
+      <div className="pt-28 md:pt-32">
+        <Section id="partners-list" title={T.partnersList.title} lead={T.partnersList.lead}>
+          {DIRECTORY_PARTNERS.length > 0 ? (
+            <PartnersGrid partners={DIRECTORY_PARTNERS} />
+          ) : (
+            <div className="border border-[#111111]/20 p-6 md:p-8" data-testid="directory-empty">
+              <p className="mb-2 font-[family-name:var(--font-brand)] text-[1.25rem] tracking-[-0.02em] text-[#111111]">{T.partnersList.emptyTitle}</p>
+              <p className="partners-body text-[14px]">{T.partnersList.emptyBody}</p>
+            </div>
+          )}
+          <div className="mt-10 flex flex-wrap gap-3">
+            <a href={appHref('/')} onClick={go('/')} className="partners-cta partners-cta--ghost">
+              {T.partnersList.back}
+            </a>
+            <a href={appHref('/partners')} onClick={go('/partners')} className="partners-cta partners-cta--solid">
+              {T.partnersList.become}
+            </a>
+          </div>
+        </Section>
+      </div>
+    </div>
+  )
+}

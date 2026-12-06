@@ -66,7 +66,7 @@ export const partnersRu = {
     audienceSwitch: { label: 'Для кого тарифы', people: 'Для частных лиц', business: 'Для бизнеса' },
     planNames: { free: 'Free', solo: 'Solo', pro: 'Pro', team: 'Team', agency: 'Agency', custom: 'Индивидуальный' },
     cells: { contract: 'по договору', none: 'нельзя', dash: '—', from: 'от' },
-    note: 'Докупка кредитов: {CREDIT_RETAIL} за кредит, при перепродаже {CREDIT_RESELLER}, минимум {CREDIT_MIN} кредитов. Кредиты подписки сгорают в конце месяца, докупленные живут 12 месяцев. Цены ориентировочные, для пилота.',
+    note: 'Докупка кредитов вне тарифа: {CREDIT_RETAIL} за кредит, при перепродаже {CREDIT_RESELLER}, минимум {CREDIT_MIN} кредитов. По подписке кредит дешевле: {SUB_CREDIT_RANGE}. Кредиты подписки сгорают в конце месяца, докупленные живут 12 месяцев. Цены ориентировочные, для пилота.',
   },
   launches: {
     title: 'Сколько запусков влезает в кредиты',

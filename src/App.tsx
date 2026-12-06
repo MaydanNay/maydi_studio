@@ -11,6 +11,8 @@ import { LeadModal } from './components/LeadModal'
 import type { LeadContext } from './lib/leads'
 import { PartnersPage } from './components/partners/PartnersPage'
 import { PartnersObjectionsPage } from './components/partners/PartnersObjectionsPage'
+import { PartnersListPage } from './components/partners/PartnersListPage'
+import { PricingSection } from './components/PricingSection'
 import { navigate, usePath } from './lib/nav'
 
 const AdminPanel = lazy(() =>
@@ -30,6 +32,7 @@ export default function App() {
   const isAdmin = path === '/admin'
   const isPartners = path === '/partners'
   const isPartnersObjections = path === '/partners/objections'
+  const isPartnersList = path === '/partners/list'
 
   const [loading, setLoading] = useState(() => isHome)
   const [heroRevealed, setHeroRevealed] = useState(() => !isHome)
@@ -89,7 +92,9 @@ export default function App() {
       <div className="blueprint min-h-screen text-[#111111]">
         <Navbar onBookCall={() => openModal({ source: 'booking' })} />
         <main>
-          {isPartnersObjections ? (
+          {isPartnersList ? (
+            <PartnersListPage />
+          ) : isPartnersObjections ? (
             <PartnersObjectionsPage />
           ) : isPartners ? (
             <PartnersPage />
@@ -101,6 +106,7 @@ export default function App() {
           />
           <Problem />
           <Solution />
+          <PricingSection />
           <Suspense fallback={null}>
             <AiRoaster onBookCall={openModal} />
           </Suspense>
