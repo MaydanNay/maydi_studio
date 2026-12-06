@@ -48,14 +48,12 @@ export function SectionShell({
                 opacity: 0,
                 y: 18,
                 skewX: titleAlign === 'right' ? -1.5 : 1.5,
-                filter: 'blur(6px)',
                 transition: { duration: 0.4, ease: [0.4, 0, 1, 1] },
               },
               show: {
                 opacity: 1,
                 y: 0,
                 skewX: 0,
-                filter: 'blur(0px)',
                 transition: { duration: 0.85, ease: motionEase },
               },
             }}
