@@ -187,7 +187,7 @@ export function ContactsHover({
   const rootClass =
     variant === 'footer' ? `relative block w-full ${className}` : `relative inline-flex ${className}`
 
-  const triggerLabel = variant === 'footer' ? (open ? 'свернуть' : 'контакты') : label
+  const triggerLabel = variant === 'footer' ? 'контакты' : label
 
   return (
     <>
@@ -195,8 +195,8 @@ export function ContactsHover({
         <button
           type="button"
           aria-expanded={open}
-          aria-controls={variant === 'nav' ? panelId : undefined}
-          aria-haspopup={variant === 'nav' ? 'dialog' : undefined}
+          aria-controls={panelId}
+          aria-haspopup={'dialog'}
           aria-label={open ? 'Закрыть контакты' : 'Открыть контакты'}
           onClick={() => setOpen((v) => !v)}
           className={
@@ -221,27 +221,9 @@ export function ContactsHover({
             <SiteLinkText label={triggerLabel} alwaysWide />
           )}
         </button>
-
-        {variant === 'footer' && (
-          <AnimatePresence>
-            {open && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.22, ease: drawerEase }}
-                className="overflow-hidden"
-              >
-                <FoundersPanel className="mt-4 border-t border-[#111111] pt-4" />
-              </motion.div>
-            )}
-          </AnimatePresence>
-        )}
       </div>
 
-      {variant === 'nav' && (
-        <ContactsDrawer open={open} panelId={panelId} onClose={close} />
-      )}
+      <ContactsDrawer open={open} panelId={panelId} onClose={close} />
     </>
   )
 }

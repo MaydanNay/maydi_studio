@@ -1,6 +1,5 @@
 import { useState, useEffect, type MouseEvent } from 'react'
 import { Menu, X } from 'lucide-react'
-import { ContactsHover } from './ContactsHover'
 import { SiteButton, SiteLink } from './SiteLink'
 import { partnersRu } from '../i18n/partners.ru'
 import { navigate, usePath, appHref } from '../lib/nav'
@@ -161,7 +160,6 @@ export function Navbar({ onBookCall }: NavbarProps) {
                   className={navLinkClass}
                   tabIndex={showNav ? 0 : -1}
                 />
-                <ContactsHover variant="nav" />
                 <SiteButton
                   hit="none"
                   className={`${navBtnClass} ml-1 hidden sm:inline-flex md:ml-2`}
@@ -194,9 +192,6 @@ export function Navbar({ onBookCall }: NavbarProps) {
                   />
                 </li>
               ))}
-              <li className="py-2">
-                <ContactsHover variant="nav" className="w-full" />
-              </li>
               <li className="pt-2 pb-1">
                 <SiteButton
                   hit="default"
