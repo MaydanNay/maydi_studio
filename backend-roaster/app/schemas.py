@@ -145,7 +145,7 @@ class LeadRequest(BaseModel):
     buyer_role: str | None = Field(default=None, max_length=80)
     # Партнёрская заявка (/partners): «с какими бизнесами работаете», режим страницы, согласие на ПДн.
     note: str | None = Field(default=None, max_length=1000)
-    partner_mode: Literal["freelancer", "agency"] | None = None
+    partner_mode: Literal["referral", "resale", "both"] | None = None
     consent: bool = False
     # Ловушка для ботов: настоящая форма оставляет поле пустым.
     website: str | None = Field(default=None, max_length=200)

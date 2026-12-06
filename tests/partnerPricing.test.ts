@@ -3,8 +3,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   PARTNER_PRICING,
-  calcAgency,
-  calcFreelancer,
+  calcResale,
+  calcReferral,
   clampClients,
   clampPricePct,
   formatTenge,
@@ -23,16 +23,16 @@ test('партнёрские цены: розница × 0,70', () => {
 })
 
 test('Team: реферал 1 клиента = 13 470 ₸ в месяц', () => {
-  assert.equal(calcFreelancer(counts(0, 0, 0, 1)).perMonth, 13470)
+  assert.equal(calcReferral(counts(0, 0, 0, 1)).perMonth, 13470)
 })
 
 test('Agency: розница 79 900, реферал 23 970 ₸ в месяц', () => {
   assert.equal(PARTNER_PRICING.retail.agency, 79900)
-  assert.equal(calcFreelancer(counts(0, 0, 1)).perMonth, 23970)
+  assert.equal(calcReferral(counts(0, 0, 1)).perMonth, 23970)
 })
 
-test('агентство: 1 Team и 1 Agency по 100%', () => {
-  const r = calcAgency(counts(0, 0, 1, 1), 100)
+test('перепродажа: 1 Team и 1 Agency по 100%', () => {
+  const r = calcResale(counts(0, 0, 1, 1), 100)
   assert.equal(r.youPayPerMonth, 31430 + 55930)
   assert.equal(r.youReceivePerMonth, 44900 + 79900)
 })
@@ -47,27 +47,27 @@ test('сетка: кредиты и ₸ за кредит убывают с ро
   }
 })
 
-test('фрилансер: 3 клиента Pro → 25 110 ₸ в месяц, 301 320 ₸ за год', () => {
-  const r = calcFreelancer(counts(0, 3, 0))
+test('реферал: 3 клиента Pro → 25 110 ₸ в месяц, 301 320 ₸ за год', () => {
+  const r = calcReferral(counts(0, 3, 0))
   assert.equal(r.perMonth, 25110)
   assert.equal(r.perYear, 301320)
 })
 
-test('фрилансер: после комиссии платёжной системы ≈ доход × 0,97', () => {
-  assert.equal(calcFreelancer(counts(0, 3, 0)).afterFeePerMonth, roundTo10(25110 * (1 - PARTNER_PRICING.PAYMENT_FEE)))
+test('реферал: после комиссии платёжной системы ≈ доход × 0,97', () => {
+  assert.equal(calcReferral(counts(0, 3, 0)).afterFeePerMonth, roundTo10(25110 * (1 - PARTNER_PRICING.PAYMENT_FEE)))
 })
 
-test('агентство: 5 клиентов Pro по 100%', () => {
-  const r = calcAgency(counts(0, 5, 0), 100)
+test('перепродажа: 5 клиентов Pro по 100%', () => {
+  const r = calcResale(counts(0, 5, 0), 100)
   assert.equal(r.youPayPerMonth, 97650)
   assert.equal(r.youReceivePerMonth, 139500)
   assert.equal(r.leftPerMonth, 41850)
   assert.equal(r.leftPerYear, 502200)
 })
 
-test('агентство: цена клиенту ниже или выше розницы меняет остаток', () => {
-  assert.equal(calcAgency(counts(0, 5, 0), 80).leftPerMonth, roundTo10(139500 * 0.8 - 97650))
-  assert.equal(calcAgency(counts(0, 5, 0), 150).youReceivePerMonth, 209250)
+test('перепродажа: цена клиенту ниже или выше розницы меняет остаток', () => {
+  assert.equal(calcResale(counts(0, 5, 0), 80).leftPerMonth, roundTo10(139500 * 0.8 - 97650))
+  assert.equal(calcResale(counts(0, 5, 0), 150).youReceivePerMonth, 209250)
 })
 
 test('значения по умолчанию: Solo 2, Pro 1, Agency 0', () => {
@@ -75,12 +75,12 @@ test('значения по умолчанию: Solo 2, Pro 1, Agency 0', () => 
   assert.deepEqual({ ...d }, counts(2, 1, 0))
   assert.equal(d.team, 0)
   // 2 × 14 900 + 27 900 = 57 700; 30% = 17 310
-  assert.equal(calcFreelancer(d).perMonth, 17310)
+  assert.equal(calcReferral(d).perMonth, 17310)
 })
 
 test('все поля нулевые: сумма клиентов 0 (UI показывает «—»)', () => {
   assert.equal(totalClients(counts(0, 0, 0)), 0)
-  assert.equal(calcFreelancer(counts(0, 0, 0)).perMonth, 0)
+  assert.equal(calcReferral(counts(0, 0, 0)).perMonth, 0)
 })
 
 test('формат: пробел между тысячами и знак ₸', () => {
@@ -101,4 +101,12 @@ test('границы: клиентов 0…99, цена 80…150 шаг 5', () =
 test('округление до 10 ₸', () => {
   assert.equal(roundTo10(25114), 25110)
   assert.equal(roundTo10(25115), 25120)
+})
+
+test('режим из адреса: по умолчанию реферал, #resale и старый #agency — перепродажа', async () => {
+  const { readModeFromHash } = await import('../src/components/partners/usePartnerMode.ts')
+  assert.equal(readModeFromHash(''), 'referral')
+  assert.equal(readModeFromHash('#resale'), 'resale')
+  assert.equal(readModeFromHash('#agency'), 'resale')
+  assert.equal(readModeFromHash('#partner-apply'), 'referral')
 })

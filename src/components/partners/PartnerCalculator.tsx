@@ -4,8 +4,8 @@ import { partnersRu as T } from '../../i18n/partners.ru'
 import {
   PARTNER_PRICING,
   PLAN_IDS,
-  calcAgency,
-  calcFreelancer,
+  calcResale,
+  calcReferral,
   clampClients,
   clampPricePct,
   formatTenge,
@@ -43,7 +43,7 @@ export function PartnerCalculator({ mode }: { mode: PartnerMode }) {
       firstRender.current = false
       return
     }
-    tracker.current.send('partners_calc_change', { mode, ...counts, price_pct: mode === 'agency' ? pricePct : undefined })
+    tracker.current.send('partners_calc_change', { mode, ...counts, price_pct: mode === 'resale' ? pricePct : undefined })
   }, [counts, pricePct, mode])
   useEffect(() => {
     const t = tracker.current
@@ -51,8 +51,8 @@ export function PartnerCalculator({ mode }: { mode: PartnerMode }) {
   }, [])
 
   const empty = totalClients(counts) === 0
-  const freelancer = useMemo(() => calcFreelancer(counts), [counts])
-  const agency = useMemo(() => calcAgency(counts, pricePct), [counts, pricePct])
+  const referral = useMemo(() => calcReferral(counts), [counts])
+  const resale = useMemo(() => calcResale(counts, pricePct), [counts, pricePct])
 
   const setCount = (id: keyof ClientCounts, value: number) =>
     setCounts((prev) => ({ ...prev, [id]: clampClients(value) }))
@@ -97,7 +97,7 @@ export function PartnerCalculator({ mode }: { mode: PartnerMode }) {
           </div>
         ))}
 
-        {mode === 'agency' && (
+        {mode === 'resale' && (
           <div className="py-5">
             <label
               htmlFor="partner-price-pct"
@@ -123,23 +123,23 @@ export function PartnerCalculator({ mode }: { mode: PartnerMode }) {
       <div aria-live="polite" data-testid="calc-result">
         {empty ? (
           <>
-            <ResultRow label={mode === 'agency' ? T.calc.agency.leftMonth : T.calc.freelancer.perMonth} value="—" strong />
+            <ResultRow label={mode === 'resale' ? T.calc.resale.leftMonth : T.calc.referral.perMonth} value="—" strong />
             <p className="pt-4 font-sans text-[13px] font-medium leading-[1.7] text-[#111111]/60">{T.calc.empty}</p>
           </>
-        ) : mode === 'freelancer' ? (
+        ) : mode === 'referral' ? (
           <>
-            <ResultRow label={T.calc.freelancer.perMonth} value={formatTenge(freelancer.perMonth)} strong />
-            <ResultRow label={T.calc.freelancer.perYear} value={formatTenge(freelancer.perYear)} />
+            <ResultRow label={T.calc.referral.perMonth} value={formatTenge(referral.perMonth)} strong />
+            <ResultRow label={T.calc.referral.perYear} value={formatTenge(referral.perYear)} />
             <p className="pt-3 font-[family-name:var(--font-jetbrains)] text-[11px] leading-relaxed text-[#6b6b6b]">
-              {T.calc.freelancer.afterFee.replace('{VALUE}', formatTenge(freelancer.afterFeePerMonth))}
+              {T.calc.referral.afterFee.replace('{VALUE}', formatTenge(referral.afterFeePerMonth))}
             </p>
           </>
         ) : (
           <>
-            <ResultRow label={T.calc.agency.youPay} value={formatTenge(agency.youPayPerMonth)} />
-            <ResultRow label={T.calc.agency.youReceive} value={formatTenge(agency.youReceivePerMonth)} />
-            <ResultRow label={T.calc.agency.leftMonth} value={formatTenge(agency.leftPerMonth)} strong />
-            <ResultRow label={T.calc.agency.leftYear} value={formatTenge(agency.leftPerYear)} />
+            <ResultRow label={T.calc.resale.youPay} value={formatTenge(resale.youPayPerMonth)} />
+            <ResultRow label={T.calc.resale.youReceive} value={formatTenge(resale.youReceivePerMonth)} />
+            <ResultRow label={T.calc.resale.leftMonth} value={formatTenge(resale.leftPerMonth)} strong />
+            <ResultRow label={T.calc.resale.leftYear} value={formatTenge(resale.leftPerYear)} />
           </>
         )}
       </div>

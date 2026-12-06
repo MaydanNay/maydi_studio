@@ -18,11 +18,11 @@ export type PartnerPlanRow = {
 export const PARTNER_PRICING = {
   /** Розничные цены в месяц, ₸. */
   retail: { solo: 14900, pro: 27900, team: 44900, agency: 79900 } as Record<PartnerPlanId, number>,
-  /** Доля реферала (модель «Фрилансер»). */
+  /** Доля реферала (модель «Реферал»). */
   REFERRAL_SHARE: 0.3,
   /** Срок выплат по рефералу, месяцев. */
   REFERRAL_MONTHS: 12,
-  /** Скидка агентства (модель «Агентство»): партнёрская цена = розница × (1 − скидка). */
+  /** Скидка при перепродаже (модель «Перепродажа»): партнёрская цена = розница × (1 − скидка). */
   RESELLER_DISCOUNT: 0.3,
   /** Ориентир комиссии платёжной системы. */
   PAYMENT_FEE: 0.03,
@@ -76,14 +76,14 @@ export function totalClients(counts: ClientCounts): number {
   return PLAN_IDS.reduce((acc, id) => acc + counts[id], 0)
 }
 
-export type FreelancerResult = {
+export type ReferralResult = {
   perMonth: number
   perYear: number
   afterFeePerMonth: number
 }
 
-/** Фрилансер: доход в месяц = Σ n × розница × REFERRAL_SHARE; за год × 12; после комиссии × (1 − PAYMENT_FEE). */
-export function calcFreelancer(counts: ClientCounts): FreelancerResult {
+/** Реферал: доход в месяц = Σ n × розница × REFERRAL_SHARE; за год × 12; после комиссии × (1 − PAYMENT_FEE). */
+export function calcReferral(counts: ClientCounts): ReferralResult {
   const monthly = sumRetail(counts) * PARTNER_PRICING.REFERRAL_SHARE
   return {
     perMonth: roundTo10(monthly),
@@ -92,7 +92,7 @@ export function calcFreelancer(counts: ClientCounts): FreelancerResult {
   }
 }
 
-export type AgencyResult = {
+export type ResaleResult = {
   youPayPerMonth: number
   youReceivePerMonth: number
   leftPerMonth: number
@@ -100,10 +100,10 @@ export type AgencyResult = {
 }
 
 /**
- * Агентство: платите нам Σ n × розница × (1 − скидка); получаете Σ n × розница × (цена %);
+ * Перепродажа: платите нам Σ n × розница × (1 − скидка); получаете Σ n × розница × (цена %);
  * остаётся разница, за год × 12. Суммы по тарифам считаются без промежуточного округления.
  */
-export function calcAgency(counts: ClientCounts, pricePct: number): AgencyResult {
+export function calcResale(counts: ClientCounts, pricePct: number): ResaleResult {
   const retail = sumRetail(counts)
   const pay = retail * (1 - PARTNER_PRICING.RESELLER_DISCOUNT)
   const receive = retail * (pricePct / 100)
@@ -149,8 +149,8 @@ function pct(share: number): string {
 /** Числа для подстановки в тексты: `{PRICE_PRO}` и т.п. Тексты не содержат цифр тарифов, только токены. */
 export function partnerTokens(): Record<string, string> {
   const P = PARTNER_PRICING
-  const freelancerExample = calcFreelancer({ solo: 0, pro: 3, team: 0, agency: 0 })
-  const agencyExample = calcAgency({ solo: 0, pro: 5, team: 0, agency: 0 }, 100)
+  const referralExample = calcReferral({ solo: 0, pro: 3, team: 0, agency: 0 })
+  const resaleExample = calcResale({ solo: 0, pro: 5, team: 0, agency: 0 }, 100)
   const comma = (n: number) => n.toString().replace('.', ',')
   return {
     REFERRAL_PCT: pct(P.REFERRAL_SHARE),
@@ -176,12 +176,12 @@ export function partnerTokens(): Record<string, string> {
     AD_TEST_MIN: String(P.examples.adTestMinPeople),
     AD_COST: String(P.examples.adCostPerPerson),
     REASONING_CREDITS: String(P.examples.reasoningCreditsPerAnswer),
-    EX_FREE_MONTH: formatTenge(freelancerExample.perMonth),
-    EX_FREE_YEAR: formatTenge(freelancerExample.perYear),
-    EX_AG_PAY: formatTenge(agencyExample.youPayPerMonth),
-    EX_AG_RECEIVE: formatTenge(agencyExample.youReceivePerMonth),
-    EX_AG_LEFT: formatTenge(agencyExample.leftPerMonth),
-    EX_AG_YEAR: formatTenge(agencyExample.leftPerYear),
+    EX_REF_MONTH: formatTenge(referralExample.perMonth),
+    EX_REF_YEAR: formatTenge(referralExample.perYear),
+    EX_RES_PAY: formatTenge(resaleExample.youPayPerMonth),
+    EX_RES_RECEIVE: formatTenge(resaleExample.youReceivePerMonth),
+    EX_RES_LEFT: formatTenge(resaleExample.leftPerMonth),
+    EX_RES_YEAR: formatTenge(resaleExample.leftPerYear),
   }
 }
 

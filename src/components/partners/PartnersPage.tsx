@@ -122,7 +122,7 @@ function Hero({ mode }: { mode: PartnerMode }) {
 function ModeSwitch({ mode, onChange }: { mode: PartnerMode; onChange: (m: PartnerMode) => void }) {
   return (
     <div className="partners-switch" role="tablist" aria-label={T.models.switchLabel}>
-      {(['freelancer', 'agency'] as const).map((id) => (
+      {(['referral', 'resale'] as const).map((id) => (
         <button
           key={id}
           type="button"
@@ -288,7 +288,7 @@ export function PartnersPage() {
 
   useEffect(() => {
     const id = window.location.hash.replace('#', '')
-    if (!id || id === 'agency') return
+    if (!id || id === 'resale' || id === 'agency') return
     const t = window.setTimeout(() => scrollToId(id), 50)
     return () => window.clearTimeout(t)
   }, [])
@@ -367,7 +367,7 @@ export function PartnersPage() {
           </div>
         </div>
         <p className="partners-body mt-8 max-w-[64ch] text-[13px]" data-testid="sales-note">
-          {mode === 'agency' ? T.sales.noteAgency : T.sales.noteFreelancer}
+          {mode === 'resale' ? T.sales.noteResale : T.sales.noteReferral}
         </p>
       </Section>
 
