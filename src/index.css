@@ -1574,7 +1574,35 @@ html[data-hero-probe] .site-cursor {
 }
 
 .roast-attach-row {
-  margin-top: 0.75rem;
+  margin-top: 0;
+}
+
+.roast-field {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom: 1px solid #111111;
+  padding: 0.25rem 0 0.75rem;
+}
+
+.roast-field__plus {
+  display: inline-flex;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.roast-field:hover .roast-attach__corners,
+.roast-field:focus-within .roast-attach__corners {
+  opacity: 1;
+}
+
+.roast-field__plus:hover .roast-attach__icon {
+  background: #111111;
+  color: #f2f2f2;
+}
+
+.roast-field__plus:hover .roast-attach__plus {
+  transform: rotate(90deg);
 }
 
 .roast-attach-row__trigger {
@@ -1668,7 +1696,7 @@ html[data-hero-probe] .site-cursor {
   opacity: 0.4;
 }
 
-.roast-attach-row--drag .roast-attach-row__trigger,
+.roast-attach-row--drag .roast-field,
 .roast-attach-row--drag .roast-attach-preview {
   background: rgb(17 17 17 / 0.04);
 }

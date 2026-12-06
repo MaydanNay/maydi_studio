@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState, type DragEvent } from 'react'
+import { useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Loader2, X, Plus } from 'lucide-react'
 import type { LeadContext } from '../lib/leads'
 import { loadRoastSession, saveRoastSession } from '../lib/roastStorage'
 import { RoastResultModal } from './RoastResultModal'
 import { WordReveal, Reveal } from './MotionText'
-import { SiteLinkText } from './SiteLink'
 
 type RoastObjection = {
   id: string
@@ -379,7 +378,9 @@ function RoastFileAttachRow({
   onDrop,
   onPick,
   onClear,
+  children,
 }: {
+  children: ReactNode
   id: string
   disabled?: boolean
   file: File | null
@@ -442,7 +443,24 @@ function RoastFileAttachRow({
         }}
       />
 
-      {file && previewUrl ? (
+      <div className="roast-field">
+        <label
+          htmlFor={id}
+          className={`roast-field__plus${disabled ? ' roast-attach-row__trigger--disabled' : ''}`}
+          aria-label="Прикрепить фото или креатив"
+          title="Прикрепить фото или креатив"
+        >
+          <span className="roast-attach roast-attach--inline shrink-0">
+            <span className="roast-attach__corners" aria-hidden />
+            <span className="roast-attach__icon">
+              <Plus size={14} strokeWidth={1.5} className="roast-attach__plus" />
+            </span>
+          </span>
+        </label>
+        <div className="min-w-0 flex-1">{children}</div>
+      </div>
+
+      {file && previewUrl && (
         <div className="roast-attach-preview">
           <div className="roast-attach-preview__thumb">
             <img src={previewUrl} alt="" />
@@ -473,27 +491,6 @@ function RoastFileAttachRow({
             </button>
           </div>
         </div>
-      ) : (
-        <label
-          htmlFor={id}
-          className={`group roast-attach-row__trigger${disabled ? ' roast-attach-row__trigger--disabled' : ''}`}
-          aria-label="Прикрепить фото или креатив"
-        >
-          <span className="roast-attach roast-attach--inline shrink-0">
-            <span className="roast-attach__corners" aria-hidden />
-            <span className="roast-attach__icon">
-              <Plus size={14} strokeWidth={1.5} className="roast-attach__plus" />
-            </span>
-          </span>
-          <span className="font-sans text-[11px] font-medium uppercase tracking-[0.08em] text-[#6b6b6b] md:text-[12px]">
-            <SiteLinkText label="прикрепить фото · креатив" />
-          </span>
-          {dragOver && (
-            <span className="ml-auto font-sans text-[10px] font-medium uppercase tracking-[0.08em] text-[#6b6b6b]">
-              отпустите
-            </span>
-          )}
-        </label>
       )}
     </div>
   )
@@ -716,24 +713,6 @@ export function AiRoaster({ onBookCall }: AiRoasterProps) {
                 Вставьте ссылку, оффер или прикрепите фото — можно всё вместе
               </label>
 
-              <div className="border-b border-[#111111] pb-3">
-                <textarea
-                  id="roast-input"
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey && !loading) {
-                      e.preventDefault()
-                      void handleRoast()
-                    }
-                  }}
-                  placeholder="https://mimora.io/ · оффер · или только фото ниже"
-                  disabled={loading}
-                  rows={input.includes('\n') || input.length > 50 ? 3 : 1}
-                  className="w-full resize-none bg-transparent font-sans text-[14px] leading-relaxed text-[#111111] placeholder:text-[#111111]/35 focus:outline-none disabled:opacity-50"
-                />
-              </div>
-
               <RoastFileAttachRow
                 id="roast-file-upload"
                 disabled={loading}
@@ -759,7 +738,23 @@ export function AiRoaster({ onBookCall }: AiRoasterProps) {
                 }}
                 onPick={pickAttachedFile}
                 onClear={clearAttachedFile}
-              />
+              >
+                <textarea
+                  id="roast-input"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey && !loading) {
+                      e.preventDefault()
+                      void handleRoast()
+                    }
+                  }}
+                  placeholder="https://mimora.io/ · оффер · или только фото ниже"
+                  disabled={loading}
+                  rows={input.includes('\n') || input.length > 50 ? 3 : 1}
+                  className="w-full resize-none bg-transparent font-sans text-[14px] leading-relaxed text-[#111111] placeholder:text-[#111111]/35 focus:outline-none disabled:opacity-50"
+                />
+              </RoastFileAttachRow>
             </div>
 
             <div className="mt-6 flex flex-col gap-4 px-5 md:px-0">
