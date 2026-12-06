@@ -7,17 +7,33 @@ import {
   tpl,
   type PartnerPlanRow,
 } from '../../lib/partnerPricing'
+import { appHref, navigate } from '../../lib/nav'
 import { track } from '../../lib/analytics'
-import { PartnerApplyForm } from './PartnerApplyForm'
+import { PartnerApplyModal, openPartnerApply } from './PartnerApplyModal'
 import { PartnerCalculator } from './PartnerCalculator'
 import { usePartnerMode, type PartnerMode } from './usePartnerMode'
 import './partners.css'
+
+export const OBJECTIONS_PATH = '/partners/objections'
+
+export function ObjectionList({ items }: { items: ReadonlyArray<{ q: string; a: string }> }) {
+  return (
+    <div className="max-w-[900px]">
+      {items.map((o) => (
+        <div key={o.q} className="grid gap-2 border-b border-[#d6d6d6] py-4 md:grid-cols-[16rem_1fr] md:gap-8">
+          <p className="font-sans text-[14px] font-medium text-[#111111]">{o.q}</p>
+          <p className="partners-body text-[14px]">{tpl(o.a)}</p>
+        </div>
+      ))}
+    </div>
+  )
+}
 
 function scrollToId(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
-function Section({
+export function Section({
   id,
   title,
   lead,
@@ -80,7 +96,7 @@ function Hero({ mode }: { mode: PartnerMode }) {
         <h1 className="partners-hero-title">{T.hero.title}</h1>
         <p className="partners-body mt-8 max-w-[52ch] text-[1.0625rem]">{tpl(T.hero.subtitle)}</p>
         <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-          <button type="button" className="partners-cta partners-cta--solid" onClick={() => scrollToId('partner-apply')}>
+          <button type="button" className="partners-cta partners-cta--solid" onClick={openPartnerApply}>
             {T.hero.ctaApply}
           </button>
           <button type="button" className="partners-cta partners-cta--ghost" onClick={() => scrollToId('partner-calc')}>
@@ -255,6 +271,13 @@ export function PartnersPage() {
     }
   }, [text])
 
+  useEffect(() => {
+    const id = window.location.hash.replace('#', '')
+    if (!id || id === 'agency') return
+    const t = window.setTimeout(() => scrollToId(id), 50)
+    return () => window.clearTimeout(t)
+  }, [])
+
   const changeMode = (next: PartnerMode) => {
     if (next === mode) return
     setMode(next)
@@ -326,21 +349,26 @@ export function PartnersPage() {
             <Bullets items={T.sales.say} />
           </div>
         </div>
-        <h3 className="mb-4 mt-14 font-[family-name:var(--font-brand)] text-[1.0625rem] tracking-[-0.02em]">{T.sales.objectionsTitle}</h3>
-        <div className="max-w-[900px]">
-          {T.sales.objections.map((o) => (
-            <div key={o.q} className="grid gap-2 border-b border-[#d6d6d6] py-4 md:grid-cols-[16rem_1fr] md:gap-8">
-              <p className="font-sans text-[14px] font-medium text-[#111111]">{o.q}</p>
-              <p className="partners-body text-[14px]">{tpl(o.a)}</p>
-            </div>
-          ))}
-        </div>
         <p className="partners-body mt-8 max-w-[64ch] text-[13px]" data-testid="sales-note">
           {mode === 'agency' ? T.sales.noteAgency : T.sales.noteFreelancer}
         </p>
       </Section>
 
-      <Section id="partner-benefits" title={T.benefits.title} tone="alt">
+      <Section id="partner-objections" title={T.objections.title} lead={T.objections.lead} tone="alt">
+        <ObjectionList items={T.objections.items.slice(0, T.objections.previewCount)} />
+        <a
+          href={appHref(OBJECTIONS_PATH)}
+          onClick={(e) => {
+            e.preventDefault()
+            navigate(OBJECTIONS_PATH)
+          }}
+          className="partners-cta partners-cta--ghost mt-8"
+        >
+          {T.objections.allButton}
+        </a>
+      </Section>
+
+      <Section id="partner-benefits" title={T.benefits.title}>
         <div className="grid gap-px md:grid-cols-2">
           {T.benefits.items.map((b) => (
             <div key={b.t} className="border-t border-[#d6d6d6] py-5 md:pr-10">
@@ -361,15 +389,17 @@ export function PartnersPage() {
         </div>
       </Section>
 
-      <Section id="partner-faq" title={T.faq.title}>
+      <Section id="partner-faq" title={T.faq.title} tone="alt">
         <Faq />
       </Section>
 
-      <Section id="partner-apply" title={T.form.title} lead={T.form.lead} tone="alt">
-        <div className="max-w-[640px]">
-          <PartnerApplyForm mode={mode} />
-        </div>
+      <Section id="partner-apply" title={T.form.title} lead={T.form.ctaLead}>
+        <button type="button" className="partners-cta partners-cta--solid" onClick={openPartnerApply}>
+          {T.form.ctaButton}
+        </button>
       </Section>
+
+      <PartnerApplyModal mode={mode} />
 
       <div className="section-shell relative">
         <div className="mx-auto w-full max-w-[1200px] px-5 py-10 md:px-8">

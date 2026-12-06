@@ -10,6 +10,7 @@ import { FooterCta } from './components/FooterCta'
 import { LeadModal } from './components/LeadModal'
 import type { LeadContext } from './lib/leads'
 import { PartnersPage } from './components/partners/PartnersPage'
+import { PartnersObjectionsPage } from './components/partners/PartnersObjectionsPage'
 import { navigate, usePath } from './lib/nav'
 
 const AdminPanel = lazy(() =>
@@ -28,6 +29,7 @@ export default function App() {
   const isHome = path === '/'
   const isAdmin = path === '/admin'
   const isPartners = path === '/partners'
+  const isPartnersObjections = path === '/partners/objections'
 
   const [loading, setLoading] = useState(() => isHome)
   const [heroRevealed, setHeroRevealed] = useState(() => !isHome)
@@ -87,7 +89,9 @@ export default function App() {
       <div className="blueprint min-h-screen text-[#111111]">
         <Navbar onBookCall={() => openModal({ source: 'booking' })} />
         <main>
-          {isPartners ? (
+          {isPartnersObjections ? (
+            <PartnersObjectionsPage />
+          ) : isPartners ? (
             <PartnersPage />
           ) : (
             <>
