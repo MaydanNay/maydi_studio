@@ -27,7 +27,7 @@ export function PartnersObjectionsPage() {
       <div className="pt-28 md:pt-32">
         <Section id="partner-objections-all" title={T.objections.pageTitle} lead={T.objections.pageLead}>
           <ObjectionList items={T.objections.items} />
-          <div className="mt-10 flex flex-wrap gap-3">
+          <div className="mt-10 flex flex-wrap justify-center gap-3">
             <a href={appHref('/partners')} onClick={go('/partners')} className="partners-cta partners-cta--ghost">
               {T.objections.back}
             </a>

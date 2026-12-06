@@ -19,7 +19,7 @@ export const OBJECTIONS_PATH = '/partners/objections'
 
 export function ObjectionList({ items }: { items: ReadonlyArray<{ q: string; a: string }> }) {
   return (
-    <div className="max-w-[900px]">
+    <div className="mx-auto max-w-[900px]">
       {items.map((o) => (
         <div key={o.q} className="grid gap-2 border-b border-[#d6d6d6] py-4 md:grid-cols-[16rem_1fr] md:gap-8">
           <p className="font-sans text-[14px] font-medium text-[#111111]">{o.q}</p>
@@ -51,8 +51,8 @@ export function Section({
     <section id={id} className={`section-shell relative ${tone === 'alt' ? 'bg-[#ececec]' : ''}`}>
       <div className="page-columns" aria-hidden />
       <div className="relative z-10 mx-auto w-full max-w-[1200px] px-5 py-16 md:px-8 md:py-24">
-        <h2 className="partners-title mb-3">{title}</h2>
-        {lead ? <p className="partners-body mb-10 max-w-[56ch]">{lead}</p> : <div className="mb-10" />}
+        <h2 className="partners-title mx-auto mb-3 text-center">{title}</h2>
+        {lead ? <p className="partners-body mx-auto mb-10 max-w-[56ch] text-center">{lead}</p> : <div className="mb-10" />}
         {children}
       </div>
     </section>
@@ -92,11 +92,11 @@ function Hero({ mode }: { mode: PartnerMode }) {
   return (
     <section className="section-shell relative">
       <div className="page-columns" aria-hidden />
-      <div className="relative z-10 mx-auto w-full max-w-[1200px] px-5 pb-16 pt-32 md:px-8 md:pb-24 md:pt-44">
+      <div className="relative z-10 mx-auto w-full max-w-[1200px] px-5 pb-16 pt-32 text-center md:px-8 md:pb-24 md:pt-44">
         <p className="partners-eyebrow mb-6">{T.hero.eyebrow}</p>
         <h1 className="partners-hero-title">{T.hero.title}</h1>
-        <p className="partners-body mt-8 max-w-[1040px] text-[1.0625rem]">{tpl(T.hero.subtitle)}</p>
-        <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+        <p className="partners-body mx-auto mt-8 max-w-[1040px] text-[1.0625rem]">{tpl(T.hero.subtitle)}</p>
+        <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
           <button type="button" className="partners-cta partners-cta--solid" onClick={openPartnerApply}>
             {T.hero.ctaApply}
           </button>
@@ -239,7 +239,7 @@ function LaunchesTable({ audience }: { audience: Audience }) {
 function Faq() {
   const [open, setOpen] = useState<number | null>(0)
   return (
-    <div className="max-w-[760px]">
+    <div className="mx-auto max-w-[760px]">
       {T.faq.items.map((item, i) => {
         const isOpen = open === i
         return (
@@ -306,40 +306,42 @@ export function PartnersPage() {
       <Hero mode={mode} />
 
       <Section id="partner-sell" title={T.sell.title}>
-        <p className="partners-body max-w-[1040px]">{T.sell.body}</p>
+        <p className="partners-body mx-auto max-w-[1040px] text-center">{T.sell.body}</p>
       </Section>
 
       <Section id="partner-models" title={T.models.title} tone="alt">
         <ModeSwitch mode={mode} onChange={changeMode} />
-        <div id="partner-model-panel" role="tabpanel" aria-labelledby={`partner-tab-${mode}`} className="mt-10 max-w-[760px]">
+        <div id="partner-model-panel" role="tabpanel" aria-labelledby={`partner-tab-${mode}`} className="mx-auto mt-10 max-w-[760px]">
           <h3 className="mb-6 font-[family-name:var(--font-brand)] text-[1.25rem] leading-[1.2] tracking-[-0.02em] text-[#111111]">
             {tpl(model.title)}
           </h3>
           <Bullets items={model.points} />
         </div>
-        <p className="partners-body mt-10 max-w-[64ch] text-[13px]">{tpl(T.models.note)}</p>
+        <p className="partners-body mx-auto mt-10 max-w-[64ch] text-center text-[13px]">{tpl(T.models.note)}</p>
       </Section>
 
       <Section id="partner-tariffs" title={T.tariffs.title} lead={tpl(T.tariffs.lead)}>
         <AudienceSwitch audience={audience} onChange={setAudience} />
         <TariffTable audience={audience} />
-        <p className="partners-body mt-8 max-w-[1040px] text-[13px]">{tpl(T.tariffs.note)}</p>
+        <p className="partners-body mx-auto mt-8 max-w-[1040px] text-center text-[13px]">{tpl(T.tariffs.note)}</p>
       </Section>
 
       <Section id="partner-launches" title={T.launches.title} lead={tpl(T.launches.lead)} tone="alt">
         <AudienceSwitch audience={audience} onChange={setAudience} />
         <LaunchesTable audience={audience} />
-        <p className="partners-body mt-6 max-w-[72ch] text-[13px]">{tpl(T.launches.rule)}</p>
-        <h3 className="mb-4 mt-10 font-[family-name:var(--font-brand)] text-[1.0625rem] tracking-[-0.02em] text-[#111111]">
-          {T.launches.practicalTitle}
-        </h3>
-        <Bullets items={T.launches.practical} />
+        <p className="partners-body mx-auto mt-6 max-w-[72ch] text-center text-[13px]">{tpl(T.launches.rule)}</p>
+        <div className="mx-auto max-w-[760px]">
+          <h3 className="mb-4 mt-10 font-[family-name:var(--font-brand)] text-[1.0625rem] tracking-[-0.02em] text-[#111111]">
+            {T.launches.practicalTitle}
+          </h3>
+          <Bullets items={T.launches.practical} />
+        </div>
       </Section>
 
       <Section id="partner-calc" title={T.calc.title} lead={T.calc.lead}>
         <PartnerCalculator mode={mode} />
-        <p className="partners-body mt-8 max-w-[72ch] text-[12px]">{T.calc.fine}</p>
-        <h3 className="mb-4 mt-12 font-[family-name:var(--font-brand)] text-[1.0625rem] tracking-[-0.02em] text-[#111111]">
+        <p className="partners-body mx-auto mt-8 max-w-[72ch] text-center text-[12px]">{T.calc.fine}</p>
+        <h3 className="mb-4 mt-12 text-center font-[family-name:var(--font-brand)] text-[1.0625rem] tracking-[-0.02em] text-[#111111]">
           {T.calc.examplesTitle}
         </h3>
         <div className="grid gap-4 md:grid-cols-2">
@@ -366,23 +368,25 @@ export function PartnersPage() {
             <Bullets items={T.sales.say} />
           </div>
         </div>
-        <p className="partners-body mt-8 max-w-[64ch] text-[13px]" data-testid="sales-note">
+        <p className="partners-body mx-auto mt-8 max-w-[64ch] text-center text-[13px]" data-testid="sales-note">
           {mode === 'resale' ? T.sales.noteResale : T.sales.noteReferral}
         </p>
       </Section>
 
       <Section id="partner-objections" title={T.objections.title} lead={T.objections.lead} tone="alt">
         <ObjectionList items={T.objections.items.slice(0, T.objections.previewCount)} />
+        <div className="mt-8 flex justify-center">
         <a
           href={appHref(OBJECTIONS_PATH)}
           onClick={(e) => {
             e.preventDefault()
             navigate(OBJECTIONS_PATH)
           }}
-          className="partners-cta partners-cta--ghost mt-8"
+          className="partners-cta partners-cta--ghost"
         >
           {T.objections.allButton}
         </a>
+        </div>
       </Section>
 
       <Section id="partner-benefits" title={T.benefits.title}>
@@ -411,16 +415,18 @@ export function PartnersPage() {
       </Section>
 
       <Section id="partner-apply" title={T.form.title} lead={T.form.ctaLead}>
-        <button type="button" className="partners-cta partners-cta--solid" onClick={openPartnerApply}>
-          {T.form.ctaButton}
-        </button>
+        <div className="flex justify-center">
+          <button type="button" className="partners-cta partners-cta--solid" onClick={openPartnerApply}>
+            {T.form.ctaButton}
+          </button>
+        </div>
       </Section>
 
       <PartnerApplyModal mode={mode} />
 
       <div className="section-shell relative">
         <div className="mx-auto w-full max-w-[1200px] px-5 py-10 md:px-8">
-          <p className="font-[family-name:var(--font-jetbrains)] text-[10px] leading-relaxed tracking-[0.04em] text-[#6b6b6b]" data-testid="partners-fine">
+          <p className="mx-auto max-w-[900px] text-center font-[family-name:var(--font-jetbrains)] text-[10px] leading-relaxed tracking-[0.04em] text-[#6b6b6b]" data-testid="partners-fine">
             {T.fine}
           </p>
         </div>

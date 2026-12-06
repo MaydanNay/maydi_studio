@@ -71,12 +71,12 @@ export function PartnersListPage() {
           {DIRECTORY_PARTNERS.length > 0 ? (
             <PartnersGrid partners={DIRECTORY_PARTNERS} />
           ) : (
-            <div className="border border-[#111111]/20 p-6 md:p-8" data-testid="directory-empty">
+            <div className="mx-auto max-w-[640px] border border-[#111111]/20 p-6 text-center md:p-8" data-testid="directory-empty">
               <p className="mb-2 font-[family-name:var(--font-brand)] text-[1.25rem] tracking-[-0.02em] text-[#111111]">{T.partnersList.emptyTitle}</p>
               <p className="partners-body text-[14px]">{T.partnersList.emptyBody}</p>
             </div>
           )}
-          <div className="mt-10 flex flex-wrap gap-3">
+          <div className="mt-10 flex flex-wrap justify-center gap-3">
             <a href={appHref('/')} onClick={go('/')} className="partners-cta partners-cta--ghost">
               {T.partnersList.back}
             </a>
