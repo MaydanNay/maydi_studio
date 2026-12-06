@@ -2,13 +2,13 @@
  * Единственное место, где живут цифры партнёрской программы.
  * Верстка и тексты берут значения отсюда (см. src/i18n/partners.ru.ts: плейсхолдеры подставляются из этого объекта).
  */
-export type PartnerPlanId = 'solo' | 'pro' | 'agency'
+export type PartnerPlanId = 'solo' | 'pro' | 'team' | 'agency'
 
 export type PartnerPlanRow = {
   id: 'free' | PartnerPlanId | 'custom'
   audience: 'people' | 'business'
-  credits: number | 'contract'
-  retail: number | 'from 500000'
+  credits: number | 'contract' | 'custom'
+  retail: number | 'custom'
   maxPeople: number | 'contract'
   rounds5: number | 'contract'
   rounds10: number | 'contract' | null
@@ -17,7 +17,7 @@ export type PartnerPlanRow = {
 
 export const PARTNER_PRICING = {
   /** Розничные цены в месяц, ₸. */
-  retail: { solo: 14900, pro: 27900, agency: 59900 } as Record<PartnerPlanId, number>,
+  retail: { solo: 14900, pro: 27900, team: 44900, agency: 79900 } as Record<PartnerPlanId, number>,
   /** Доля реферала (модель «Фрилансер»). */
   REFERRAL_SHARE: 0.3,
   /** Срок выплат по рефералу, месяцев. */
@@ -31,27 +31,30 @@ export const PARTNER_PRICING = {
   creditMinPack: 5000,
   /** Демо-кредиты партнёру в месяц на пилоте. */
   DEMO_CREDITS_PER_MONTH: 2000,
+  /** Индивидуальный тариф: от скольки кредитов и от какой цены, ₸/мес. */
+  custom: { minCredits: 600000, minPrice: 500000 },
   /** Что влезает в кредиты (для таблицы «Тарифы» и примеров). null = «нельзя», 'contract' = по договору. */
   plans: [
     { id: 'free', audience: 'people', credits: 1000, retail: 0, maxPeople: 7, rounds5: 200, rounds10: null, ads100: 1 },
     { id: 'solo', audience: 'people', credits: 15000, retail: 14900, maxPeople: 15, rounds5: 3000, rounds10: 1500, ads100: 15 },
     { id: 'pro', audience: 'business', credits: 30000, retail: 27900, maxPeople: 20, rounds5: 6000, rounds10: 3000, ads100: 30 },
-    { id: 'agency', audience: 'business', credits: 70000, retail: 59900, maxPeople: 50, rounds5: 14000, rounds10: 7000, ads100: 70 },
-    { id: 'custom', audience: 'business', credits: 'contract', retail: 'from 500000', maxPeople: 'contract', rounds5: 'contract', rounds10: 'contract', ads100: 'contract' },
+    { id: 'team', audience: 'business', credits: 50000, retail: 44900, maxPeople: 30, rounds5: 10000, rounds10: 5000, ads100: 50 },
+    { id: 'agency', audience: 'business', credits: 100000, retail: 79900, maxPeople: 50, rounds5: 20000, rounds10: 10000, ads100: 100 },
+    { id: 'custom', audience: 'business', credits: 'custom', retail: 'custom', maxPeople: 'contract', rounds5: 'contract', rounds10: 'contract', ads100: 'contract' },
   ] as ReadonlyArray<PartnerPlanRow>,
   /** Ориентиры стоимости запусков, кредиты. */
   examples: { offerCheck5: 15, autopilot: 262, autopilotReasoning: 512, adTest100: 1000, adTestMinPeople: 100, adCostPerPerson: 10, reasoningCreditsPerAnswer: 2 },
   /** Калькулятор. */
   clientsMin: 0,
   clientsMax: 99,
-  defaultClients: { solo: 2, pro: 1, agency: 0 } as Record<PartnerPlanId, number>,
+  defaultClients: { solo: 2, pro: 1, team: 0, agency: 0 } as Record<PartnerPlanId, number>,
   priceMinPct: 80,
   priceMaxPct: 150,
   priceStepPct: 5,
   priceDefaultPct: 100,
 } as const
 
-export const PLAN_IDS: PartnerPlanId[] = ['solo', 'pro', 'agency']
+export const PLAN_IDS: PartnerPlanId[] = ['solo', 'pro', 'team', 'agency']
 
 export type ClientCounts = Record<PartnerPlanId, number>
 
@@ -146,8 +149,8 @@ function pct(share: number): string {
 /** Числа для подстановки в тексты: `{PRICE_PRO}` и т.п. Тексты не содержат цифр тарифов, только токены. */
 export function partnerTokens(): Record<string, string> {
   const P = PARTNER_PRICING
-  const freelancerExample = calcFreelancer({ solo: 0, pro: 3, agency: 0 })
-  const agencyExample = calcAgency({ solo: 0, pro: 5, agency: 0 }, 100)
+  const freelancerExample = calcFreelancer({ solo: 0, pro: 3, team: 0, agency: 0 })
+  const agencyExample = calcAgency({ solo: 0, pro: 5, team: 0, agency: 0 }, 100)
   const comma = (n: number) => n.toString().replace('.', ',')
   return {
     REFERRAL_PCT: pct(P.REFERRAL_SHARE),
@@ -156,9 +159,11 @@ export function partnerTokens(): Record<string, string> {
     DEMO_CREDITS: formatNumber(P.DEMO_CREDITS_PER_MONTH),
     PRICE_SOLO: formatTenge(P.retail.solo),
     PRICE_PRO: formatTenge(P.retail.pro),
+    PRICE_TEAM: formatTenge(P.retail.team),
     PRICE_AGENCY: formatTenge(P.retail.agency),
     RESELLER_SOLO: formatTenge(resellerPrice('solo')),
     RESELLER_PRO: formatTenge(resellerPrice('pro')),
+    RESELLER_TEAM: formatTenge(resellerPrice('team')),
     RESELLER_AGENCY: formatTenge(resellerPrice('agency')),
     CREDIT_RETAIL: `${comma(P.creditPrice.retail)}${NBSP}₸`,
     CREDIT_RESELLER: `${comma(P.creditPrice.reseller)}${NBSP}₸`,

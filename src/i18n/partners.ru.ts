@@ -65,7 +65,7 @@ export const partnersRu = {
       resellerPrice: 'Цена для агентства (−{DISCOUNT_PCT}), ₸/мес',
     },
     audience: { people: 'Люди', business: 'Бизнес' },
-    planNames: { free: 'Free', solo: 'Solo', pro: 'Pro', agency: 'Agency', custom: 'Индивидуальный' },
+    planNames: { free: 'Free', solo: 'Solo', pro: 'Pro', team: 'Team', agency: 'Agency', custom: 'Индивидуальный' },
     cells: { contract: 'по договору', none: 'нельзя', dash: '—', from: 'от' },
     note: 'Докупка кредитов: {CREDIT_RETAIL} за кредит, для агентств {CREDIT_RESELLER}, минимум {CREDIT_MIN} кредитов. Кредиты подписки сгорают в конце месяца, докупленные живут 12 месяцев. Цены ориентировочные, для пилота.',
   },
@@ -91,7 +91,7 @@ export const partnersRu = {
   calc: {
     title: 'Сколько вы заработаете',
     lead: 'Укажите, сколько клиентов приведёте. Расчёт по тарифной цене клиента.',
-    plans: { solo: 'Клиентов на Solo', pro: 'Клиентов на Pro', agency: 'Клиентов на Agency' },
+    plans: { solo: 'Клиентов на Solo', pro: 'Клиентов на Pro', team: 'Клиентов на Team', agency: 'Клиентов на Agency' },
     priceLabel: 'Ваша цена клиенту, % от розницы',
     hint: {
       freelancer: 'Считаем {REFERRAL_PCT} от розничной цены тарифа каждого клиента, первые {REFERRAL_MONTHS} месяцев.',

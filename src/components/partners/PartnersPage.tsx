@@ -5,6 +5,7 @@ import {
   formatNumber,
   resellerPrice,
   tpl,
+  type PartnerPlanId,
   type PartnerPlanRow,
 } from '../../lib/partnerPricing'
 import { appHref, navigate } from '../../lib/nav'
@@ -139,6 +140,7 @@ function ModeSwitch({ mode, onChange }: { mode: PartnerMode; onChange: (m: Partn
 }
 
 function planCell(value: PartnerPlanRow[keyof PartnerPlanRow]): string {
+  if (value === 'custom') return `${T.tariffs.cells.from} ${formatNumber(PARTNER_PRICING.custom.minCredits)}`
   if (value === 'contract') return T.tariffs.cells.contract
   if (value === null) return T.tariffs.cells.none
   if (typeof value === 'number') return formatNumber(value)
@@ -148,12 +150,12 @@ function planCell(value: PartnerPlanRow[keyof PartnerPlanRow]): string {
 function priceCells(row: (typeof PARTNER_PRICING.plans)[number]) {
   const isFree = row.id === 'free'
   const isCustom = row.id === 'custom'
-  const price = isCustom ? `${T.tariffs.cells.from} ${formatNumber(500000)}` : planCell(row.retail)
+  const price = isCustom ? `${T.tariffs.cells.from} ${formatNumber(PARTNER_PRICING.custom.minPrice)}` : planCell(row.retail)
   const reseller = isFree
     ? T.tariffs.cells.dash
     : isCustom
       ? T.tariffs.cells.contract
-      : formatNumber(resellerPrice(row.id as 'solo' | 'pro' | 'agency'))
+      : formatNumber(resellerPrice(row.id as PartnerPlanId))
   return { price, reseller }
 }
 

@@ -13,12 +13,38 @@ import {
   totalClients,
 } from '../src/lib/partnerPricing.ts'
 
-const counts = (solo: number, pro: number, agency: number) => ({ solo, pro, agency })
+const counts = (solo: number, pro: number, agency: number, team = 0) => ({ solo, pro, team, agency })
 
 test('партнёрские цены: розница × 0,70', () => {
   assert.equal(resellerPrice('solo'), 10430)
   assert.equal(resellerPrice('pro'), 19530)
-  assert.equal(resellerPrice('agency'), 41930)
+  assert.equal(resellerPrice('team'), 31430)
+  assert.equal(resellerPrice('agency'), 55930)
+})
+
+test('Team: реферал 1 клиента = 13 470 ₸ в месяц', () => {
+  assert.equal(calcFreelancer(counts(0, 0, 0, 1)).perMonth, 13470)
+})
+
+test('Agency: розница 79 900, реферал 23 970 ₸ в месяц', () => {
+  assert.equal(PARTNER_PRICING.retail.agency, 79900)
+  assert.equal(calcFreelancer(counts(0, 0, 1)).perMonth, 23970)
+})
+
+test('агентство: 1 Team и 1 Agency по 100%', () => {
+  const r = calcAgency(counts(0, 0, 1, 1), 100)
+  assert.equal(r.youPayPerMonth, 31430 + 55930)
+  assert.equal(r.youReceivePerMonth, 44900 + 79900)
+})
+
+test('сетка: кредиты и ₸ за кредит убывают с ростом тарифа', () => {
+  const rows = PARTNER_PRICING.plans.filter((p) => typeof p.credits === 'number' && typeof p.retail === 'number' && p.retail > 0)
+  let prev = Infinity
+  for (const p of rows) {
+    const perCredit = (p.retail as number) / (p.credits as number)
+    assert.ok(perCredit < prev, p.id)
+    prev = perCredit
+  }
 })
 
 test('фрилансер: 3 клиента Pro → 25 110 ₸ в месяц, 301 320 ₸ за год', () => {
@@ -47,6 +73,7 @@ test('агентство: цена клиенту ниже или выше ро�
 test('значения по умолчанию: Solo 2, Pro 1, Agency 0', () => {
   const d = PARTNER_PRICING.defaultClients
   assert.deepEqual({ ...d }, counts(2, 1, 0))
+  assert.equal(d.team, 0)
   // 2 × 14 900 + 27 900 = 57 700; 30% = 17 310
   assert.equal(calcFreelancer(d).perMonth, 17310)
 })
