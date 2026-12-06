@@ -9,6 +9,7 @@ import { Faq } from './components/Faq'
 import { FooterCta } from './components/FooterCta'
 import { LeadModal } from './components/LeadModal'
 import type { LeadContext } from './lib/leads'
+import { PartnersPage } from './components/partners/PartnersPage'
 import { navigate, usePath } from './lib/nav'
 
 const AdminPanel = lazy(() =>
@@ -26,6 +27,7 @@ export default function App() {
   const path = usePath()
   const isHome = path === '/'
   const isAdmin = path === '/admin'
+  const isPartners = path === '/partners'
 
   const [loading, setLoading] = useState(() => isHome)
   const [heroRevealed, setHeroRevealed] = useState(() => !isHome)
@@ -85,6 +87,10 @@ export default function App() {
       <div className="blueprint min-h-screen text-[#111111]">
         <Navbar onBookCall={() => openModal({ source: 'booking' })} />
         <main>
+          {isPartners ? (
+            <PartnersPage />
+          ) : (
+            <>
           <Hero
             revealed={heroRevealed}
             onBookCall={() => openModal({ source: 'booking' })}
@@ -95,6 +101,8 @@ export default function App() {
             <AiRoaster onBookCall={openModal} />
           </Suspense>
           <Faq />
+            </>
+          )}
           <FooterCta onBookCall={() => openModal({ source: 'footer' })} />
         </main>
         <LeadModal open={modalOpen} onClose={closeModal} context={leadContext} />

@@ -191,6 +191,11 @@ async def create_lead(
                 headers={"Retry-After": str(exc.retry_after)},
             ) from exc
 
+    # Ловушка для ботов: поле «website» человек не видит. Отвечаем «ok», но ничего не сохраняем и не шлём.
+    if body.website and body.website.strip():
+        logger.info("lead honeypot hit ip=%s", ip)
+        return LeadResponse(ok=True, id="0" * 12, telegram_notified=False)
+
     try:
         saved = await save_lead(body, settings, ip=ip)
         return LeadResponse(

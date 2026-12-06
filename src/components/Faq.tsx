@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { partnersRu } from '../i18n/partners.ru'
+import { tpl } from '../lib/partnerPricing'
 import { LineReveal, motionEase, motionViewport, staggerContainer, staggerItem } from './MotionText'
 
 const faqs = [
@@ -22,6 +24,10 @@ const faqs = [
   {
     q: 'Как устроена оплата?',
     a: 'В продукте — кредиты и пакеты под объём тестов. Стратегический разбор — отдельно, по договорённости. Реквизиты и оферта — в документах на mimora.io.',
+  },
+  {
+    q: partnersRu.home.faqQ,
+    a: tpl(partnersRu.home.faqA),
   },
   {
     q: 'Это замена реальным респондентам?',
