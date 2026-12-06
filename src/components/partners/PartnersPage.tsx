@@ -306,7 +306,7 @@ export function PartnersPage() {
       <Hero mode={mode} />
 
       <Section id="partner-sell" title={T.sell.title}>
-        <p className="partners-body max-w-[64ch]">{T.sell.body}</p>
+        <p className="partners-body max-w-[1040px]">{T.sell.body}</p>
       </Section>
 
       <Section id="partner-models" title={T.models.title} tone="alt">
