@@ -18,15 +18,10 @@ import type { PartnerMode } from './usePartnerMode'
 
 function ResultRow({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 border-b border-[#d6d6d6] py-3">
-      <span className="font-sans text-[13px] font-medium leading-snug text-[#111111]/70 md:text-[14px]">{label}</span>
-      <span
-        className={`shrink-0 text-right font-[family-name:var(--font-brand)] tracking-[-0.03em] text-[#111111] ${
-          strong ? 'text-[clamp(1.5rem,4vw,2.25rem)]' : 'text-[1.125rem] md:text-[1.25rem]'
-        }`}
-      >
-        {value}
-      </span>
+    <div className={`receipt__row${strong ? ' receipt__row--strong' : ''}`}>
+      <span className="receipt__label">{label}</span>
+      <span aria-hidden className="receipt__leader" />
+      <span className="receipt__value">{value}</span>
     </div>
   )
 }
@@ -120,18 +115,19 @@ export function PartnerCalculator({ mode }: { mode: PartnerMode }) {
         )}
       </div>
 
-      <div aria-live="polite" data-testid="calc-result">
+      <div aria-live="polite" data-testid="calc-result" className="receipt">
+        <p className="receipt__head" aria-hidden>mimora · расчёт</p>
         {empty ? (
           <>
             <ResultRow label={mode === 'resale' ? T.calc.resale.leftMonth : T.calc.referral.perMonth} value="—" strong />
-            <p className="pt-4 font-sans text-[13px] font-medium leading-[1.7] text-[#111111]/60">{T.calc.empty}</p>
+            <p className="receipt__note">{T.calc.empty}</p>
           </>
         ) : mode === 'referral' ? (
           <>
             <ResultRow label={T.calc.referral.firstMonth} value={formatTenge(referral.firstMonth)} />
             <ResultRow label={T.calc.referral.perMonth} value={formatTenge(referral.perMonth)} strong />
             <ResultRow label={T.calc.referral.perYear} value={formatTenge(referral.perYear)} />
-            <p className="pt-3 font-[family-name:var(--font-jetbrains)] text-[11px] leading-relaxed text-[#6b6b6b]">
+            <p className="receipt__note">
               {T.calc.referral.afterFee.replace('{VALUE}', formatTenge(referral.afterFeePerMonth))}
             </p>
           </>
