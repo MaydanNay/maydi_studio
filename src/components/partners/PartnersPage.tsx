@@ -147,6 +147,20 @@ function planCell(value: PartnerPlanRow[keyof PartnerPlanRow]): string {
   return String(value)
 }
 
+type Audience = 'people' | 'business'
+
+function AudienceSwitch({ audience, onChange }: { audience: Audience; onChange: (a: Audience) => void }) {
+  return (
+    <div className="partners-switch mb-8" role="tablist" aria-label={T.tariffs.audienceSwitch.label}>
+      {(['people', 'business'] as const).map((id) => (
+        <button key={id} type="button" role="tab" aria-selected={audience === id} onClick={() => onChange(id)}>
+          {T.tariffs.audienceSwitch[id]}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 function priceCells(row: (typeof PARTNER_PRICING.plans)[number]) {
   const isFree = row.id === 'free'
   const isCustom = row.id === 'custom'
@@ -160,7 +174,7 @@ function priceCells(row: (typeof PARTNER_PRICING.plans)[number]) {
 }
 
 /** Блок 1: тарифы и по сколько продавать. */
-function TariffTable() {
+function TariffTable({ audience }: { audience: Audience }) {
   const H = T.tariffs.headers
   return (
     <div className="partners-table-wrap" data-testid="tariff-table">
@@ -168,19 +182,17 @@ function TariffTable() {
         <thead>
           <tr>
             <th>{H.plan}</th>
-            <th>{H.audience}</th>
             <th>{H.credits}</th>
             <th>{H.price}</th>
             <th>{tpl(H.resellerPrice)}</th>
           </tr>
         </thead>
         <tbody>
-          {PARTNER_PRICING.plans.map((row) => {
+          {PARTNER_PRICING.plans.filter((row) => row.audience === audience).map((row) => {
             const { price, reseller } = priceCells(row)
             return (
               <tr key={row.id}>
                 <td>{T.tariffs.planNames[row.id]}</td>
-                <td>{T.tariffs.audience[row.audience]}</td>
                 <td>{planCell(row.credits)}</td>
                 <td>{price}</td>
                 <td>{reseller}</td>
@@ -194,7 +206,7 @@ function TariffTable() {
 }
 
 /** Блок 2: сколько запусков влезает в кредиты каждого тарифа. */
-function LaunchesTable() {
+function LaunchesTable({ audience }: { audience: Audience }) {
   const H = T.launches.headers
   return (
     <div className="partners-table-wrap" data-testid="launches-table">
@@ -209,7 +221,7 @@ function LaunchesTable() {
           </tr>
         </thead>
         <tbody>
-          {PARTNER_PRICING.plans.map((row) => (
+          {PARTNER_PRICING.plans.filter((row) => row.audience === audience).map((row) => (
             <tr key={row.id}>
               <td>{T.tariffs.planNames[row.id]}</td>
               <td>{planCell(row.maxPeople)}</td>
@@ -259,6 +271,7 @@ function Faq() {
 
 export function PartnersPage() {
   const [mode, setMode] = usePartnerMode()
+  const [audience, setAudience] = useState<Audience>('people')
   const text = useMemo(() => tpl(T.meta.description), [])
 
   useEffect(() => {
@@ -308,12 +321,14 @@ export function PartnersPage() {
       </Section>
 
       <Section id="partner-tariffs" title={T.tariffs.title} lead={tpl(T.tariffs.lead)}>
-        <TariffTable />
+        <AudienceSwitch audience={audience} onChange={setAudience} />
+        <TariffTable audience={audience} />
         <p className="partners-body mt-8 max-w-[72ch] text-[13px]">{tpl(T.tariffs.note)}</p>
       </Section>
 
       <Section id="partner-launches" title={T.launches.title} lead={tpl(T.launches.lead)} tone="alt">
-        <LaunchesTable />
+        <AudienceSwitch audience={audience} onChange={setAudience} />
+        <LaunchesTable audience={audience} />
         <p className="partners-body mt-6 max-w-[72ch] text-[13px]">{tpl(T.launches.rule)}</p>
         <h3 className="mb-4 mt-10 font-[family-name:var(--font-brand)] text-[1.0625rem] tracking-[-0.02em] text-[#111111]">
           {T.launches.practicalTitle}
