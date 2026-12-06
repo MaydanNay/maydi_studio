@@ -7,16 +7,25 @@ import './partners.css'
 
 function PartnerCard({ partner }: { partner: DirectoryPartner }) {
   return (
-    <article className="flex min-h-[220px] flex-col justify-between border border-[#111111] bg-[#f3f3f3] p-5 md:p-6" data-testid="directory-partner">
-      <div>
+    <article className="flex min-h-[200px] flex-col border border-[#111111] bg-[#f3f3f3] p-5 md:p-6" data-testid="directory-partner">
+      {partner.avatar && (
+        <img
+          src={partner.avatar}
+          alt=""
+          width={80}
+          height={80}
+          loading="lazy"
+          className="mb-5 h-20 w-20 shrink-0 rounded-full border border-[#111111]/15 object-cover"
+        />
+      )}
+      {(partner.kind || partner.city) && (
         <p className="partners-eyebrow mb-3">
-          {T.partnersList.kind[partner.kind]}
-          {partner.city ? ` · ${partner.city}` : ''}
+          {[partner.kind ? T.partnersList.kind[partner.kind] : null, partner.city].filter(Boolean).join(' · ')}
         </p>
-        <h3 className="mb-3 font-[family-name:var(--font-brand)] text-[1.25rem] leading-[1.15] tracking-[-0.02em] text-[#111111]">{partner.name}</h3>
-        <p className="partners-body text-[14px]">{partner.about}</p>
-      </div>
-      <div className="mt-6">
+      )}
+      <h3 className="font-[family-name:var(--font-brand)] text-[1.25rem] leading-[1.15] tracking-[-0.02em] text-[#111111]">{partner.name}</h3>
+      {partner.about && <p className="partners-body mt-3 text-[14px]">{partner.about}</p>}
+      <div className="mt-auto pt-6">
         {partner.tags && partner.tags.length > 0 && (
           <p className="mb-3 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.12em] text-[#6b6b6b]">{partner.tags.join(' · ')}</p>
         )}
