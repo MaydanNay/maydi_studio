@@ -6,7 +6,7 @@
  */
 export const partnersRu = {
   meta: {
-    title: 'Партнёрам · mimora',
+    title: 'mimora',
     description:
       'Партнёрская программа mimora для фрилансеров и агентств: {REFERRAL_PCT} с подписки приведённых клиентов или тарифы со скидкой {DISCOUNT_PCT}.',
   },
