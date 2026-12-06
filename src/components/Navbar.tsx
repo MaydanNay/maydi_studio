@@ -139,7 +139,7 @@ export function Navbar({ onBookCall }: NavbarProps) {
             </div>
 
             <div className="col-span-2 grid grid-cols-2">
-              <div className="flex items-center justify-between pl-10 md:pl-14">
+              <div className="flex items-center gap-5 pl-10 md:gap-6 md:pl-14">
                 {links.slice(3, 5).map((l) => (
                   <SiteLink
                     key={l.href}

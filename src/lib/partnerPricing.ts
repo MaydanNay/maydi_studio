@@ -20,6 +20,8 @@ export const PARTNER_PRICING = {
   retail: { solo: 14900, pro: 27900, team: 44900, agency: 79900 } as Record<PartnerPlanId, number>,
   /** Доля реферала (модель «Реферал»). */
   REFERRAL_SHARE: 0.3,
+  /** Доля реферала с первого платежа клиента. */
+  REFERRAL_FIRST_SHARE: 0.5,
   /** Срок выплат по рефералу, месяцев. */
   REFERRAL_MONTHS: 12,
   /** Скидка при перепродаже (модель «Перепродажа»): партнёрская цена = розница × (1 − скидка). */
@@ -77,17 +79,23 @@ export function totalClients(counts: ClientCounts): number {
 }
 
 export type ReferralResult = {
+  /** Первый платёж клиентов (доля REFERRAL_FIRST_SHARE). */
+  firstMonth: number
+  /** Со второго месяца (доля REFERRAL_SHARE). */
   perMonth: number
   perYear: number
   afterFeePerMonth: number
 }
 
-/** Реферал: доход в месяц = Σ n × розница × REFERRAL_SHARE; за год × 12; после комиссии × (1 − PAYMENT_FEE). */
+/** Реферал: первый платёж Σ n × розница × REFERRAL_FIRST_SHARE; далее в месяц × REFERRAL_SHARE; за год = первый + 11 месяцев; после комиссии × (1 − PAYMENT_FEE). */
 export function calcReferral(counts: ClientCounts): ReferralResult {
-  const monthly = sumRetail(counts) * PARTNER_PRICING.REFERRAL_SHARE
+  const retail = sumRetail(counts)
+  const monthly = retail * PARTNER_PRICING.REFERRAL_SHARE
+  const first = retail * PARTNER_PRICING.REFERRAL_FIRST_SHARE
   return {
+    firstMonth: roundTo10(first),
     perMonth: roundTo10(monthly),
-    perYear: roundTo10(monthly * 12),
+    perYear: roundTo10(first + monthly * (PARTNER_PRICING.REFERRAL_MONTHS - 1)),
     afterFeePerMonth: roundTo10(monthly * (1 - PARTNER_PRICING.PAYMENT_FEE)),
   }
 }
@@ -163,6 +171,7 @@ export function partnerTokens(): Record<string, string> {
   const comma = (n: number) => n.toString().replace('.', ',')
   return {
     REFERRAL_PCT: pct(P.REFERRAL_SHARE),
+    REFERRAL_FIRST_PCT: pct(P.REFERRAL_FIRST_SHARE),
     DISCOUNT_PCT: pct(P.RESELLER_DISCOUNT),
     REFERRAL_MONTHS: String(P.REFERRAL_MONTHS),
     DEMO_CREDITS: formatNumber(P.DEMO_CREDITS_PER_MONTH),
@@ -178,6 +187,7 @@ export function partnerTokens(): Record<string, string> {
     CREDIT_RESELLER: `${comma(P.creditPrice.reseller)}${NBSP}₸`,
     SUB_CREDIT_RANGE: `${comma(subscriptionCreditRange().min)}–${comma(subscriptionCreditRange().max)}${NBSP}₸`,
     CREDIT_MIN: formatNumber(P.creditMinPack),
+    PRO_FIRST_SHARE: formatTenge(roundTo10(P.retail.pro * P.REFERRAL_FIRST_SHARE)),
     PRO_SHARE_MONTH: formatTenge(roundTo10(P.retail.pro * P.REFERRAL_SHARE)),
     OFFER_CHECK_5: String(P.examples.offerCheck5),
     AUTOPILOT: String(P.examples.autopilot),

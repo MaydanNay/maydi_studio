@@ -72,6 +72,26 @@ function Bullets({ items }: { items: readonly string[] }) {
   )
 }
 
+function ReferralMap({ steps }: { steps: readonly { title: string; text: string }[] }) {
+  return (
+    <ol className="referral-map" aria-label="Схема реферала">
+      {steps.map((step, i) => (
+        <li key={step.title} className="referral-map__item">
+          <div className="referral-map__node">
+            <p className="referral-map__title">{step.title}</p>
+            <p className="referral-map__text">{tpl(step.text)}</p>
+          </div>
+          {i < steps.length - 1 && (
+            <span className="referral-map__arrow" aria-hidden>
+              →
+            </span>
+          )}
+        </li>
+      ))}
+    </ol>
+  )
+}
+
 function Numbered({ items }: { items: readonly string[] }) {
   return (
     <ol className="space-y-4">
@@ -315,7 +335,10 @@ export function PartnersPage() {
           <h3 className="mb-6 font-[family-name:var(--font-brand)] text-[1.25rem] leading-[1.2] tracking-[-0.02em] text-[#111111]">
             {tpl(model.title)}
           </h3>
-          <Bullets items={model.points} />
+          {mode === 'referral' && <ReferralMap steps={T.models.referral.flow} />}
+          <div className={mode === 'referral' ? 'mt-8' : undefined}>
+            <Bullets items={model.points} />
+          </div>
         </div>
         <p className="partners-body mx-auto mt-10 max-w-[64ch] text-center text-[13px]">{tpl(T.models.note)}</p>
       </Section>

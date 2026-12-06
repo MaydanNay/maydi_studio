@@ -128,6 +128,7 @@ export function PartnerCalculator({ mode }: { mode: PartnerMode }) {
           </>
         ) : mode === 'referral' ? (
           <>
+            <ResultRow label={T.calc.referral.firstMonth} value={formatTenge(referral.firstMonth)} />
             <ResultRow label={T.calc.referral.perMonth} value={formatTenge(referral.perMonth)} strong />
             <ResultRow label={T.calc.referral.perYear} value={formatTenge(referral.perYear)} />
             <p className="pt-3 font-[family-name:var(--font-jetbrains)] text-[11px] leading-relaxed text-[#6b6b6b]">

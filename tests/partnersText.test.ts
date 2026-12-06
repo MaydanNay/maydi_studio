@@ -29,7 +29,7 @@ test('тексты из ТЗ получаются из PARTNER_PRICING', () => {
   assert.equal(t.RESELLER_PRO, '19 530 ₸')
   assert.equal(t.PRO_SHARE_MONTH, '8 370 ₸')
   assert.equal(t.EX_REF_MONTH, '25 110 ₸')
-  assert.equal(t.EX_REF_YEAR, '301 320 ₸')
+  assert.equal(t.EX_REF_YEAR, '318 060 ₸')
   assert.equal(t.EX_RES_LEFT, '41 850 ₸')
   assert.equal(t.CREDIT_RESELLER, '3 ₸')
   assert.equal(t.SUB_CREDIT_RANGE, '0,8–0,99 ₸')

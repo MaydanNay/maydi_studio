@@ -749,10 +749,10 @@ export function AiRoaster({ onBookCall }: AiRoasterProps) {
                       void handleRoast()
                     }
                   }}
-                  placeholder="https://mimora.io/ · оффер · или только фото ниже"
+                  placeholder="https://mimora.io/ · оффер · или только фото через +"
                   disabled={loading}
                   rows={input.includes('\n') || input.length > 50 ? 3 : 1}
-                  className="w-full resize-none bg-transparent font-sans text-[14px] leading-relaxed text-[#111111] placeholder:text-[#111111]/35 focus:outline-none disabled:opacity-50"
+                  className="w-full resize-none bg-transparent pt-2.5 font-sans text-[14px] leading-relaxed text-[#111111] placeholder:text-[#111111]/35 focus:outline-none disabled:opacity-50"
                 />
               </RoastFileAttachRow>
             </div>
