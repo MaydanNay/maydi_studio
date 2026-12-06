@@ -1,9 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
-import { motion, useScroll, useTransform, useInView } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
-import { HeroAgentVision } from './HeroAgentVision'
-import { SiteLinkText } from './SiteLink'
-import { LineReveal, WordReveal, staggerContainer, staggerItem, motionEase, motionViewport } from './MotionText'
+import { LineReveal, WordReveal, staggerContainer, staggerItem, motionViewport } from './MotionText'
 
 const steps = [
   {
@@ -27,94 +24,81 @@ const steps = [
   },
 ]
 
-function PreviewPin() {
-  const trackRef = useRef<HTMLDivElement>(null)
-  const labelRef = useRef<HTMLDivElement>(null)
-  const [fromScale, setFromScale] = useState(0.44)
-  const { scrollYProgress } = useScroll({
-    target: trackRef,
-    offset: ['start start', 'end end'],
-  })
-  // Анимация окна- не трогаем
-  const scale = useTransform(scrollYProgress, [0, 0.68, 0.86], [fromScale, 1, 1])
-  // Текст «Как это работает»: плавно проваливается вниз и исчезает
-  const textOpacity = useTransform(scrollYProgress, [0, 0.14], [1, 0])
-  const textY = useTransform(scrollYProgress, [0, 0.14], [0, 80])
+const hubCards = [
+  {
+    title: 'Загрузите материал',
+    body: ['Ссылка на лендинг, оффер или креатив —', 'то, что собираетесь запускать.'],
+  },
+  {
+    title: 'Получите разбор',
+    body: ['AI-аудитория читает материал зона за зоной', 'и показывает, где теряется доверие.'],
+  },
+  {
+    title: 'Запускайте проверенное',
+    body: ['Правьте по сигналам аудитории —', 'в трафик уходит уже проверенная версия.'],
+  },
+]
 
-  // Caption: поднимается и исчезает за окном
-  const captionFontSize = useTransform(
-    scrollYProgress,
-    [0, 0.24],
-    ['clamp(0.75rem,1.15vw,0.875rem)', 'clamp(0.625rem,0.85vw,0.75rem)'],
-  )
-  // Поднимается вверх пока уменьшается, потом стоит на месте
-  const captionY = useTransform(scrollYProgress, [0, 0.24, 0.42], [0, -60, -60])
-  // Исчезает позже- когда окно уже почти на весь экран
-  const captionOpacity = useTransform(scrollYProgress, [0.28, 0.42], [1, 0])
-
-  // Entrance-анимация: срабатывает когда блок входит во viewport
-  const isInView = useInView(trackRef, { once: true, margin: '-10% 0px' })
-
-  useEffect(() => {
-    const sync = () => setFromScale(window.innerWidth < 768 ? 0.7 : 0.42)
-    sync()
-    window.addEventListener('resize', sync)
-    return () => window.removeEventListener('resize', sync)
-  }, [])
-
+function HowItWorksCards() {
   return (
-    <div ref={trackRef} id="how-it-works" className="relative h-[280vh]">
-      <div className="sticky top-0 z-10 flex h-dvh w-full flex-col px-3 pb-3 pt-16 md:px-6 md:pb-5">
-        <div className="page-columns" aria-hidden />
+    <section id="how-it-works" className="section-shell relative">
+      <div className="page-columns" aria-hidden />
 
-        {/* «Как это работает»- исчезает быстро при скролле */}
+      <div className="relative z-10 w-full py-20 md:py-28">
+        <header className="mx-auto mb-12 max-w-[36rem] px-5 text-center md:mb-16 md:px-8">
+          <h2 className="font-sans text-[clamp(1.6rem,4.2vw,3.15rem)] font-medium uppercase leading-[1.05] tracking-[0.04em] text-[#111111]">
+            <LineReveal delay={0.05}>Как это работает</LineReveal>
+          </h2>
+        </header>
+
         <motion.div
-          ref={labelRef}
-          style={{ opacity: textOpacity, y: textY }}
-          className="absolute left-0 right-0 top-[4rem] z-[5] flex w-full justify-center px-5"
+          initial="hidden"
+          whileInView="show"
+          viewport={motionViewport}
+          variants={staggerContainer}
+          className="mx-auto grid w-full max-w-[1100px] gap-3 px-5 md:grid-cols-3 md:gap-4 md:px-8"
         >
-          <motion.a
-            href="https://mimora.io"
+          {hubCards.map((card, i) => (
+            <motion.article
+              key={card.title}
+              variants={staggerItem}
+              className="flex min-h-[220px] flex-col justify-between border border-[#111111] bg-[#f3f3f3] p-5 md:min-h-[260px] md:p-6"
+            >
+              <p className="font-[family-name:var(--font-jetbrains)] text-[10px] tracking-[0.2em] text-[#6b6b6b]">
+                {String(i + 1).padStart(2, '0')}
+              </p>
+              <div>
+                <h3 className="mb-4 font-sans text-[clamp(1rem,1.6vw,1.25rem)] font-medium uppercase leading-[1.15] tracking-[0.04em] text-[#111111]">
+                  {card.title}
+                </h3>
+                <p className="font-sans text-[12px] font-medium uppercase leading-[1.7] tracking-[0.06em] text-[#111111] md:text-[13px]">
+                  {card.body.map((line) => (
+                    <span key={line} className="block">
+                      {line}
+                    </span>
+                  ))}
+                </p>
+              </div>
+            </motion.article>
+          ))}
+        </motion.div>
+
+        <div className="mt-10 flex justify-center px-5 md:mt-14">
+          <a
+            href="https://hub.mimora.io"
             target="_blank"
             rel="noreferrer"
-            initial={{ opacity: 0, y: -22, skewX: 3, filter: 'blur(8px)' }}
-            animate={isInView ? { opacity: 1, y: 0, skewX: 0, filter: 'blur(0px)' } : { opacity: 0, y: -22, skewX: 3, filter: 'blur(8px)' }}
-            transition={{ duration: 0.78, ease: motionEase, delay: 0.1 }}
-            className="site-link site-link--hit group flex items-center gap-3 font-sans text-[clamp(1.6rem,4.2vw,3.15rem)] font-medium uppercase leading-[1.05] tracking-[0.16em] text-[#111111]"
+            className="group inline-flex items-center gap-2 border border-[#111111] bg-[#111111] px-6 py-4 font-sans text-[12px] font-medium uppercase tracking-[0.08em] text-[#f2f2f2] transition-opacity hover:opacity-80"
           >
-            <SiteLinkText alwaysWide label="Как это работает" />
+            Перейти в хаб
             <ArrowUpRight
-              className="h-6 w-6 md:h-10 md:w-10 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"
+              className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
               strokeWidth={1.5}
             />
-          </motion.a>
-        </motion.div>
-
-        <motion.div
-          style={{ opacity: captionOpacity, y: captionY }}
-          className="absolute inset-x-0 top-[8.5rem] z-[6] w-full px-5 md:px-8"
-        >
-          <motion.p
-            initial={{ opacity: 0, y: -10, skewY: 1.5, filter: 'blur(6px)' }}
-            animate={isInView ? { opacity: 1, y: 0, skewY: 0, filter: 'blur(0px)' } : { opacity: 0, y: -10, skewY: 1.5, filter: 'blur(6px)' }}
-            transition={{ duration: 0.72, ease: motionEase, delay: 0.22 }}
-            style={{ fontSize: captionFontSize }}
-            className="mx-auto w-full text-center font-[family-name:var(--font-jetbrains)] font-normal uppercase leading-[1.5] tracking-[0.14em] text-[#6b6b6b] md:w-1/2"
-          >
-            <span className="block">Это реальный разбор нашего сайта mimora.io.</span>
-            <span className="block">Так AI видит любой лендинг,</span>
-            <span className="block">включая наш.</span>
-          </motion.p>
-        </motion.div>
-
-        <motion.div
-          style={{ scale }}
-          className="relative z-10 min-h-0 w-full flex-1 origin-center will-change-transform"
-        >
-          <HeroAgentVision />
-        </motion.div>
+          </a>
+        </div>
       </div>
-    </div>
+    </section>
   )
 }
 
@@ -166,7 +150,7 @@ export function Solution() {
           </motion.div>
         </div>
       </section>
-      <PreviewPin />
+      <HowItWorksCards />
     </>
   )
 }
