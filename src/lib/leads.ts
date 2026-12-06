@@ -1,4 +1,4 @@
-export type LeadSource = 'ai_roaster' | 'booking' | 'footer' | 'other'
+export type LeadSource = 'ai_roaster' | 'booking' | 'footer' | 'partner' | 'other'
 
 export type LeadContext = {
   source?: LeadSource
@@ -19,6 +19,12 @@ export type LeadPayload = {
   objection_titles?: string[]
   niche?: string
   buyer_role?: string
+  /** Заявка партнёра: «с какими бизнесами работаете» и режим страницы. */
+  note?: string
+  partner_mode?: 'freelancer' | 'agency'
+  consent?: boolean
+  /** Ловушка для ботов: настоящий пользователь поле не видит и не заполняет. */
+  website?: string
 }
 
 const API_BASE =
@@ -85,4 +91,25 @@ export async function captureLead(payload: LeadPayload): Promise<void> {
     console.warn('lead persist failed, still opening telegram', err)
   }
   openTelegramLead(payload)
+}
+
+/** Заявка на партнёрскую программу: только сохраняем на сервере (Telegram не открываем). */
+export async function submitPartnerLead(payload: {
+  name: string
+  contact: string
+  role: string
+  mode: 'freelancer' | 'agency'
+  note?: string
+  website?: string
+}): Promise<{ id: string }> {
+  return submitLead({
+    name: payload.name,
+    contact: payload.contact,
+    source: 'partner',
+    buyer_role: payload.role,
+    note: payload.note,
+    partner_mode: payload.mode,
+    consent: true,
+    website: payload.website,
+  })
 }

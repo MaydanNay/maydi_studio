@@ -2,6 +2,7 @@ import { useState, useEffect, type MouseEvent } from 'react'
 import { Menu, X } from 'lucide-react'
 import { ContactsHover } from './ContactsHover'
 import { SiteButton, SiteLink } from './SiteLink'
+import { partnersRu } from '../i18n/partners.ru'
 import { navigate, usePath, appHref } from '../lib/nav'
 
 type NavbarProps = {
@@ -13,6 +14,7 @@ const links: { href: string; label: string; external?: boolean }[] = [
   { href: '#solution', label: 'Метод' },
   { href: '#how-it-works', label: 'Как работает' },
   { href: '#ai-roaster', label: 'AI-прожарка' },
+  { href: '/partners', label: partnersRu.nav.label },
   { href: '#faq', label: 'FAQ' },
 ]
 
@@ -138,7 +140,7 @@ export function Navbar({ onBookCall }: NavbarProps) {
 
             <div className="col-span-2 grid grid-cols-2">
               <div className="flex items-center justify-between pl-10 md:pl-14">
-                {links.slice(3, 4).map((l) => (
+                {links.slice(3, 5).map((l) => (
                   <SiteLink
                     key={l.href}
                     hit="nav"
@@ -153,9 +155,9 @@ export function Navbar({ onBookCall }: NavbarProps) {
               <div className="flex items-center justify-end gap-5 pl-5 md:gap-6 md:pl-6">
                 <SiteLink
                   hit="nav"
-                  href={hrefFor(links[4].href)}
-                  label={links[4].label}
-                  onClick={(e) => onNavClick(e, links[4].href)}
+                  href={hrefFor(links[5].href)}
+                  label={links[5].label}
+                  onClick={(e) => onNavClick(e, links[5].href)}
                   className={navLinkClass}
                   tabIndex={showNav ? 0 : -1}
                 />

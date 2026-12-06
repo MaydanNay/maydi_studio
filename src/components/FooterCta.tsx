@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import butterflyFooter from '../assets/butterfly_footer.webp'
 import { ContactsHover } from './ContactsHover'
 import { SiteLink } from './SiteLink'
+import { partnersRu } from '../i18n/partners.ru'
 import { navigate, appHref } from '../lib/nav'
 import { MediaReveal, Reveal, motionViewport, staggerContainer, staggerItem } from './MotionText'
 
@@ -45,6 +46,7 @@ export function FooterCta({ onBookCall: _onBookCall }: FooterCtaProps) {
         { href: '#problem', label: 'Проблема' },
         { href: '#solution', label: 'Метод' },
         { href: '#how-it-works', label: 'Как работает' },
+        { href: '/partners', label: partnersRu.nav.label },
         { href: '#faq', label: 'FAQ' },
       ],
     },

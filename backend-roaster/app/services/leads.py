@@ -35,6 +35,10 @@ def _telegram_text(lead_id: str, body: LeadRequest) -> str:
         lines.append(f"niche: {body.niche}")
     if body.buyer_role:
         lines.append(f"buyer: {body.buyer_role}")
+    if body.partner_mode:
+        lines.append(f"partner mode: {body.partner_mode}")
+    if body.note:
+        lines.append(f"note: {body.note[:500]}")
     if body.objection_titles:
         lines.append("objections:")
         for i, title in enumerate(body.objection_titles[:5], start=1):
@@ -72,8 +76,8 @@ async def save_lead(body: LeadRequest, settings: Settings, *, ip: str) -> dict[s
                 """
                 INSERT INTO leads (
                   id, created_at, ip, name, contact, source, roast_source,
-                  objection_titles, niche, buyer_role
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                  objection_titles, niche, buyer_role, note, partner_mode
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     lead_id,
@@ -86,6 +90,8 @@ async def save_lead(body: LeadRequest, settings: Settings, *, ip: str) -> dict[s
                     json.dumps(body.objection_titles, ensure_ascii=False),
                     body.niche,
                     body.buyer_role,
+                    body.note,
+                    body.partner_mode,
                 ),
             )
             conn.commit()
@@ -124,6 +130,8 @@ def list_leads(settings: Settings, *, limit: int = 200) -> list[dict[str, Any]]:
                 "objectionTitles": titles,
                 "niche": row["niche"],
                 "buyerRole": row["buyer_role"],
+                "note": row["note"],
+                "partnerMode": row["partner_mode"],
             }
         )
     return out

@@ -218,3 +218,117 @@ def test_save_lead_sqlite(tmp_path) -> None:
         assert "Цена" in items[0]["objectionTitles"]
 
     asyncio.run(_run())
+
+
+def _lead_settings(tmp_path):
+    from app.config import Settings
+    from app.db import init_db
+
+    settings = Settings(
+        openai_api_key="sk-test",
+        database_path=str(tmp_path / "test.db"),
+        uploads_dir=str(tmp_path / "uploads"),
+        admin_password="test",
+    )
+    init_db(settings)
+    return settings
+
+
+def test_partner_lead_saved_with_note_and_mode(tmp_path) -> None:
+    import asyncio
+
+    from app.schemas import LeadRequest
+    from app.services import leads as leads_mod
+
+    settings = _lead_settings(tmp_path)
+    body = LeadRequest(
+        name="Анна",
+        contact="@anna",
+        source="partner",
+        buyer_role="Агентство",
+        note="Ведём рекламу для кофеен и клиник",
+        partner_mode="agency",
+        consent=True,
+    )
+
+    async def _run() -> None:
+        saved = await leads_mod.save_lead(body, settings, ip="2.2.2.2")
+        assert saved["id"]
+        items = leads_mod.list_leads(settings)
+        assert items[0]["source"] == "partner"
+        assert items[0]["buyerRole"] == "Агентство"
+        assert items[0]["partnerMode"] == "agency"
+        assert "кофеен" in items[0]["note"]
+
+    asyncio.run(_run())
+    assert "partner mode: agency" in leads_mod._telegram_text("x", body)
+
+
+def test_partner_lead_requires_consent() -> None:
+    import pytest
+    from pydantic import ValidationError
+
+    from app.schemas import LeadRequest
+
+    with pytest.raises(ValidationError):
+        LeadRequest(name="Анна", contact="@anna", source="partner")
+    # Обычные заявки сайта согласия в поле не передают: они не ломаются.
+    assert LeadRequest(name="Анна", contact="@anna", source="booking").consent is False
+
+
+def test_init_db_adds_partner_columns_to_an_old_leads_table(tmp_path) -> None:
+    import sqlite3
+
+    from app.config import Settings
+    from app.db import init_db
+
+    path = tmp_path / "old.db"
+    conn = sqlite3.connect(path)
+    conn.execute(
+        "CREATE TABLE leads (id TEXT PRIMARY KEY, created_at TEXT NOT NULL, ip TEXT, name TEXT NOT NULL, "
+        "contact TEXT NOT NULL, source TEXT NOT NULL, roast_source TEXT, "
+        "objection_titles TEXT NOT NULL DEFAULT '[]', niche TEXT, buyer_role TEXT)"
+    )
+    conn.execute("INSERT INTO leads (id, created_at, name, contact, source) VALUES ('a','t','n','c','booking')")
+    conn.commit()
+    conn.close()
+
+    settings = Settings(
+        openai_api_key="sk-test", database_path=str(path), uploads_dir=str(tmp_path / "u"), admin_password="test"
+    )
+    init_db(settings)
+    conn = sqlite3.connect(path)
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(leads)")}
+    assert {"note", "partner_mode"} <= cols
+    assert conn.execute("SELECT count(*) FROM leads").fetchone()[0] == 1  # старая заявка осталась
+
+
+def test_lead_route_honeypot_is_not_stored_and_real_partner_lead_is(tmp_path) -> None:
+    from fastapi.testclient import TestClient
+
+    from app.deps import get_settings_dep
+    from app.main import app
+    from app.services import leads as leads_mod
+
+    settings = _lead_settings(tmp_path)
+    app.dependency_overrides[get_settings_dep] = lambda: settings
+    try:
+        client = TestClient(app)
+        bot = client.post(
+            "/api/v1/leads",
+            json={"name": "Bot", "contact": "bot@example.com", "source": "partner", "consent": True, "website": "http://spam"},
+        )
+        assert bot.status_code == 200 and bot.json()["ok"] is True
+        assert leads_mod.list_leads(settings) == []
+
+        human = client.post(
+            "/api/v1/leads",
+            json={"name": "Анна", "contact": "@anna", "source": "partner", "consent": True, "partner_mode": "freelancer", "website": ""},
+        )
+        assert human.status_code == 200
+        assert len(leads_mod.list_leads(settings)) == 1
+
+        no_consent = client.post("/api/v1/leads", json={"name": "Анна", "contact": "@anna", "source": "partner"})
+        assert no_consent.status_code == 422
+    finally:
+        app.dependency_overrides.clear()

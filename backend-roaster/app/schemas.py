@@ -138,11 +138,17 @@ class HealthResponse(BaseModel):
 class LeadRequest(BaseModel):
     name: str = Field(..., min_length=1, max_length=120)
     contact: str = Field(..., min_length=2, max_length=200)
-    source: Literal["ai_roaster", "booking", "footer", "other"] = "booking"
+    source: Literal["ai_roaster", "booking", "footer", "partner", "other"] = "booking"
     roast_source: str | None = Field(default=None, max_length=500)
     objection_titles: list[str] = Field(default_factory=list, max_length=5)
     niche: str | None = Field(default=None, max_length=120)
     buyer_role: str | None = Field(default=None, max_length=80)
+    # Партнёрская заявка (/partners): «с какими бизнесами работаете», режим страницы, согласие на ПДн.
+    note: str | None = Field(default=None, max_length=1000)
+    partner_mode: Literal["freelancer", "agency"] | None = None
+    consent: bool = False
+    # Ловушка для ботов: настоящая форма оставляет поле пустым.
+    website: str | None = Field(default=None, max_length=200)
 
     @field_validator("name", "contact")
     @classmethod
@@ -151,6 +157,12 @@ class LeadRequest(BaseModel):
         if not cleaned:
             raise ValueError("must not be empty")
         return cleaned
+
+    @model_validator(mode="after")
+    def partner_needs_consent(self) -> "LeadRequest":
+        if self.source == "partner" and not self.consent:
+            raise ValueError("consent is required for partner leads")
+        return self
 
     @field_validator("objection_titles")
     @classmethod
@@ -228,6 +240,8 @@ class LeadListItem(BaseModel):
     objectionTitles: list[str] = Field(default_factory=list)
     niche: str | None = None
     buyerRole: str | None = None
+    note: str | None = None
+    partnerMode: str | None = None
 
 
 class LeadListResponse(BaseModel):
