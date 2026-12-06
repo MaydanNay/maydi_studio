@@ -129,6 +129,19 @@ function planCell(value: PartnerPlanRow[keyof PartnerPlanRow]): string {
   return String(value)
 }
 
+function priceCells(row: (typeof PARTNER_PRICING.plans)[number]) {
+  const isFree = row.id === 'free'
+  const isCustom = row.id === 'custom'
+  const price = isCustom ? `${T.tariffs.cells.from} ${formatNumber(500000)}` : planCell(row.retail)
+  const reseller = isFree
+    ? T.tariffs.cells.dash
+    : isCustom
+      ? T.tariffs.cells.contract
+      : formatNumber(resellerPrice(row.id as 'solo' | 'pro' | 'agency'))
+  return { price, reseller }
+}
+
+/** Блок 1: тарифы и по сколько продавать. */
 function TariffTable() {
   const H = T.tariffs.headers
   return (
@@ -141,18 +154,11 @@ function TariffTable() {
             <th>{H.credits}</th>
             <th>{H.price}</th>
             <th>{tpl(H.resellerPrice)}</th>
-            <th>{H.maxPeople}</th>
-            <th>{H.rounds5}</th>
-            <th>{H.rounds10}</th>
-            <th>{H.ads100}</th>
           </tr>
         </thead>
         <tbody>
           {PARTNER_PRICING.plans.map((row) => {
-            const isFree = row.id === 'free'
-            const isCustom = row.id === 'custom'
-            const price = isCustom ? `${T.tariffs.cells.from} ${formatNumber(500000)}` : planCell(row.retail)
-            const reseller = isFree ? T.tariffs.cells.dash : isCustom ? T.tariffs.cells.contract : formatNumber(resellerPrice(row.id as 'solo' | 'pro' | 'agency'))
+            const { price, reseller } = priceCells(row)
             return (
               <tr key={row.id}>
                 <td>{T.tariffs.planNames[row.id]}</td>
@@ -160,13 +166,40 @@ function TariffTable() {
                 <td>{planCell(row.credits)}</td>
                 <td>{price}</td>
                 <td>{reseller}</td>
-                <td>{planCell(row.maxPeople)}</td>
-                <td>{planCell(row.rounds5)}</td>
-                <td>{planCell(row.rounds10)}</td>
-                <td>{planCell(row.ads100)}</td>
               </tr>
             )
           })}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+/** Блок 2: сколько запусков влезает в кредиты каждого тарифа. */
+function LaunchesTable() {
+  const H = T.launches.headers
+  return (
+    <div className="partners-table-wrap" data-testid="launches-table">
+      <table className="partners-table">
+        <thead>
+          <tr>
+            <th>{H.plan}</th>
+            <th>{H.maxPeople}</th>
+            <th>{H.rounds5}</th>
+            <th>{H.rounds10}</th>
+            <th>{H.ads100}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {PARTNER_PRICING.plans.map((row) => (
+            <tr key={row.id}>
+              <td>{T.tariffs.planNames[row.id]}</td>
+              <td>{planCell(row.maxPeople)}</td>
+              <td>{planCell(row.rounds5)}</td>
+              <td>{planCell(row.rounds10)}</td>
+              <td>{planCell(row.ads100)}</td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>
@@ -251,15 +284,19 @@ export function PartnersPage() {
 
       <Section id="partner-tariffs" title={T.tariffs.title} lead={tpl(T.tariffs.lead)}>
         <TariffTable />
-        <p className="partners-body mt-6 max-w-[72ch] text-[13px]">{tpl(T.tariffs.rule)}</p>
-        <h3 className="mb-4 mt-10 font-[family-name:var(--font-brand)] text-[1.0625rem] tracking-[-0.02em] text-[#111111]">
-          {T.tariffs.practicalTitle}
-        </h3>
-        <Bullets items={T.tariffs.practical} />
         <p className="partners-body mt-8 max-w-[72ch] text-[13px]">{tpl(T.tariffs.note)}</p>
       </Section>
 
-      <Section id="partner-calc" title={T.calc.title} lead={T.calc.lead} tone="alt">
+      <Section id="partner-launches" title={T.launches.title} lead={tpl(T.launches.lead)} tone="alt">
+        <LaunchesTable />
+        <p className="partners-body mt-6 max-w-[72ch] text-[13px]">{tpl(T.launches.rule)}</p>
+        <h3 className="mb-4 mt-10 font-[family-name:var(--font-brand)] text-[1.0625rem] tracking-[-0.02em] text-[#111111]">
+          {T.launches.practicalTitle}
+        </h3>
+        <Bullets items={T.launches.practical} />
+      </Section>
+
+      <Section id="partner-calc" title={T.calc.title} lead={T.calc.lead}>
         <PartnerCalculator mode={mode} />
         <p className="partners-body mt-8 max-w-[72ch] text-[12px]">{T.calc.fine}</p>
         <h3 className="mb-4 mt-12 font-[family-name:var(--font-brand)] text-[1.0625rem] tracking-[-0.02em] text-[#111111]">
