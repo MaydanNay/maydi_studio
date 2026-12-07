@@ -1,28 +1,8 @@
-import { motion } from 'framer-motion'
+import { useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
-import { LineReveal, WordReveal, staggerContainer, staggerItem, motionViewport } from './MotionText'
-
-const steps = [
-  {
-    title: 'Материал',
-    body: ['Ссылка, оффер или креатив —', 'то, что собираетесь запускать.'],
-  },
-  {
-    title: 'AI-аудитория',
-    body: ['100+ AI-респондентов под вашу ЦА —', 'score ≥ 0.75 до трафика.'],
-  },
-  {
-    title: 'Возражения',
-    body: ['Что смутило, чему не поверили —', 'карта дыр до рекламы.'],
-  },
-  {
-    title: 'Версия для трафика',
-    body: [
-      'Правки по сигналам аудитории.',
-      'В рекламу — уже проверенный вариант.',
-    ],
-  },
-]
+import { solutionTabs } from '../i18n/solutionTabs.ru'
+import { LineReveal, staggerContainer, staggerItem, motionViewport } from './MotionText'
 
 const hubCards = [
   {
@@ -103,6 +83,8 @@ function HowItWorksCards() {
 }
 
 export function Solution() {
+  const [active, setActive] = useState(solutionTabs[0].id)
+  const tab = solutionTabs.find((t) => t.id === active) ?? solutionTabs[0]
   return (
     <>
       <section id="solution" className="section-shell relative">
@@ -113,41 +95,54 @@ export function Solution() {
             <h2 className="font-sans text-[clamp(1.6rem,4.2vw,3.15rem)] font-medium uppercase leading-[1.05] tracking-[0.04em] text-[#111111]">
               <LineReveal delay={0.05}>Тест до первого клика</LineReveal>
             </h2>
-            <p className="mx-auto mt-5 max-w-[56rem] font-sans text-[13px] font-medium uppercase leading-[1.85] tracking-[0.06em] text-[#111111] md:text-[15px]">
-              <WordReveal
-                text="AI-люди читают материал как ЛПР — зона за зоной. В трафик уходит версия, которую аудитория уже «увидела»."
-                delay={0.15}
-                stagger={0.035}
-              />
-            </p>
           </header>
 
-          <motion.div
-            initial="hidden"
-            whileInView="show"
-            viewport={motionViewport}
-            variants={staggerContainer}
-            className="page-grid w-full gap-y-3 md:gap-y-0"
-          >
-            {steps.map((step) => (
-              <motion.article
-                key={step.title}
-                variants={staggerItem}
-                className="mx-5 flex min-h-[220px] flex-col justify-between border border-[#111111] bg-[#f3f3f3] p-5 md:mx-3 md:aspect-square md:min-h-0 md:p-6"
+          <div className="mx-5 mb-8 flex flex-wrap justify-center gap-2 md:mx-8 md:mb-10" role="tablist" aria-label="Что проверяем">
+            {solutionTabs.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={tab.id === t.id}
+                onClick={() => setActive(t.id)}
+                className={`border border-[#111111] px-4 py-2.5 font-sans text-[11px] font-medium uppercase tracking-[0.08em] transition-colors md:text-[12px] ${
+                  tab.id === t.id ? 'bg-[#111111] text-[#f2f2f2]' : 'bg-transparent text-[#111111] hover:bg-[#111111]/8'
+                }`}
               >
-                <h3 className="font-sans text-[clamp(1rem,1.6vw,1.25rem)] font-medium uppercase leading-[1.15] tracking-[0.04em] text-[#111111]">
-                  {step.title}
-                </h3>
-                <p className="font-sans text-[12px] font-medium uppercase leading-[1.7] tracking-[0.06em] text-[#111111] md:text-[13px]">
-                  {step.body.map((line) => (
-                    <span key={line} className="block">
-                      {line}
-                    </span>
-                  ))}
-                </p>
-              </motion.article>
+                {t.label}
+              </button>
             ))}
-          </motion.div>
+          </div>
+
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={tab.id}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.22 }}
+              role="tabpanel"
+              className="page-grid w-full gap-y-3 md:gap-y-0"
+            >
+              {tab.steps.map((step) => (
+                <article
+                  key={step.title}
+                  className="mx-5 flex min-h-[220px] flex-col justify-between border border-[#111111] bg-[#f3f3f3] p-5 md:mx-3 md:aspect-square md:min-h-0 md:p-6"
+                >
+                  <h3 className="font-sans text-[clamp(1rem,1.6vw,1.25rem)] font-medium uppercase leading-[1.15] tracking-[0.04em] text-[#111111]">
+                    {step.title}
+                  </h3>
+                  <p className="font-sans text-[12px] font-medium uppercase leading-[1.7] tracking-[0.06em] text-[#111111] md:text-[13px]">
+                    {step.body.map((line) => (
+                      <span key={line} className="block">
+                        {line}
+                      </span>
+                    ))}
+                  </p>
+                </article>
+              ))}
+            </motion.div>
+          </AnimatePresence>
         </div>
       </section>
       <HowItWorksCards />

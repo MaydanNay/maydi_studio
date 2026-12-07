@@ -49,27 +49,27 @@ export function Hero({ onBookCall: _onBookCall, revealed = true }: HeroProps) {
           <div className="flex flex-col items-center text-center md:col-span-2 md:col-start-2 md:px-10">
             <FadeUp delay={0.05}>
               <p className="mb-10 font-[family-name:var(--font-jetbrains)] text-[10px] tracking-[0.28em] text-[#6b6b6b] md:mb-14">
-                mimora
+                Synthetic Audience Intelligence
               </p>
             </FadeUp>
             <div className="flex max-w-[30rem] flex-col gap-6 font-sans text-[10px] font-medium uppercase leading-[1.5] tracking-[0.06em] text-[#111111] md:max-w-[32rem] md:gap-7 md:text-[12px] md:leading-[1.55]">
               <p>
                 <WordReveal
-                  text="mimora — платформа synthetic audience intelligence. Тестируйте оффер и креатив на AI-аудитории до первого ₸ на рекламу."
+                  text="Тестируйте офферы, рекламу, сайты и цены на AI-аудитории до запуска"
                   delay={0.1}
                   stagger={0.025}
                 />
               </p>
               <p>
                 <WordReveal
-                  text="Симулируем реакцию ЛПР: что поняли, чему не поверили, что остановит покупку — до Meta и живого трафика."
+                  text="Симулируем живую реакцию целевой аудитории: что поняли, что зацепило, чему не поверили и что остановит покупку."
                   delay={0.28}
                   stagger={0.025}
                 />
               </p>
-              <p className="max-w-[22rem] self-center md:max-w-[24rem]">
+              <p className="max-w-[24rem] self-center md:max-w-[26rem]">
                 <WordReveal
-                  text="Для маркетологов, фаундеров и команд, которые запускают догадки дороже, чем проверку."
+                  text="Проверяйте 100–200 гипотез вместо 20–30 и отдавайте в рекламу только самые сильные."
                   delay={0.5}
                   stagger={0.025}
                 />
