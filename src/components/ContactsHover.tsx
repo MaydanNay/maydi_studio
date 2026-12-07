@@ -1,7 +1,7 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Mail, Phone, Plus, X } from 'lucide-react'
+import { Check, Copy, Mail, Phone, Plus, X } from 'lucide-react'
 import { SiteLink, SiteLinkText } from './SiteLink'
 
 export const FOUNDERS = [
@@ -17,6 +17,12 @@ export const FOUNDERS = [
     phone: '+77470470059',
     email: 'diana.bush.bd@gmail.com',
   },
+  {
+    name: 'Алгизин Руслан',
+    telegram: 'algizin',
+    phone: '+77054215522',
+    email: 'algizin.ruslan@gmail.com',
+  },
 ] as const
 
 type ContactsHoverProps = {
@@ -27,20 +33,67 @@ type ContactsHoverProps = {
 }
 
 const linkClass =
-  'inline-flex items-center gap-2 font-sans text-[12px] font-medium uppercase tracking-[0.06em] text-[#111111] md:text-[13px]'
+  'inline-flex items-center gap-2 font-sans text-[12px] font-medium tracking-[0.02em] text-[#111111] md:text-[13px]'
 
 const navTriggerClass =
   'site-link site-link--nav inline-flex items-center gap-1 font-[family-name:var(--font-brand)] text-xs font-light tracking-tight text-white'
 
 const drawerEase = [0.22, 1, 0.36, 1] as const
 
+function CopyButton({ value, label }: { value: string; label: string }) {
+  const [copied, setCopied] = useState(false)
+
+  useEffect(() => {
+    if (!copied) return
+    const t = window.setTimeout(() => setCopied(false), 1600)
+    return () => window.clearTimeout(t)
+  }, [copied])
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(value)
+    } catch {
+      // Без доступа к буферу: выделяем через временное поле.
+      const el = document.createElement('textarea')
+      el.value = value
+      el.style.position = 'fixed'
+      el.style.opacity = '0'
+      document.body.appendChild(el)
+      el.select()
+      try {
+        document.execCommand('copy')
+      } finally {
+        document.body.removeChild(el)
+      }
+    }
+    setCopied(true)
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => void copy()}
+      aria-label={copied ? 'Скопировано' : `Скопировать ${label}`}
+      title={copied ? 'Скопировано' : 'Скопировать'}
+      className="inline-flex h-6 w-6 shrink-0 items-center justify-center text-[#6b6b6b] opacity-0 transition-opacity hover:text-[#111111] focus-visible:opacity-100 group-hover/row:opacity-100 [@media(hover:none)]:opacity-100"
+    >
+      {copied ? <Check size={12} strokeWidth={1.75} /> : <Copy size={12} strokeWidth={1.5} />}
+    </button>
+  )
+}
+
+function ContactRow({ value, label, children }: { value: string; label: string; children: ReactNode }) {
+  return (
+    <div className="group/row flex items-center gap-1.5">
+      {children}
+      <CopyButton value={value} label={label} />
+    </div>
+  )
+}
+
 function FoundersPanel({ className = '' }: { className?: string }) {
   return (
     <div className={className}>
-      <p className="mb-5 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] text-[#6b6b6b]">
-        фаундеры · direct
-      </p>
-
       <ul className="space-y-6">
         {FOUNDERS.map((person) => (
           <li
@@ -51,30 +104,32 @@ function FoundersPanel({ className = '' }: { className?: string }) {
               {person.name}
             </p>
             <div className="flex flex-col gap-2.5">
-              <SiteLink
-                href={`https://t.me/${person.telegram}`}
-                target="_blank"
-                rel="noreferrer"
-                hit="none"
-                className={linkClass}
-              >
-                <span className="font-[family-name:var(--font-jetbrains)] text-[10px] tracking-[0.12em] text-[#6b6b6b]">
-                  TG
-                </span>
-                <SiteLinkText label={`@${person.telegram}`} />
-              </SiteLink>
-              <SiteLink href={`tel:${person.phone}`} hit="none" className={linkClass}>
-                <Phone size={11} className="shrink-0 text-[#6b6b6b]" strokeWidth={1.5} />
-                <SiteLinkText label={person.phone} />
-              </SiteLink>
-              <SiteLink
-                href={`mailto:${person.email}`}
-                hit="none"
-                className={`${linkClass} break-all`}
-              >
-                <Mail size={11} className="shrink-0 text-[#6b6b6b]" strokeWidth={1.5} />
-                <SiteLinkText label={person.email} />
-              </SiteLink>
+              <ContactRow value={`@${person.telegram}`} label="Telegram">
+                <SiteLink
+                  href={`https://t.me/${person.telegram}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  hit="none"
+                  className={linkClass}
+                >
+                  <span className="font-[family-name:var(--font-jetbrains)] text-[10px] tracking-[0.12em] text-[#6b6b6b]">
+                    TG
+                  </span>
+                  <SiteLinkText label={`@${person.telegram}`} />
+                </SiteLink>
+              </ContactRow>
+              <ContactRow value={person.phone} label="телефон">
+                <SiteLink href={`tel:${person.phone}`} hit="none" className={linkClass}>
+                  <Phone size={11} className="shrink-0 text-[#6b6b6b]" strokeWidth={1.5} />
+                  <SiteLinkText label={person.phone} />
+                </SiteLink>
+              </ContactRow>
+              <ContactRow value={person.email} label="почту">
+                <SiteLink href={`mailto:${person.email}`} hit="none" className={`${linkClass} break-all`}>
+                  <Mail size={11} className="shrink-0 text-[#6b6b6b]" strokeWidth={1.5} />
+                  <SiteLinkText label={person.email} />
+                </SiteLink>
+              </ContactRow>
             </div>
           </li>
         ))}
@@ -187,7 +242,7 @@ export function ContactsHover({
   const rootClass =
     variant === 'footer' ? `relative block w-full ${className}` : `relative inline-flex ${className}`
 
-  const triggerLabel = variant === 'footer' ? (open ? 'свернуть' : 'контакты') : label
+  const triggerLabel = variant === 'footer' ? 'контакты' : label
 
   return (
     <>
@@ -195,8 +250,8 @@ export function ContactsHover({
         <button
           type="button"
           aria-expanded={open}
-          aria-controls={variant === 'nav' ? panelId : undefined}
-          aria-haspopup={variant === 'nav' ? 'dialog' : undefined}
+          aria-controls={panelId}
+          aria-haspopup={'dialog'}
           aria-label={open ? 'Закрыть контакты' : 'Открыть контакты'}
           onClick={() => setOpen((v) => !v)}
           className={
@@ -221,27 +276,9 @@ export function ContactsHover({
             <SiteLinkText label={triggerLabel} alwaysWide />
           )}
         </button>
-
-        {variant === 'footer' && (
-          <AnimatePresence>
-            {open && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.22, ease: drawerEase }}
-                className="overflow-hidden"
-              >
-                <FoundersPanel className="mt-4 border-t border-[#111111] pt-4" />
-              </motion.div>
-            )}
-          </AnimatePresence>
-        )}
       </div>
 
-      {variant === 'nav' && (
-        <ContactsDrawer open={open} panelId={panelId} onClose={close} />
-      )}
+      <ContactsDrawer open={open} panelId={panelId} onClose={close} />
     </>
   )
 }

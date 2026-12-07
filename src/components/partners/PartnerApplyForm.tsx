@@ -6,6 +6,7 @@ import { track } from '../../lib/analytics'
 import type { PartnerMode } from './usePartnerMode'
 
 type Role = 'freelancer' | 'agency' | 'other'
+type Interest = 'referral' | 'resale' | 'both'
 
 const PRIVACY_HREF = 'https://mimora.io/privacy'
 const TELEGRAM_URL = 'https://t.me/MaydanMR'
@@ -16,16 +17,17 @@ const fieldClass =
   'w-full bg-transparent font-sans text-[14px] text-[#111111] placeholder:text-[#111111]/35 focus:outline-none disabled:opacity-50 md:text-[15px]'
 
 export function PartnerApplyForm({ mode }: { mode: PartnerMode }) {
-  // Режим страницы подставляется в «Кто вы» сам; человек может выбрать «Другое».
-  const [role, setRole] = useState<Role>(mode)
-  const [touchedRole, setTouchedRole] = useState(false)
+  // Модель страницы подставляется в «Какая модель интересует»; человек может выбрать другую или «Обе».
+  const [role, setRole] = useState<Role>('freelancer')
+  const [interest, setInterest] = useState<Interest>(mode)
+  const [touchedInterest, setTouchedInterest] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [done, setDone] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!touchedRole) setRole(mode)
-  }, [mode, touchedRole])
+    if (!touchedInterest) setInterest(mode)
+  }, [mode, touchedInterest])
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -45,12 +47,12 @@ export function PartnerApplyForm({ mode }: { mode: PartnerMode }) {
       name,
       contact,
       role: T.form.roles[role],
-      mode,
+      mode: interest,
       note: about || undefined,
       website,
     })
       .then(() => {
-        track('partners_lead_submit', { mode, role })
+        track('partners_lead_submit', { mode: interest, role })
         setDone(true)
       })
       .catch((err: unknown) => {
@@ -122,13 +124,37 @@ export function PartnerApplyForm({ mode }: { mode: PartnerMode }) {
                 name="role"
                 value={id}
                 checked={role === id}
-                onChange={() => {
-                  setTouchedRole(true)
-                  setRole(id)
-                }}
+                onChange={() => setRole(id)}
                 className="sr-only"
               />
               {T.form.roles[id]}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend className={labelClass}>{T.form.interest}</legend>
+        <div className="flex flex-wrap gap-2">
+          {(Object.keys(T.form.interests) as Interest[]).map((id) => (
+            <label
+              key={id}
+              className={`cursor-pointer border px-4 py-2.5 font-sans text-[13px] font-medium transition-colors ${
+                interest === id ? 'border-[#111111] bg-[#111111] text-[#f2f2f2]' : 'border-[#111111]/30 text-[#111111]'
+              }`}
+            >
+              <input
+                type="radio"
+                name="interest"
+                value={id}
+                checked={interest === id}
+                onChange={() => {
+                  setTouchedInterest(true)
+                  setInterest(id)
+                }}
+                className="sr-only"
+              />
+              {T.form.interests[id]}
             </label>
           ))}
         </div>

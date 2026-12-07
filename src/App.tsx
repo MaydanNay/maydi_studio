@@ -10,6 +10,10 @@ import { FooterCta } from './components/FooterCta'
 import { LeadModal } from './components/LeadModal'
 import type { LeadContext } from './lib/leads'
 import { PartnersPage } from './components/partners/PartnersPage'
+import { PartnersMaterialsPage } from './components/partners/PartnersMaterialsPage'
+import { PartnersListPage } from './components/partners/PartnersListPage'
+import { PartnerProfilePage } from './components/partners/PartnerProfilePage'
+import { PricingSection } from './components/PricingSection'
 import { navigate, usePath } from './lib/nav'
 
 const AdminPanel = lazy(() =>
@@ -28,10 +32,14 @@ export default function App() {
   const isHome = path === '/'
   const isAdmin = path === '/admin'
   const isPartners = path === '/partners'
+  const isPartnersMaterials = path === '/partners/materials' || path === '/partners/objections'
+  const isPartnersList = path === '/partners/list'
+  const partnerProfileId = path.startsWith('/partners/p/') ? decodeURIComponent(path.slice('/partners/p/'.length)) : null
 
   const [loading, setLoading] = useState(() => isHome)
   const [heroRevealed, setHeroRevealed] = useState(() => !isHome)
   const [modalOpen, setModalOpen] = useState(false)
+  const [roastOpen, setRoastOpen] = useState(false)
   const [leadContext, setLeadContext] = useState<LeadContext | null>(null)
 
   const openModal = useCallback((ctx?: LeadContext) => {
@@ -85,9 +93,15 @@ export default function App() {
         />
       )}
       <div className="blueprint min-h-screen text-[#111111]">
-        <Navbar onBookCall={() => openModal({ source: 'booking' })} />
+        <Navbar onOpenRoast={() => setRoastOpen(true)} />
         <main>
-          {isPartners ? (
+          {partnerProfileId !== null ? (
+            <PartnerProfilePage id={partnerProfileId} />
+          ) : isPartnersList ? (
+            <PartnersListPage />
+          ) : isPartnersMaterials ? (
+            <PartnersMaterialsPage />
+          ) : isPartners ? (
             <PartnersPage />
           ) : (
             <>
@@ -97,6 +111,7 @@ export default function App() {
           />
           <Problem />
           <Solution />
+          <PricingSection />
           <Suspense fallback={null}>
             <AiRoaster onBookCall={openModal} />
           </Suspense>
@@ -105,6 +120,18 @@ export default function App() {
           )}
           <FooterCta onBookCall={() => openModal({ source: 'footer' })} />
         </main>
+        {roastOpen && (
+          <Suspense fallback={null}>
+            <AiRoaster
+              modal
+              onClose={() => setRoastOpen(false)}
+              onBookCall={(ctx) => {
+                setRoastOpen(false)
+                openModal(ctx)
+              }}
+            />
+          </Suspense>
+        )}
         <LeadModal open={modalOpen} onClose={closeModal} context={leadContext} />
       </div>
     </>

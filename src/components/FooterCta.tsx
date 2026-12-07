@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import butterflyFooter from '../assets/butterfly_footer.webp'
 import { ContactsHover } from './ContactsHover'
 import { SiteLink } from './SiteLink'
+import { Brandify } from './Brand'
 import { partnersRu } from '../i18n/partners.ru'
 import { navigate, appHref } from '../lib/nav'
 import { MediaReveal, Reveal, motionViewport, staggerContainer, staggerItem } from './MotionText'
@@ -54,7 +55,8 @@ export function FooterCta({ onBookCall: _onBookCall }: FooterCtaProps) {
       title: 'mimora',
       links: [
         { href: '#ai-roaster', label: 'AI-прожарка' },
-        { href: '#contact', label: 'Контакт' },
+        { href: 'https://labs.mimora.io', label: 'mimora Labs', external: true },
+        { href: 'https://zero.age.mimora.io', label: 'Zero Age', external: true },
       ],
     },
     {
@@ -101,7 +103,7 @@ export function FooterCta({ onBookCall: _onBookCall }: FooterCtaProps) {
           {sections.map((section) => (
             <motion.div key={section.title} variants={staggerItem} className="min-w-0">
               <p className="mb-4 border-b border-[#111111] pb-3 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.16em] text-[#6b6b6b]">
-                {section.title}
+                <Brandify text={section.title} />
               </p>
               <ul className="flex flex-col gap-2.5">
                 {section.links.map((link) => (
@@ -124,7 +126,7 @@ export function FooterCta({ onBookCall: _onBookCall }: FooterCtaProps) {
               <ContactsHover variant="footer" placement="bottom" />
             </div>
             <p className="font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] text-[#6b6b6b]">
-              © 2026 mimora
+              © 2026 <Brandify text="mimora" />
             </p>
           </motion.div>
         </motion.div>

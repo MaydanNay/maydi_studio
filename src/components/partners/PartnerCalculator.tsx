@@ -4,8 +4,8 @@ import { partnersRu as T } from '../../i18n/partners.ru'
 import {
   PARTNER_PRICING,
   PLAN_IDS,
-  calcAgency,
-  calcFreelancer,
+  calcResale,
+  calcReferral,
   clampClients,
   clampPricePct,
   formatTenge,
@@ -18,15 +18,10 @@ import type { PartnerMode } from './usePartnerMode'
 
 function ResultRow({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 border-b border-[#d6d6d6] py-3">
-      <span className="font-sans text-[13px] font-medium leading-snug text-[#111111]/70 md:text-[14px]">{label}</span>
-      <span
-        className={`shrink-0 text-right font-[family-name:var(--font-brand)] tracking-[-0.03em] text-[#111111] ${
-          strong ? 'text-[clamp(1.5rem,4vw,2.25rem)]' : 'text-[1.125rem] md:text-[1.25rem]'
-        }`}
-      >
-        {value}
-      </span>
+    <div className={`receipt__row${strong ? ' receipt__row--strong' : ''}`}>
+      <span className="receipt__label">{label}</span>
+      <span aria-hidden className="receipt__leader" />
+      <span className="receipt__value">{value}</span>
     </div>
   )
 }
@@ -43,7 +38,7 @@ export function PartnerCalculator({ mode }: { mode: PartnerMode }) {
       firstRender.current = false
       return
     }
-    tracker.current.send('partners_calc_change', { mode, ...counts, price_pct: mode === 'agency' ? pricePct : undefined })
+    tracker.current.send('partners_calc_change', { mode, ...counts, price_pct: mode === 'resale' ? pricePct : undefined })
   }, [counts, pricePct, mode])
   useEffect(() => {
     const t = tracker.current
@@ -51,19 +46,21 @@ export function PartnerCalculator({ mode }: { mode: PartnerMode }) {
   }, [])
 
   const empty = totalClients(counts) === 0
-  const freelancer = useMemo(() => calcFreelancer(counts), [counts])
-  const agency = useMemo(() => calcAgency(counts, pricePct), [counts, pricePct])
+  const referral = useMemo(() => calcReferral(counts), [counts])
+  const resale = useMemo(() => calcResale(counts, pricePct), [counts, pricePct])
 
   const setCount = (id: keyof ClientCounts, value: number) =>
     setCounts((prev) => ({ ...prev, [id]: clampClients(value) }))
 
   return (
-    <div className="grid gap-10 md:grid-cols-2 md:gap-14" data-testid="partner-calculator">
-      <div>
-        <p className="mb-6 max-w-[44ch] font-sans text-[13px] font-medium leading-[1.7] text-[#111111]/60" data-testid="calc-hint">
+    <div data-testid="partner-calculator">
+      {T.calc.hint[mode] && (
+        <p className="mb-8 text-center font-sans text-[13px] font-medium leading-[1.7] text-[#111111]/60 md:text-[14px]" data-testid="calc-hint">
           {tpl(T.calc.hint[mode])}
         </p>
-
+      )}
+    <div className="grid gap-10 md:grid-cols-2 md:gap-14">
+      <div>
         {PLAN_IDS.map((id) => (
           <div key={id} className="flex items-center justify-between gap-4 border-b border-[#d6d6d6] py-3.5">
             <span className="font-sans text-[14px] font-medium text-[#111111]">{T.calc.plans[id]}</span>
@@ -97,7 +94,7 @@ export function PartnerCalculator({ mode }: { mode: PartnerMode }) {
           </div>
         ))}
 
-        {mode === 'agency' && (
+        {mode === 'resale' && (
           <div className="py-5">
             <label
               htmlFor="partner-price-pct"
@@ -120,29 +117,32 @@ export function PartnerCalculator({ mode }: { mode: PartnerMode }) {
         )}
       </div>
 
-      <div aria-live="polite" data-testid="calc-result">
+      <div aria-live="polite" data-testid="calc-result" className="receipt">
+        <p className="receipt__head" aria-hidden>mimora · расчёт</p>
         {empty ? (
           <>
-            <ResultRow label={mode === 'agency' ? T.calc.agency.leftMonth : T.calc.freelancer.perMonth} value="—" strong />
-            <p className="pt-4 font-sans text-[13px] font-medium leading-[1.7] text-[#111111]/60">{T.calc.empty}</p>
+            <ResultRow label={mode === 'resale' ? T.calc.resale.leftMonth : T.calc.referral.perMonth} value="—" strong />
+            <p className="receipt__note">{T.calc.empty}</p>
           </>
-        ) : mode === 'freelancer' ? (
+        ) : mode === 'referral' ? (
           <>
-            <ResultRow label={T.calc.freelancer.perMonth} value={formatTenge(freelancer.perMonth)} strong />
-            <ResultRow label={T.calc.freelancer.perYear} value={formatTenge(freelancer.perYear)} />
-            <p className="pt-3 font-[family-name:var(--font-jetbrains)] text-[11px] leading-relaxed text-[#6b6b6b]">
-              {T.calc.freelancer.afterFee.replace('{VALUE}', formatTenge(freelancer.afterFeePerMonth))}
+            <ResultRow label={T.calc.referral.firstMonth} value={formatTenge(referral.firstMonth)} />
+            <ResultRow label={T.calc.referral.perMonth} value={formatTenge(referral.perMonth)} strong />
+            <ResultRow label={T.calc.referral.perYear} value={formatTenge(referral.perYear)} />
+            <p className="receipt__note">
+              {T.calc.referral.afterFee.replace('{VALUE}', formatTenge(referral.afterFeePerMonth))}
             </p>
           </>
         ) : (
           <>
-            <ResultRow label={T.calc.agency.youPay} value={formatTenge(agency.youPayPerMonth)} />
-            <ResultRow label={T.calc.agency.youReceive} value={formatTenge(agency.youReceivePerMonth)} />
-            <ResultRow label={T.calc.agency.leftMonth} value={formatTenge(agency.leftPerMonth)} strong />
-            <ResultRow label={T.calc.agency.leftYear} value={formatTenge(agency.leftPerYear)} />
+            <ResultRow label={T.calc.resale.youPay} value={formatTenge(resale.youPayPerMonth)} />
+            <ResultRow label={T.calc.resale.youReceive} value={formatTenge(resale.youReceivePerMonth)} />
+            <ResultRow label={T.calc.resale.leftMonth} value={formatTenge(resale.leftPerMonth)} strong />
+            <ResultRow label={T.calc.resale.leftYear} value={formatTenge(resale.leftPerYear)} />
           </>
         )}
       </div>
+    </div>
     </div>
   )
 }

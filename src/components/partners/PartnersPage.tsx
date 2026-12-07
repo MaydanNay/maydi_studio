@@ -2,47 +2,72 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { partnersRu as T } from '../../i18n/partners.ru'
 import {
   PARTNER_PRICING,
+  calcReferral,
   formatNumber,
+  formatTenge,
   resellerPrice,
   tpl,
+  type PartnerPlanId,
   type PartnerPlanRow,
 } from '../../lib/partnerPricing'
+import { appHref, navigate } from '../../lib/nav'
 import { track } from '../../lib/analytics'
-import { PartnerApplyForm } from './PartnerApplyForm'
+import { Brandify } from '../Brand'
+import { PartnerApplyModal, openPartnerApply } from './PartnerApplyModal'
 import { PartnerCalculator } from './PartnerCalculator'
 import { usePartnerMode, type PartnerMode } from './usePartnerMode'
 import './partners.css'
+
+export const MATERIALS_PATH = '/partners/materials'
+
+export function ObjectionList({ items }: { items: ReadonlyArray<{ q: string; a: string }> }) {
+  return (
+    <div className="mx-auto max-w-[900px]">
+      {items.map((o) => (
+        <div key={o.q} className="grid gap-2 border-b border-[#d6d6d6] py-4 md:grid-cols-[16rem_1fr] md:gap-8">
+          <p className="font-sans text-[14px] font-medium text-[#111111]">{o.q}</p>
+          <p className="partners-body text-[14px]">{tpl(o.a)}</p>
+        </div>
+      ))}
+    </div>
+  )
+}
 
 function scrollToId(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
-function Section({
+export function Section({
   id,
   title,
   lead,
   children,
   tone,
+  wideLead,
 }: {
   id: string
   title: string
   lead?: string
   children: ReactNode
   tone?: 'alt'
+  /** Подзаголовок в один ряд на широком экране. */
+  wideLead?: boolean
 }) {
   return (
     <section id={id} className={`section-shell relative ${tone === 'alt' ? 'bg-[#ececec]' : ''}`}>
       <div className="page-columns" aria-hidden />
       <div className="relative z-10 mx-auto w-full max-w-[1200px] px-5 py-16 md:px-8 md:py-24">
-        <h2 className="partners-title mb-3">{title}</h2>
-        {lead ? <p className="partners-body mb-10 max-w-[56ch]">{lead}</p> : <div className="mb-10" />}
+        <h2 className="partners-title mx-auto mb-3 text-center">
+          <Brandify text={title} />
+        </h2>
+        {lead ? <p className={`partners-body mx-auto mb-10 text-center ${wideLead ? 'max-w-[1040px]' : 'max-w-[56ch]'}`}>{lead}</p> : <div className="mb-10" />}
         {children}
       </div>
     </section>
   )
 }
 
-function Bullets({ items }: { items: readonly string[] }) {
+export function Bullets({ items }: { items: readonly string[] }) {
   return (
     <ul className="space-y-3">
       {items.map((item) => (
@@ -55,7 +80,27 @@ function Bullets({ items }: { items: readonly string[] }) {
   )
 }
 
-function Numbered({ items }: { items: readonly string[] }) {
+function ReferralMap({ steps }: { steps: readonly { title: string; text: string }[] }) {
+  return (
+    <ol className="referral-map" aria-label={T.models.switchLabel}>
+      {steps.map((step, i) => (
+        <li key={step.title} className="referral-map__item">
+          <div className="referral-map__node">
+            <p className="referral-map__title">{step.title}</p>
+            <p className="referral-map__text">{tpl(step.text)}</p>
+          </div>
+          {i < steps.length - 1 && (
+            <span className="referral-map__arrow" aria-hidden>
+              →
+            </span>
+          )}
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+export function Numbered({ items }: { items: readonly string[] }) {
   return (
     <ol className="space-y-4">
       {items.map((item, i) => (
@@ -70,17 +115,42 @@ function Numbered({ items }: { items: readonly string[] }) {
   )
 }
 
+function Ladder() {
+  return (
+    <div>
+      <div className="grid gap-3 md:grid-cols-3 md:gap-4">
+        {PARTNER_PRICING.ladder.map((n, i) => {
+          const amount = calcReferral({ solo: 0, pro: n, team: 0, agency: 0 }).perMonth
+          const main = i === PARTNER_PRICING.ladder.length - 1
+          return (
+            <div
+              key={n}
+              className={`flex flex-col items-center border p-6 text-center ${main ? 'border-[#111111] bg-[#111111] text-[#f2f2f2]' : 'border-[#111111]/30 bg-[#f3f3f3] text-[#111111]'}`}
+            >
+              <p className="font-[family-name:var(--font-brand)] text-[2.5rem] leading-none tracking-[-0.03em]">{n}</p>
+              <p className={`mt-1 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] ${main ? 'text-[#f2f2f2]/70' : 'text-[#6b6b6b]'}`}>{T.ladder.clients}</p>
+              <p className="mt-5 font-[family-name:var(--font-brand)] text-[1.5rem] tracking-[-0.02em]">{formatTenge(amount)}</p>
+              <p className={`mt-1 text-[12px] ${main ? 'text-[#f2f2f2]/70' : 'text-[#6b6b6b]'}`}>{T.ladder.perMonth}</p>
+            </div>
+          )
+        })}
+      </div>
+      <p className="partners-body mx-auto mt-6 max-w-[72ch] text-center text-[12px]">{tpl(T.ladder.note)}</p>
+    </div>
+  )
+}
+
 function Hero({ mode }: { mode: PartnerMode }) {
   void mode
   return (
     <section className="section-shell relative">
       <div className="page-columns" aria-hidden />
-      <div className="relative z-10 mx-auto w-full max-w-[1200px] px-5 pb-16 pt-32 md:px-8 md:pb-24 md:pt-44">
+      <div className="relative z-10 mx-auto w-full max-w-[1200px] px-5 pb-16 pt-32 text-center md:px-8 md:pb-24 md:pt-44">
         <p className="partners-eyebrow mb-6">{T.hero.eyebrow}</p>
         <h1 className="partners-hero-title">{T.hero.title}</h1>
-        <p className="partners-body mt-8 max-w-[52ch] text-[1.0625rem]">{tpl(T.hero.subtitle)}</p>
-        <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-          <button type="button" className="partners-cta partners-cta--solid" onClick={() => scrollToId('partner-apply')}>
+        <p className="partners-body mx-auto mt-8 max-w-[1040px] text-[1.0625rem]">{tpl(T.hero.subtitle)}</p>
+        <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
+          <button type="button" className="partners-cta partners-cta--solid" onClick={openPartnerApply}>
             {T.hero.ctaApply}
           </button>
           <button type="button" className="partners-cta partners-cta--ghost" onClick={() => scrollToId('partner-calc')}>
@@ -105,7 +175,7 @@ function Hero({ mode }: { mode: PartnerMode }) {
 function ModeSwitch({ mode, onChange }: { mode: PartnerMode; onChange: (m: PartnerMode) => void }) {
   return (
     <div className="partners-switch" role="tablist" aria-label={T.models.switchLabel}>
-      {(['freelancer', 'agency'] as const).map((id) => (
+      {(['referral', 'resale'] as const).map((id) => (
         <button
           key={id}
           type="button"
@@ -123,13 +193,50 @@ function ModeSwitch({ mode, onChange }: { mode: PartnerMode; onChange: (m: Partn
 }
 
 function planCell(value: PartnerPlanRow[keyof PartnerPlanRow]): string {
+  if (value === 'custom') return `${T.tariffs.cells.from} ${formatNumber(PARTNER_PRICING.custom.minCredits)}`
   if (value === 'contract') return T.tariffs.cells.contract
   if (value === null) return T.tariffs.cells.none
   if (typeof value === 'number') return formatNumber(value)
   return String(value)
 }
 
-function TariffTable() {
+export type Audience = 'people' | 'business'
+
+export function AudienceSwitch({ audience, onChange }: { audience: Audience; onChange: (a: Audience) => void }) {
+  return (
+    <div className="partners-switch mb-8" role="tablist" aria-label={T.tariffs.audienceSwitch.label}>
+      {(['people', 'business'] as const).map((id) => (
+        <button key={id} type="button" role="tab" aria-selected={audience === id} onClick={() => onChange(id)}>
+          {T.tariffs.audienceSwitch[id]}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function priceCells(row: (typeof PARTNER_PRICING.plans)[number]) {
+  const unit = `\u00A0${T.tariffs.cells.perMonth}`
+  const isFree = row.id === 'free'
+  const isCustom = row.id === 'custom'
+  const price = isCustom
+    ? `${T.tariffs.cells.from} ${formatNumber(PARTNER_PRICING.custom.minPrice)}${unit}`
+    : `${planCell(row.retail)}${unit}`
+  const reseller = isFree
+    ? T.tariffs.cells.dash
+    : isCustom
+      ? T.tariffs.cells.contract
+      : `${formatNumber(resellerPrice(row.id as PartnerPlanId))}${unit}`
+  const share =
+    isFree || isCustom
+      ? isFree
+        ? T.tariffs.cells.dash
+        : T.tariffs.cells.contract
+      : `${formatNumber(PARTNER_PRICING.retail[row.id as PartnerPlanId] - resellerPrice(row.id as PartnerPlanId))}${unit}`
+  return { price, reseller, share }
+}
+
+/** Блок 1: тарифы и по сколько продавать. */
+function TariffTable({ audience }: { audience: Audience }) {
   const H = T.tariffs.headers
   return (
     <div className="partners-table-wrap" data-testid="tariff-table">
@@ -137,33 +244,22 @@ function TariffTable() {
         <thead>
           <tr>
             <th>{H.plan}</th>
-            <th>{H.audience}</th>
             <th>{H.credits}</th>
             <th>{H.price}</th>
             <th>{tpl(H.resellerPrice)}</th>
-            <th>{H.maxPeople}</th>
-            <th>{H.rounds5}</th>
-            <th>{H.rounds10}</th>
-            <th>{H.ads100}</th>
+            <th>{H.share}</th>
           </tr>
         </thead>
         <tbody>
-          {PARTNER_PRICING.plans.map((row) => {
-            const isFree = row.id === 'free'
-            const isCustom = row.id === 'custom'
-            const price = isCustom ? `${T.tariffs.cells.from} ${formatNumber(500000)}` : planCell(row.retail)
-            const reseller = isFree ? T.tariffs.cells.dash : isCustom ? T.tariffs.cells.contract : formatNumber(resellerPrice(row.id as 'solo' | 'pro' | 'agency'))
+          {PARTNER_PRICING.plans.filter((row) => row.audience === audience).map((row) => {
+            const { price, reseller, share } = priceCells(row)
             return (
               <tr key={row.id}>
                 <td>{T.tariffs.planNames[row.id]}</td>
-                <td>{T.tariffs.audience[row.audience]}</td>
                 <td>{planCell(row.credits)}</td>
                 <td>{price}</td>
                 <td>{reseller}</td>
-                <td>{planCell(row.maxPeople)}</td>
-                <td>{planCell(row.rounds5)}</td>
-                <td>{planCell(row.rounds10)}</td>
-                <td>{planCell(row.ads100)}</td>
+                <td>{share}</td>
               </tr>
             )
           })}
@@ -173,11 +269,44 @@ function TariffTable() {
   )
 }
 
+/** Блок 2: сколько запусков влезает в кредиты каждого тарифа. */
+export function LaunchesTable({ audience }: { audience: Audience }) {
+  const H = T.launches.headers
+  return (
+    <div className="partners-table-wrap" data-testid="launches-table">
+      <table className="partners-table">
+        <thead>
+          <tr>
+            <th>{H.plan}</th>
+            <th>{H.maxPeople}</th>
+            <th>{H.rounds5}</th>
+            <th>{H.rounds10}</th>
+            <th>{H.ads100}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {PARTNER_PRICING.plans.filter((row) => row.audience === audience).map((row) => (
+            <tr key={row.id}>
+              <td>{T.tariffs.planNames[row.id]}</td>
+              <td>{planCell(row.maxPeople)}</td>
+              <td>{planCell(row.rounds5)}</td>
+              <td>{planCell(row.rounds10)}</td>
+              <td>{planCell(row.ads100)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
 function Faq() {
   const [open, setOpen] = useState<number | null>(0)
+  const [expanded, setExpanded] = useState(false)
+  const visible = expanded ? T.faq.items : T.faq.items.slice(0, T.faq.previewCount)
   return (
-    <div className="max-w-[760px]">
-      {T.faq.items.map((item, i) => {
+    <div className="mx-auto max-w-[760px]">
+      {visible.map((item, i) => {
         const isOpen = open === i
         return (
           <div key={item.q} className="border-b border-[#d6d6d6]">
@@ -188,7 +317,7 @@ function Faq() {
               className="flex w-full items-start justify-between gap-5 py-5 text-left"
             >
               <span className="font-sans text-[13px] font-medium uppercase leading-[1.45] tracking-[0.04em] text-[#111111] md:text-[15px]">
-                {item.q}
+                <Brandify text={item.q} />
               </span>
               <span
                 aria-hidden
@@ -202,12 +331,25 @@ function Faq() {
           </div>
         )
       })}
+      {T.faq.items.length > T.faq.previewCount && (
+        <div className="mt-8 flex justify-center">
+          <button
+            type="button"
+            aria-expanded={expanded}
+            onClick={() => setExpanded((v) => !v)}
+            className="partners-cta partners-cta--ghost"
+          >
+            {expanded ? T.faq.collapse : T.faq.expand}
+          </button>
+        </div>
+      )}
     </div>
   )
 }
 
 export function PartnersPage() {
   const [mode, setMode] = usePartnerMode()
+  const [audience, setAudience] = useState<Audience>('people')
   const text = useMemo(() => tpl(T.meta.description), [])
 
   useEffect(() => {
@@ -222,6 +364,13 @@ export function PartnersPage() {
     }
   }, [text])
 
+  useEffect(() => {
+    const id = window.location.hash.replace('#', '')
+    if (!id || id === 'resale' || id === 'agency') return
+    const t = window.setTimeout(() => scrollToId(id), 50)
+    return () => window.clearTimeout(t)
+  }, [])
+
   const changeMode = (next: PartnerMode) => {
     if (next === mode) return
     setMode(next)
@@ -234,73 +383,67 @@ export function PartnersPage() {
     <div className="partners-page" data-mode={mode}>
       <Hero mode={mode} />
 
+      <Section id="partner-ladder" title={tpl(T.ladder.title)} lead={T.ladder.lead} tone="alt">
+        <Ladder />
+      </Section>
+
       <Section id="partner-sell" title={T.sell.title}>
-        <p className="partners-body max-w-[64ch]">{T.sell.body}</p>
+        <p className="partners-body mx-auto max-w-[1040px] text-center">{T.sell.body}</p>
       </Section>
 
       <Section id="partner-models" title={T.models.title} tone="alt">
         <ModeSwitch mode={mode} onChange={changeMode} />
-        <div id="partner-model-panel" role="tabpanel" aria-labelledby={`partner-tab-${mode}`} className="mt-10 max-w-[760px]">
-          <h3 className="mb-6 font-[family-name:var(--font-brand)] text-[1.25rem] leading-[1.2] tracking-[-0.02em] text-[#111111]">
+        <div id="partner-model-panel" role="tabpanel" aria-labelledby={`partner-tab-${mode}`} className="mx-auto mt-10 max-w-[760px]">
+          <h3 className="mb-6 text-center font-[family-name:var(--font-brand)] text-[1.25rem] leading-[1.2] tracking-[-0.02em] text-[#111111]">
             {tpl(model.title)}
           </h3>
-          <Bullets items={model.points} />
+          <ReferralMap steps={model.flow} />
+          <div className="mt-8">
+            <Bullets items={model.points} />
+          </div>
         </div>
-        <p className="partners-body mt-10 max-w-[64ch] text-[13px]">{tpl(T.models.note)}</p>
       </Section>
 
-      <Section id="partner-tariffs" title={T.tariffs.title} lead={tpl(T.tariffs.lead)}>
-        <TariffTable />
-        <p className="partners-body mt-6 max-w-[72ch] text-[13px]">{tpl(T.tariffs.rule)}</p>
-        <h3 className="mb-4 mt-10 font-[family-name:var(--font-brand)] text-[1.0625rem] tracking-[-0.02em] text-[#111111]">
-          {T.tariffs.practicalTitle}
-        </h3>
-        <Bullets items={T.tariffs.practical} />
-        <p className="partners-body mt-8 max-w-[72ch] text-[13px]">{tpl(T.tariffs.note)}</p>
+      <Section id="partner-tariffs" title={T.tariffs.title}>
+        <AudienceSwitch audience={audience} onChange={setAudience} />
+        <TariffTable audience={audience} />
+        <p className="partners-body mx-auto mt-8 max-w-[1040px] text-center text-[13px]">{tpl(T.tariffs.note)}</p>
       </Section>
 
-      <Section id="partner-calc" title={T.calc.title} lead={T.calc.lead} tone="alt">
+      <Section id="partner-calc" title={T.calc.title} tone="alt">
         <PartnerCalculator mode={mode} />
-        <p className="partners-body mt-8 max-w-[72ch] text-[12px]">{T.calc.fine}</p>
-        <h3 className="mb-4 mt-12 font-[family-name:var(--font-brand)] text-[1.0625rem] tracking-[-0.02em] text-[#111111]">
-          {T.calc.examplesTitle}
-        </h3>
-        <div className="grid gap-4 md:grid-cols-2">
-          {T.calc.examples.map((ex) => (
-            <div key={ex.who} className="border border-[#111111]/20 p-5">
-              <p className="partners-eyebrow mb-2">{ex.who}</p>
-              <p className="mb-2 font-sans text-[14px] font-medium text-[#111111]">{ex.clients}</p>
-              <p className="partners-body text-[14px]">{tpl(ex.result)}</p>
-            </div>
-          ))}
-        </div>
+        <p className="partners-body mx-auto mt-8 max-w-[72ch] text-center text-[12px]">{T.calc.fine}</p>
       </Section>
 
-      <Section id="partner-sales" title={T.sales.title}>
-        <div className="grid gap-12 md:grid-cols-2">
-          <div>
-            <h3 className="mb-3 font-[family-name:var(--font-brand)] text-[1.0625rem] tracking-[-0.02em]">{T.sales.whomTitle}</h3>
-            <p className="partners-body mb-10">{T.sales.whom}</p>
-            <h3 className="mb-4 font-[family-name:var(--font-brand)] text-[1.0625rem] tracking-[-0.02em]">{T.sales.demoTitle}</h3>
-            <Numbered items={T.sales.demo} />
-          </div>
-          <div>
-            <h3 className="mb-4 font-[family-name:var(--font-brand)] text-[1.0625rem] tracking-[-0.02em]">{T.sales.sayTitle}</h3>
-            <Bullets items={T.sales.say} />
-          </div>
-        </div>
-        <h3 className="mb-4 mt-14 font-[family-name:var(--font-brand)] text-[1.0625rem] tracking-[-0.02em]">{T.sales.objectionsTitle}</h3>
-        <div className="max-w-[900px]">
-          {T.sales.objections.map((o) => (
-            <div key={o.q} className="grid gap-2 border-b border-[#d6d6d6] py-4 md:grid-cols-[16rem_1fr] md:gap-8">
-              <p className="font-sans text-[14px] font-medium text-[#111111]">{o.q}</p>
-              <p className="partners-body text-[14px]">{tpl(o.a)}</p>
-            </div>
+      <Section id="partner-materials" title={T.materials.title}>
+        <div className="grid gap-4 md:grid-cols-2">
+          {T.materials.cards.map((c) => (
+            <a
+              key={c.id}
+              href={appHref(MATERIALS_PATH)}
+              onClick={(e) => {
+                e.preventDefault()
+                navigate(MATERIALS_PATH)
+              }}
+              className="block border border-[#111111]/20 p-5 transition-colors hover:border-[#111111]"
+            >
+              <p className="mb-2 font-sans text-[14px] font-medium text-[#111111]">{c.title}</p>
+              <p className="partners-body text-[14px]">{c.text}</p>
+            </a>
           ))}
         </div>
-        <p className="partners-body mt-8 max-w-[64ch] text-[13px]" data-testid="sales-note">
-          {mode === 'agency' ? T.sales.noteAgency : T.sales.noteFreelancer}
-        </p>
+        <div className="mt-8 flex justify-center">
+          <a
+            href={appHref(MATERIALS_PATH)}
+            onClick={(e) => {
+              e.preventDefault()
+              navigate(MATERIALS_PATH)
+            }}
+            className="partners-cta partners-cta--ghost"
+          >
+            {T.materials.button}
+          </a>
+        </div>
       </Section>
 
       <Section id="partner-benefits" title={T.benefits.title} tone="alt">
@@ -312,12 +455,12 @@ export function PartnersPage() {
             </div>
           ))}
         </div>
-        <div className="mt-14 grid gap-12 md:grid-cols-2">
-          <div>
+        <div className="mt-14 grid gap-4 md:grid-cols-2 md:gap-6">
+          <div className="border border-[#111111] bg-[#f7f7f6] p-6 md:p-8">
             <h3 className="mb-4 font-[family-name:var(--font-brand)] text-[1.0625rem] tracking-[-0.02em]">{T.benefits.startTitle}</h3>
             <Numbered items={T.benefits.start} />
           </div>
-          <div>
+          <div className="border border-[#111111] bg-[#f7f7f6] p-6 md:p-8">
             <h3 className="mb-4 font-[family-name:var(--font-brand)] text-[1.0625rem] tracking-[-0.02em]">{T.benefits.pilotTitle}</h3>
             <Bullets items={T.benefits.pilot} />
           </div>
@@ -328,15 +471,19 @@ export function PartnersPage() {
         <Faq />
       </Section>
 
-      <Section id="partner-apply" title={T.form.title} lead={T.form.lead} tone="alt">
-        <div className="max-w-[640px]">
-          <PartnerApplyForm mode={mode} />
+      <Section id="partner-apply" title={T.form.title} lead={T.form.ctaLead} tone="alt">
+        <div className="flex justify-center">
+          <button type="button" className="partners-cta partners-cta--solid" onClick={openPartnerApply}>
+            {T.form.ctaButton}
+          </button>
         </div>
       </Section>
 
+      <PartnerApplyModal mode={mode} />
+
       <div className="section-shell relative">
         <div className="mx-auto w-full max-w-[1200px] px-5 py-10 md:px-8">
-          <p className="font-[family-name:var(--font-jetbrains)] text-[10px] leading-relaxed tracking-[0.04em] text-[#6b6b6b]" data-testid="partners-fine">
+          <p className="mx-auto max-w-[900px] text-center font-[family-name:var(--font-jetbrains)] text-[10px] leading-relaxed tracking-[0.04em] text-[#6b6b6b]" data-testid="partners-fine">
             {T.fine}
           </p>
         </div>

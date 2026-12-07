@@ -26,9 +26,21 @@ export function SiteCursor() {
       el.classList.toggle('site-cursor--nav', active)
     }
 
+    // Позицию пишем через transform и не чаще одного раза за кадр: left/top на каждое движение
+    // мыши запускали layout и перерисовку страницы под blend-режимом курсора.
+    let raf = 0
+    let x = 0
+    let y = 0
+    const flush = () => {
+      raf = 0
+      el.style.setProperty('--cursor-x', `${x}px`)
+      el.style.setProperty('--cursor-y', `${y}px`)
+    }
+
     const onMove = (e: MouseEvent) => {
-      el.style.left = `${e.clientX}px`
-      el.style.top = `${e.clientY}px`
+      x = e.clientX
+      y = e.clientY
+      if (!raf) raf = requestAnimationFrame(flush)
 
       const target = e.target
       if (!(target instanceof Element)) {
@@ -44,6 +56,7 @@ export function SiteCursor() {
     document.addEventListener('mousemove', onMove, { passive: true })
     document.addEventListener('mouseleave', onLeave)
     return () => {
+      if (raf) cancelAnimationFrame(raf)
       document.removeEventListener('mousemove', onMove)
       document.removeEventListener('mouseleave', onLeave)
     }

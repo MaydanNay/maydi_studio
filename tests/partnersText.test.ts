@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { partnersRu } from '../src/i18n/partners.ru.ts'
+import { pricingRu } from '../src/i18n/pricing.ru.ts'
 import { PARTNER_PRICING, partnerTokens, resellerPrice, tpl } from '../src/lib/partnerPricing.ts'
 
 function strings(value: unknown, out: string[] = []): string[] {
@@ -15,7 +16,7 @@ function strings(value: unknown, out: string[] = []): string[] {
 
 test('все токены {X} в словаре известны (после tpl не остаётся фигурных скобок)', () => {
   const tokens = partnerTokens()
-  for (const s of strings(partnersRu)) {
+  for (const s of [...strings(partnersRu), ...strings(pricingRu)]) {
     const resolved = tpl(s, tokens).replace('{VALUE}', '') // {VALUE} подставляет калькулятор
     assert.ok(!/\{[A-Z0-9_]+\}/.test(resolved), `неразрешённый токен в: ${s}`)
   }
@@ -27,18 +28,19 @@ test('тексты из ТЗ получаются из PARTNER_PRICING', () => {
   assert.equal(t.PRICE_PRO, '27 900 ₸')
   assert.equal(t.RESELLER_PRO, '19 530 ₸')
   assert.equal(t.PRO_SHARE_MONTH, '8 370 ₸')
-  assert.equal(t.EX_FREE_MONTH, '25 110 ₸')
-  assert.equal(t.EX_FREE_YEAR, '301 320 ₸')
-  assert.equal(t.EX_AG_LEFT, '41 850 ₸')
-  assert.equal(t.CREDIT_RESELLER, '0,85 ₸')
-  assert.equal(t.CREDIT_RETAIL, '1,2 ₸')
+  assert.equal(t.EX_REF_MONTH, '25 110 ₸')
+  assert.equal(t.EX_REF_YEAR, '318 060 ₸')
+  assert.equal(t.EX_RES_LEFT, '41 850 ₸')
+  assert.equal(t.CREDIT_RESELLER, '3 ₸')
+  assert.equal(t.SUB_CREDIT_RANGE, '0,8–0,99 ₸')
+  assert.equal(t.CREDIT_RETAIL, '5 ₸')
   assert.match(tpl(partnersRu.faq.items[1].a), /8 370 ₸/)
 })
 
 test('мелкий шрифт внизу страницы и вопрос для главной — как в ТЗ', () => {
   assert.equal(
     partnersRu.fine,
-    'Условия пилота, не оферта. Выплаты считаются от чистой оплаты клиента. Mimora даёт ориентир по синтетической аудитории, а не прогноз продаж.',
+    'Условия пилота, не оферта. Выплаты считаются от чистой оплаты клиента. mimora даёт ориентир по синтетической аудитории, а не прогноз продаж.',
   )
   assert.equal(partnersRu.home.faqQ, 'Есть ли партнёрская программа?')
   assert.match(tpl(partnersRu.home.faqA), /mimora\.io\/partners\.$/)
@@ -48,6 +50,8 @@ test('в вёрстке и тексте нет зашитых цифр тари�
   const root = join(import.meta.dirname, '..', 'src')
   const files = [
     join(root, 'i18n', 'partners.ru.ts'),
+    join(root, 'i18n', 'pricing.ru.ts'),
+    join(root, 'components', 'PricingSection.tsx'),
     ...readdirSync(join(root, 'components', 'partners'))
       .filter((f) => f.endsWith('.tsx'))
       .map((f) => join(root, 'components', 'partners', f)),
@@ -70,6 +74,6 @@ test('в вёрстке и тексте нет зашитых цифр тари�
     for (const bad of forbidden) {
       assert.ok(!text.includes(bad), `${f}: зашитое значение «${bad}»`)
     }
-    assert.ok(!/0,85|1,2 ₸|30%/.test(text), `${f}: зашитая ставка или цена кредита`)
+    assert.ok(!/30%|(?<![\d,])[35]\s₸/.test(text), `${f}: зашитая ставка или цена кредита`)
   }
 })

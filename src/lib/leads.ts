@@ -21,7 +21,7 @@ export type LeadPayload = {
   buyer_role?: string
   /** Заявка партнёра: «с какими бизнесами работаете» и режим страницы. */
   note?: string
-  partner_mode?: 'freelancer' | 'agency'
+  partner_mode?: 'referral' | 'resale' | 'both'
   consent?: boolean
   /** Ловушка для ботов: настоящий пользователь поле не видит и не заполняет. */
   website?: string
@@ -98,7 +98,7 @@ export async function submitPartnerLead(payload: {
   name: string
   contact: string
   role: string
-  mode: 'freelancer' | 'agency'
+  mode: 'referral' | 'resale' | 'both'
   note?: string
   website?: string
 }): Promise<{ id: string }> {

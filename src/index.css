@@ -18,11 +18,11 @@
   --color-zinc-100: #f4f4f5;
   --color-zinc-50: #fafafa;
 
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
   --font-jetbrains: "JetBrains Mono", ui-monospace, monospace;
-  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-brand: "Unbounded", ui-sans-serif, system-ui, sans-serif;
   --font-pixel: "Press Start 2P", ui-monospace, monospace;
   --text-lg: 1.125rem;
@@ -218,15 +218,16 @@ html[data-hero-probe] .site-cursor {
 .site-cursor {
   position: fixed;
   z-index: 9999;
-  left: -100px;
-  top: -100px;
+  left: 0;
+  top: 0;
   width: 20px;
   height: 20px;
   pointer-events: none;
-  transform: translate(-50%, -50%);
+  --cursor-x: -100px;
+  --cursor-y: -100px;
+  transform: translate3d(var(--cursor-x), var(--cursor-y), 0) translate(-50%, -50%);
   mix-blend-mode: difference;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform, left, top;
+  will-change: transform;
 }
 
 .site-cursor__cross,
@@ -259,7 +260,7 @@ html[data-hero-probe] .site-cursor {
 }
 
 .site-cursor--nav {
-  transform: translate(-72%, -72%);
+  transform: translate3d(var(--cursor-x), var(--cursor-y), 0) translate(-72%, -72%);
 }
 
 .site-cursor--nav .site-cursor__cross {
@@ -1573,7 +1574,35 @@ html[data-hero-probe] .site-cursor {
 }
 
 .roast-attach-row {
-  margin-top: 0.75rem;
+  margin-top: 0;
+}
+
+.roast-field {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom: 1px solid #111111;
+  padding: 0.25rem 0 0.75rem;
+}
+
+.roast-field__plus {
+  display: inline-flex;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.roast-field:hover .roast-attach__corners,
+.roast-field:focus-within .roast-attach__corners {
+  opacity: 1;
+}
+
+.roast-field__plus:hover .roast-attach__icon {
+  background: #111111;
+  color: #f2f2f2;
+}
+
+.roast-field__plus:hover .roast-attach__plus {
+  transform: rotate(90deg);
 }
 
 .roast-attach-row__trigger {
@@ -1667,7 +1696,7 @@ html[data-hero-probe] .site-cursor {
   opacity: 0.4;
 }
 
-.roast-attach-row--drag .roast-attach-row__trigger,
+.roast-attach-row--drag .roast-field,
 .roast-attach-row--drag .roast-attach-preview {
   background: rgb(17 17 17 / 0.04);
 }
@@ -2049,3 +2078,14 @@ select.admin-input {
 }
 
 
+
+/* AI-прожарка в модальном окне: сетка страницы заменена обычным потоком */
+.roast-in-modal .page-columns {
+  display: none;
+}
+.roast-in-modal .page-grid {
+  display: block;
+}
+.roast-in-modal > div > .page-grid > h2 {
+  padding-right: 3.5rem;
+}

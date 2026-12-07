@@ -247,7 +247,7 @@ def test_partner_lead_saved_with_note_and_mode(tmp_path) -> None:
         source="partner",
         buyer_role="Агентство",
         note="Ведём рекламу для кофеен и клиник",
-        partner_mode="agency",
+        partner_mode="resale",
         consent=True,
     )
 
@@ -257,11 +257,11 @@ def test_partner_lead_saved_with_note_and_mode(tmp_path) -> None:
         items = leads_mod.list_leads(settings)
         assert items[0]["source"] == "partner"
         assert items[0]["buyerRole"] == "Агентство"
-        assert items[0]["partnerMode"] == "agency"
+        assert items[0]["partnerMode"] == "resale"
         assert "кофеен" in items[0]["note"]
 
     asyncio.run(_run())
-    assert "partner mode: agency" in leads_mod._telegram_text("x", body)
+    assert "partner mode: resale" in leads_mod._telegram_text("x", body)
 
 
 def test_partner_lead_requires_consent() -> None:
@@ -323,7 +323,7 @@ def test_lead_route_honeypot_is_not_stored_and_real_partner_lead_is(tmp_path) ->
 
         human = client.post(
             "/api/v1/leads",
-            json={"name": "Анна", "contact": "@anna", "source": "partner", "consent": True, "partner_mode": "freelancer", "website": ""},
+            json={"name": "Анна", "contact": "@anna", "source": "partner", "consent": True, "partner_mode": "referral", "website": ""},
         )
         assert human.status_code == 200
         assert len(leads_mod.list_leads(settings)) == 1

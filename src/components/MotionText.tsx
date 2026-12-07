@@ -101,7 +101,6 @@ export function WordReveal({
                 y: 18,
                 x: dir * 10,
                 skewX: dir * 3,
-                filter: 'blur(6px)',
                 transition: { duration: 0.4, ease: exitEase },
               },
               show: {
@@ -109,11 +108,10 @@ export function WordReveal({
                 y: 0,
                 x: 0,
                 skewX: 0,
-                filter: 'blur(0px)',
                 transition: { duration: 0.72, ease: enterEase },
               },
             }}
-            className="mr-[0.28em] inline-block last:mr-0"
+            className={`mr-[0.28em] inline-block last:mr-0${/^mimora\W*$/i.test(word) ? ' normal-case' : ''}`}
           >
             {word}
           </motion.span>
@@ -150,7 +148,6 @@ export function LineReveal({
           x: x * 0.55,
           y: y * 0.7,
           skewX: skew * 0.6,
-          filter: 'blur(6px)',
           transition: { duration: 0.42, ease: exitEase },
         },
         show: {
@@ -158,7 +155,6 @@ export function LineReveal({
           x: 0,
           y: 0,
           skewX: 0,
-          filter: 'blur(0px)',
           transition: { duration: 0.78, delay, ease: enterEase },
         },
       }}
@@ -194,7 +190,6 @@ export function LetterReveal({
               x: dir * 6,
               skewX: dir * 8,
               rotateZ: dir * 5,
-              filter: 'blur(14px)',
             }}
             animate={{
               opacity: 1,
@@ -202,7 +197,6 @@ export function LetterReveal({
               x: 0,
               skewX: 0,
               rotateZ: 0,
-              filter: 'blur(0px)',
             }}
             transition={{
               duration: 0.9,
@@ -239,7 +233,6 @@ export const staggerItem: Variants = {
     y: 28,
     skewX: -1.5,
     scale: 0.96,
-    filter: 'blur(6px)',
     transition: { duration: 0.4, ease: exitEase },
   },
   show: {
@@ -247,7 +240,6 @@ export const staggerItem: Variants = {
     y: 0,
     skewX: 0,
     scale: 1,
-    filter: 'blur(0px)',
     transition: { duration: 0.8, ease: enterEase },
   },
 }
@@ -272,14 +264,12 @@ export function MediaReveal({
           opacity: 0,
           y: 28,
           scale: 1.03,
-          filter: 'blur(8px)',
           transition: { duration: 0.45, ease: exitEase },
         },
         show: {
           opacity: 1,
           y: 0,
           scale: 1,
-          filter: 'blur(0px)',
           transition: { duration: 1.05, delay, ease: enterEase },
         },
       }}

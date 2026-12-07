@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useState } from 'react'
 
-export type PartnerMode = 'freelancer' | 'agency'
+/** Модели работы, а не типы партнёра: фрилансер и агентство выбирают любую. */
+export type PartnerMode = 'referral' | 'resale'
 
 export function readModeFromHash(hash: string): PartnerMode {
-  return hash === '#agency' ? 'agency' : 'freelancer'
+  // #agency: старая ссылка, ведёт на перепродажу.
+  return hash === '#resale' || hash === '#agency' ? 'resale' : 'referral'
 }
 
 /**
- * Режим страницы хранится в адресе: /partners (фрилансер, по умолчанию) и /partners#agency.
+ * Режим страницы хранится в адресе: /partners (реферал, по умолчанию) и /partners#resale.
  * Адрес меняем через replaceState, чтобы переключатель не засорял историю.
  */
 export function usePartnerMode(): [PartnerMode, (mode: PartnerMode) => void] {
@@ -26,7 +28,7 @@ export function usePartnerMode(): [PartnerMode, (mode: PartnerMode) => void] {
   }, [])
 
   const setMode = useCallback((next: PartnerMode) => {
-    const url = `${window.location.pathname}${window.location.search}${next === 'agency' ? '#agency' : ''}`
+    const url = `${window.location.pathname}${window.location.search}${next === 'resale' ? '#resale' : ''}`
     window.history.replaceState({}, '', url)
     setModeState(next)
   }, [])

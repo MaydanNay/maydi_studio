@@ -1,3 +1,4 @@
+import { Brandify } from './Brand'
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { partnersRu } from '../i18n/partners.ru'
@@ -69,7 +70,7 @@ export function Faq() {
                   className="flex w-full items-start justify-between gap-5 py-5 text-left md:py-6"
                 >
                   <span className="font-sans text-[13px] font-medium uppercase leading-[1.45] tracking-[0.04em] text-[#111111] md:text-[15px]">
-                    {item.q}
+                    <Brandify text={item.q} />
                   </span>
                   <span
                     className="mt-0.5 shrink-0 font-[family-name:var(--font-jetbrains)] text-[12px] text-[#6b6b6b] transition-transform duration-300"

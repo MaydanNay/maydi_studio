@@ -3,6 +3,7 @@ import { X, Loader2 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { captureLead, type LeadContext } from '../lib/leads'
 import { SiteLink } from './SiteLink'
+import { Brandify } from './Brand'
 import { motionEase } from './MotionText'
 
 type LeadModalProps = {
@@ -84,9 +85,9 @@ export function LeadModal({ open, onClose, context }: LeadModalProps) {
                   : 'Забронировать стратегический разбор'}
               </h2>
               <p className="mb-8 max-w-[34rem] font-sans text-[12px] font-medium uppercase leading-[1.7] tracking-[0.06em] text-[#111111] md:text-[13px]">
-                {fromRoast
+                <Brandify text={fromRoast
                   ? '15 мин. Разберём дыры из AI-прожарки и что править в оффере до запуска трафика.'
-                  : '15 мин. Оффер, креатив, точки слива — как проверить решение в mimora до рекламы.'}
+                  : '15 мин. Оффер, креатив, точки слива — как проверить решение в mimora до рекламы.'} />
               </p>
 
               {fromRoast && context?.objectionTitles && context.objectionTitles.length > 0 && (

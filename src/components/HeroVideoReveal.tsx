@@ -44,9 +44,16 @@ export const HeroVideoReveal = forwardRef<HTMLVideoElement, HeroVideoRevealProps
       let revealRaf = 0
       let cancelled = false
       let revealStarted = false
+      let playing = false
+      let inView = true
 
       const tick = () => {
         if (cancelled) return
+        // Вне экрана или во вкладке в фоне цикл и видео стоят: не тратим кадры зря.
+        if (!inView || document.hidden) {
+          loopRaf = 0
+          return
+        }
         loopRaf = requestAnimationFrame(tick)
 
         const duration = video.duration
@@ -99,10 +106,27 @@ export const HeroVideoReveal = forwardRef<HTMLVideoElement, HeroVideoRevealProps
       const startPlayback = () => {
         if (cancelled) return
         video.playbackRate = 1
+        playing = true
         void video.play().catch(() => {})
         loopRaf = requestAnimationFrame(tick)
         runReveal()
       }
+
+      const syncVisibility = () => {
+        if (!playing || cancelled) return
+        if (inView && !document.hidden) {
+          void video.play().catch(() => {})
+          if (!loopRaf) loopRaf = requestAnimationFrame(tick)
+        } else {
+          video.pause()
+        }
+      }
+      const io = new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting
+        syncVisibility()
+      })
+      io.observe(video)
+      document.addEventListener('visibilitychange', syncVisibility)
 
       if (video.readyState >= 2) startPlayback()
       else video.addEventListener('loadeddata', startPlayback, { once: true })
@@ -112,6 +136,8 @@ export const HeroVideoReveal = forwardRef<HTMLVideoElement, HeroVideoRevealProps
 
       return () => {
         cancelled = true
+        io.disconnect()
+        document.removeEventListener('visibilitychange', syncVisibility)
         cancelAnimationFrame(loopRaf)
         cancelAnimationFrame(revealRaf)
         video.pause()

@@ -1,19 +1,17 @@
 import { useState, useEffect, type MouseEvent } from 'react'
 import { Menu, X } from 'lucide-react'
-import { ContactsHover } from './ContactsHover'
 import { SiteButton, SiteLink } from './SiteLink'
 import { partnersRu } from '../i18n/partners.ru'
 import { navigate, usePath, appHref } from '../lib/nav'
 
 type NavbarProps = {
-  onBookCall: () => void
+  onOpenRoast: () => void
 }
 
 const links: { href: string; label: string; external?: boolean }[] = [
   { href: '#problem', label: 'Проблема' },
   { href: '#solution', label: 'Метод' },
   { href: '#how-it-works', label: 'Как работает' },
-  { href: '#ai-roaster', label: 'AI-прожарка' },
   { href: '/partners', label: partnersRu.nav.label },
   { href: '#faq', label: 'FAQ' },
 ]
@@ -40,7 +38,7 @@ function SiteLogo() {
   )
 }
 
-export function Navbar({ onBookCall }: NavbarProps) {
+export function Navbar({ onOpenRoast }: NavbarProps) {
   const path = usePath()
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
@@ -139,36 +137,32 @@ export function Navbar({ onBookCall }: NavbarProps) {
             </div>
 
             <div className="col-span-2 grid grid-cols-2">
-              <div className="flex items-center justify-between pl-10 md:pl-14">
-                {links.slice(3, 5).map((l) => (
-                  <SiteLink
-                    key={l.href}
-                    hit="nav"
-                    href={hrefFor(l.href)}
-                    label={l.label}
-                    onClick={(e) => onNavClick(e, l.href)}
-                    className={navLinkClass}
-                    tabIndex={showNav ? 0 : -1}
-                  />
-                ))}
-              </div>
-              <div className="flex items-center justify-end gap-5 pl-5 md:gap-6 md:pl-6">
+              <div className="flex items-center justify-end pr-5 md:pr-6">
                 <SiteLink
                   hit="nav"
-                  href={hrefFor(links[5].href)}
-                  label={links[5].label}
-                  onClick={(e) => onNavClick(e, links[5].href)}
+                  href={hrefFor(links[3].href)}
+                  label={links[3].label}
+                  onClick={(e) => onNavClick(e, links[3].href)}
                   className={navLinkClass}
                   tabIndex={showNav ? 0 : -1}
                 />
-                <ContactsHover variant="nav" />
+              </div>
+              <div className="flex items-center justify-between gap-5 md:gap-6">
+                <SiteLink
+                  hit="nav"
+                  href={hrefFor(links[4].href)}
+                  label={links[4].label}
+                  onClick={(e) => onNavClick(e, links[4].href)}
+                  className={navLinkClass}
+                  tabIndex={showNav ? 0 : -1}
+                />
                 <SiteButton
                   hit="none"
                   className={`${navBtnClass} ml-1 hidden sm:inline-flex md:ml-2`}
-                  onClick={onBookCall}
+                  onClick={onOpenRoast}
                   tabIndex={showNav ? 0 : -1}
                 >
-                  Разбор
+                  AI-прожарка
                 </SiteButton>
               </div>
             </div>
@@ -194,20 +188,17 @@ export function Navbar({ onBookCall }: NavbarProps) {
                   />
                 </li>
               ))}
-              <li className="py-2">
-                <ContactsHover variant="nav" className="w-full" />
-              </li>
               <li className="pt-2 pb-1">
                 <SiteButton
                   hit="default"
                   className={`${navBtnClass} inline-flex w-full px-3 py-2.5 text-sm`}
                   onClick={() => {
                     setOpen(false)
-                    onBookCall()
+                    onOpenRoast()
                   }}
                   tabIndex={showNav ? 0 : -1}
                 >
-                  Забронировать разбор
+                  AI-прожарка
                 </SiteButton>
               </li>
             </ul>
