@@ -348,7 +348,7 @@ export function PartnersPage() {
         <p className="partners-body mx-auto mt-8 max-w-[1040px] text-center text-[13px]">{tpl(T.tariffs.note)}</p>
       </Section>
 
-      <Section id="partner-calc" title={T.calc.title} lead={T.calc.lead}>
+      <Section id="partner-calc" title={T.calc.title}>
         <PartnerCalculator mode={mode} />
         <p className="partners-body mx-auto mt-8 max-w-[72ch] text-center text-[12px]">{T.calc.fine}</p>
         <h3 className="mb-4 mt-12 text-center font-[family-name:var(--font-brand)] text-[1.0625rem] tracking-[-0.02em] text-[#111111]">
