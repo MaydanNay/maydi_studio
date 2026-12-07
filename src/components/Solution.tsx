@@ -91,7 +91,7 @@ export function Solution() {
         <div className="page-columns" aria-hidden />
 
         <div className="relative z-10 w-full py-20 md:py-28">
-          <header className="mx-auto mb-12 max-w-[64rem] px-5 text-center md:mb-16 md:px-8">
+          <header className="mx-auto mb-14 max-w-[64rem] px-5 text-center md:mb-24 md:px-8">
             <h2 className="font-sans text-[clamp(1.6rem,4.2vw,3.15rem)] font-medium uppercase leading-[1.05] tracking-[0.04em] text-[#111111]">
               <LineReveal delay={0.05}>Тест до первого клика</LineReveal>
             </h2>
