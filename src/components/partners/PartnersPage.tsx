@@ -379,12 +379,12 @@ export function PartnersPage() {
         <p className="partners-body mx-auto mt-8 max-w-[1040px] text-center text-[13px]">{tpl(T.tariffs.note)}</p>
       </Section>
 
-      <Section id="partner-calc" title={T.calc.title}>
+      <Section id="partner-calc" title={T.calc.title} tone="alt">
         <PartnerCalculator mode={mode} />
         <p className="partners-body mx-auto mt-8 max-w-[72ch] text-center text-[12px]">{T.calc.fine}</p>
       </Section>
 
-      <Section id="partner-materials" title={T.materials.title} tone="alt">
+      <Section id="partner-materials" title={T.materials.title}>
         <div className="grid gap-4 md:grid-cols-2">
           {T.materials.cards.map((c) => (
             <a
@@ -415,7 +415,7 @@ export function PartnersPage() {
         </div>
       </Section>
 
-      <Section id="partner-benefits" title={T.benefits.title}>
+      <Section id="partner-benefits" title={T.benefits.title} tone="alt">
         <div className="grid gap-px md:grid-cols-2">
           {T.benefits.items.map((b) => (
             <div key={b.t} className="border-t border-[#d6d6d6] py-5 md:pr-10">
@@ -436,11 +436,11 @@ export function PartnersPage() {
         </div>
       </Section>
 
-      <Section id="partner-faq" title={T.faq.title} tone="alt">
+      <Section id="partner-faq" title={T.faq.title}>
         <Faq />
       </Section>
 
-      <Section id="partner-apply" title={T.form.title} lead={T.form.ctaLead}>
+      <Section id="partner-apply" title={T.form.title} lead={T.form.ctaLead} tone="alt">
         <div className="flex justify-center">
           <button type="button" className="partners-cta partners-cta--solid" onClick={openPartnerApply}>
             {T.form.ctaButton}
