@@ -19,8 +19,16 @@ function withBase(appPath: string): string {
   return `${BASE}${normalized}`
 }
 
+let ssrPath = '/'
+
+/** Устанавливает текущий маршрут при SSG-пререндеринге на сервере. */
+export function setSsrPath(nextPath: string) {
+  ssrPath = nextPath.replace(/\/+$/, '') || '/'
+}
+
 /** Current in-app path (base stripped): `/`, `/admin`, … */
 export function getPath() {
+  if (typeof window === 'undefined') return ssrPath
   const path = stripBase(window.location.pathname).replace(/\/+$/, '')
   return path === '' ? '/' : path
 }

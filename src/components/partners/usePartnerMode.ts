@@ -13,7 +13,9 @@ export function readModeFromHash(hash: string): PartnerMode {
  * Адрес меняем через replaceState, чтобы переключатель не засорял историю.
  */
 export function usePartnerMode(): [PartnerMode, (mode: PartnerMode) => void] {
-  const [mode, setModeState] = useState<PartnerMode>(() => readModeFromHash(window.location.hash))
+  const [mode, setModeState] = useState<PartnerMode>(() =>
+    typeof window === 'undefined' ? 'referral' : readModeFromHash(window.location.hash),
+  )
 
   useEffect(() => {
     const sync = () => setModeState(readModeFromHash(window.location.hash))

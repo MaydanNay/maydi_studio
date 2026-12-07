@@ -1,9 +1,9 @@
 import { Brandify } from './Brand'
 import { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { partnersRu } from '../i18n/partners.ru'
 import { tpl } from '../lib/partnerPricing'
-import { LineReveal, motionEase, motionViewport, staggerContainer, staggerItem } from './MotionText'
+import { LineReveal, motionViewport, staggerContainer, staggerItem } from './MotionText'
 
 const faqs = [
   {
@@ -81,25 +81,65 @@ export function Faq() {
                   </span>
                 </button>
 
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.35, ease: motionEase }}
-                      className="overflow-hidden"
-                    >
-                      <p className="max-w-[42ch] pb-5 font-sans text-[13px] font-medium leading-[1.85] tracking-[0.02em] text-[#111111]/70 md:pb-6 md:text-[14px]">
-                        {item.a}
-                      </p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                <div
+                  className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+                    isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <p className="max-w-[42ch] pb-5 font-sans text-[13px] font-medium leading-[1.85] tracking-[0.02em] text-[#111111]/70 md:pb-6 md:text-[14px]">
+                      {item.a}
+                    </p>
+                  </div>
+                </div>
               </motion.div>
             )
           })}
         </motion.div>
+
+        <div className="mt-14 px-5 md:col-span-4 md:mt-20 md:px-8">
+          <p className="mb-4 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.2em] text-[#6b6b6b]">
+            Synthetic Audience Intelligence · Сравнение подходов
+          </p>
+          <div className="overflow-x-auto border border-[#111111] bg-[#f3f3f3]">
+            <table className="w-full min-w-[600px] border-collapse text-left font-sans text-[12px] md:text-[13px]">
+              <thead>
+                <tr className="border-b border-[#111111] bg-[#111111] text-[#f2f2f2]">
+                  <th className="px-4 py-3 font-medium uppercase tracking-[0.06em]">Критерий</th>
+                  <th className="px-4 py-3 font-medium uppercase tracking-[0.06em]">mimora (AI-аудитория)</th>
+                  <th className="px-4 py-3 font-medium uppercase tracking-[0.06em]">Фокус-группа / кастдев</th>
+                  <th className="px-4 py-3 font-medium uppercase tracking-[0.06em]">A/B-тест в рекламе</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#d6d6d6] text-[#111111]">
+                <tr>
+                  <td className="px-4 py-3 font-medium">Скорость проверки</td>
+                  <td className="px-4 py-3 font-medium">Несколько минут</td>
+                  <td className="px-4 py-3 text-[#111111]/75">1–3 недели</td>
+                  <td className="px-4 py-3 text-[#111111]/75">От 5–14 дней набора трафика</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium">Гипотез за цикл</td>
+                  <td className="px-4 py-3 font-medium">100–200 вариантов</td>
+                  <td className="px-4 py-3 text-[#111111]/75">3–5 концепций</td>
+                  <td className="px-4 py-3 text-[#111111]/75">20–30 связок</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium">Риск слива бюджета</td>
+                  <td className="px-4 py-3 font-medium">Минимальный (тест до трафика)</td>
+                  <td className="px-4 py-3 text-[#111111]/75">Высокие затраты на рекрутинг</td>
+                  <td className="px-4 py-3 text-[#111111]/75">Платите за каждый клик в тесте</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium">Когда применять</td>
+                  <td className="px-4 py-3 font-medium">До запуска рекламы, отсев слабых офферов</td>
+                  <td className="px-4 py-3 text-[#111111]/75">Глубокий поиск смыслов и цены</td>
+                  <td className="px-4 py-3 text-[#111111]/75">Финальная оптимизация конверсии</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </section>
   )
