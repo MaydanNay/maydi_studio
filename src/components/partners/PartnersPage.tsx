@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { partnersRu as T } from '../../i18n/partners.ru'
 import {
   PARTNER_PRICING,
+  calcReferral,
   formatNumber,
+  formatTenge,
   resellerPrice,
   tpl,
   type PartnerPlanId,
@@ -110,6 +112,31 @@ export function Numbered({ items }: { items: readonly string[] }) {
         </li>
       ))}
     </ol>
+  )
+}
+
+function Ladder() {
+  return (
+    <div>
+      <div className="grid gap-3 md:grid-cols-3 md:gap-4">
+        {PARTNER_PRICING.ladder.map((n, i) => {
+          const amount = calcReferral({ solo: 0, pro: n, team: 0, agency: 0 }).perMonth
+          const main = i === 1
+          return (
+            <div
+              key={n}
+              className={`flex flex-col items-center border p-6 text-center ${main ? 'border-[#111111] bg-[#111111] text-[#f2f2f2]' : 'border-[#111111]/30 bg-[#f3f3f3] text-[#111111]'}`}
+            >
+              <p className="font-[family-name:var(--font-brand)] text-[2.5rem] leading-none tracking-[-0.03em]">{n}</p>
+              <p className={`mt-1 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] ${main ? 'text-[#f2f2f2]/70' : 'text-[#6b6b6b]'}`}>{T.ladder.clients}</p>
+              <p className="mt-5 font-[family-name:var(--font-brand)] text-[1.5rem] tracking-[-0.02em]">{formatTenge(amount)}</p>
+              <p className={`mt-1 text-[12px] ${main ? 'text-[#f2f2f2]/70' : 'text-[#6b6b6b]'}`}>{T.ladder.perMonth}</p>
+            </div>
+          )
+        })}
+      </div>
+      <p className="partners-body mx-auto mt-6 max-w-[72ch] text-center text-[12px]">{tpl(T.ladder.note)}</p>
+    </div>
   )
 }
 
@@ -355,6 +382,10 @@ export function PartnersPage() {
   return (
     <div className="partners-page" data-mode={mode}>
       <Hero mode={mode} />
+
+      <Section id="partner-ladder" title={tpl(T.ladder.title)} lead={T.ladder.lead} tone="alt">
+        <Ladder />
+      </Section>
 
       <Section id="partner-sell" title={T.sell.title}>
         <p className="partners-body mx-auto max-w-[1040px] text-center">{T.sell.body}</p>
