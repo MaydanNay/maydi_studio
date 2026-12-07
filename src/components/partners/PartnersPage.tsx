@@ -340,7 +340,6 @@ export function PartnersPage() {
             <Bullets items={model.points} />
           </div>
         </div>
-        <p className="partners-body mx-auto mt-10 max-w-[64ch] text-center text-[13px]">{tpl(T.models.note)}</p>
       </Section>
 
       <Section id="partner-tariffs" title={T.tariffs.title} lead={tpl(T.tariffs.lead)}>
