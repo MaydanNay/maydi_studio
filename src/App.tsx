@@ -10,7 +10,7 @@ import { FooterCta } from './components/FooterCta'
 import { LeadModal } from './components/LeadModal'
 import type { LeadContext } from './lib/leads'
 import { PartnersPage } from './components/partners/PartnersPage'
-import { PartnersObjectionsPage } from './components/partners/PartnersObjectionsPage'
+import { PartnersMaterialsPage } from './components/partners/PartnersMaterialsPage'
 import { PartnersListPage } from './components/partners/PartnersListPage'
 import { PricingSection } from './components/PricingSection'
 import { navigate, usePath } from './lib/nav'
@@ -31,7 +31,7 @@ export default function App() {
   const isHome = path === '/'
   const isAdmin = path === '/admin'
   const isPartners = path === '/partners'
-  const isPartnersObjections = path === '/partners/objections'
+  const isPartnersMaterials = path === '/partners/materials' || path === '/partners/objections'
   const isPartnersList = path === '/partners/list'
 
   const [loading, setLoading] = useState(() => isHome)
@@ -95,8 +95,8 @@ export default function App() {
         <main>
           {isPartnersList ? (
             <PartnersListPage />
-          ) : isPartnersObjections ? (
-            <PartnersObjectionsPage />
+          ) : isPartnersMaterials ? (
+            <PartnersMaterialsPage />
           ) : isPartners ? (
             <PartnersPage />
           ) : (

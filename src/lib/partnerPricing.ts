@@ -189,6 +189,8 @@ export function partnerTokens(): Record<string, string> {
     CREDIT_MIN: formatNumber(P.creditMinPack),
     PRO_FIRST_SHARE: formatTenge(roundTo10(P.retail.pro * P.REFERRAL_FIRST_SHARE)),
     PRO_SHARE_MONTH: formatTenge(roundTo10(P.retail.pro * P.REFERRAL_SHARE)),
+    ADS_PRO: String(P.plans.find((x) => x.id === 'pro')?.ads100 ?? ''),
+    ADS_AGENCY: String(P.plans.find((x) => x.id === 'agency')?.ads100 ?? ''),
     OFFER_CHECK_5: String(P.examples.offerCheck5),
     AUTOPILOT: String(P.examples.autopilot),
     AUTOPILOT_REASONING: String(P.examples.autopilotReasoning),

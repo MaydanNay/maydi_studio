@@ -260,3 +260,31 @@
   line-height: 1.6;
   color: #6b6b6b;
 }
+
+@media print {
+  .site-header,
+  header,
+  .partners-no-print,
+  .partners-cta,
+  .partners-switch,
+  .page-columns,
+  .site-grain,
+  footer {
+    display: none !important;
+  }
+  .partners-materials .section-shell {
+    background: #fff !important;
+    break-inside: avoid-page;
+  }
+  .partners-materials section > div {
+    padding-top: 1.5rem !important;
+    padding-bottom: 1.5rem !important;
+  }
+  .partners-materials [data-testid='launches-table'],
+  .partners-materials .partners-table {
+    break-inside: avoid;
+  }
+  body {
+    background: #fff !important;
+  }
+}

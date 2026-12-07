@@ -15,7 +15,7 @@ import { PartnerCalculator } from './PartnerCalculator'
 import { usePartnerMode, type PartnerMode } from './usePartnerMode'
 import './partners.css'
 
-export const OBJECTIONS_PATH = '/partners/objections'
+export const MATERIALS_PATH = '/partners/materials'
 
 export function ObjectionList({ items }: { items: ReadonlyArray<{ q: string; a: string }> }) {
   return (
@@ -59,7 +59,7 @@ export function Section({
   )
 }
 
-function Bullets({ items }: { items: readonly string[] }) {
+export function Bullets({ items }: { items: readonly string[] }) {
   return (
     <ul className="space-y-3">
       {items.map((item) => (
@@ -92,7 +92,7 @@ function ReferralMap({ steps }: { steps: readonly { title: string; text: string 
   )
 }
 
-function Numbered({ items }: { items: readonly string[] }) {
+export function Numbered({ items }: { items: readonly string[] }) {
   return (
     <ol className="space-y-4">
       {items.map((item, i) => (
@@ -167,9 +167,9 @@ function planCell(value: PartnerPlanRow[keyof PartnerPlanRow]): string {
   return String(value)
 }
 
-type Audience = 'people' | 'business'
+export type Audience = 'people' | 'business'
 
-function AudienceSwitch({ audience, onChange }: { audience: Audience; onChange: (a: Audience) => void }) {
+export function AudienceSwitch({ audience, onChange }: { audience: Audience; onChange: (a: Audience) => void }) {
   return (
     <div className="partners-switch mb-8" role="tablist" aria-label={T.tariffs.audienceSwitch.label}>
       {(['people', 'business'] as const).map((id) => (
@@ -226,7 +226,7 @@ function TariffTable({ audience }: { audience: Audience }) {
 }
 
 /** Блок 2: сколько запусков влезает в кредиты каждого тарифа. */
-function LaunchesTable({ audience }: { audience: Audience }) {
+export function LaunchesTable({ audience }: { audience: Audience }) {
   const H = T.launches.headers
   return (
     <div className="partners-table-wrap" data-testid="launches-table">
@@ -349,18 +349,6 @@ export function PartnersPage() {
         <p className="partners-body mx-auto mt-8 max-w-[1040px] text-center text-[13px]">{tpl(T.tariffs.note)}</p>
       </Section>
 
-      <Section id="partner-launches" title={T.launches.title} lead={tpl(T.launches.lead)} tone="alt">
-        <AudienceSwitch audience={audience} onChange={setAudience} />
-        <LaunchesTable audience={audience} />
-        <p className="partners-body mx-auto mt-6 max-w-[72ch] text-center text-[13px]">{tpl(T.launches.rule)}</p>
-        <div className="mx-auto max-w-[760px]">
-          <h3 className="mb-4 mt-10 font-[family-name:var(--font-brand)] text-[1.0625rem] tracking-[-0.02em] text-[#111111]">
-            {T.launches.practicalTitle}
-          </h3>
-          <Bullets items={T.launches.practical} />
-        </div>
-      </Section>
-
       <Section id="partner-calc" title={T.calc.title} lead={T.calc.lead}>
         <PartnerCalculator mode={mode} />
         <p className="partners-body mx-auto mt-8 max-w-[72ch] text-center text-[12px]">{T.calc.fine}</p>
@@ -378,37 +366,34 @@ export function PartnersPage() {
         </div>
       </Section>
 
-      <Section id="partner-sales" title={T.sales.title}>
-        <div className="grid gap-12 md:grid-cols-2">
-          <div>
-            <h3 className="mb-3 font-[family-name:var(--font-brand)] text-[1.0625rem] tracking-[-0.02em]">{T.sales.whomTitle}</h3>
-            <p className="partners-body mb-10">{T.sales.whom}</p>
-            <h3 className="mb-4 font-[family-name:var(--font-brand)] text-[1.0625rem] tracking-[-0.02em]">{T.sales.demoTitle}</h3>
-            <Numbered items={T.sales.demo} />
-          </div>
-          <div>
-            <h3 className="mb-4 font-[family-name:var(--font-brand)] text-[1.0625rem] tracking-[-0.02em]">{T.sales.sayTitle}</h3>
-            <Bullets items={T.sales.say} />
-          </div>
+      <Section id="partner-materials" title={T.materials.title} lead={T.materials.lead} tone="alt">
+        <div className="grid gap-4 md:grid-cols-2">
+          {T.materials.cards.map((c) => (
+            <a
+              key={c.id}
+              href={appHref(MATERIALS_PATH)}
+              onClick={(e) => {
+                e.preventDefault()
+                navigate(MATERIALS_PATH)
+              }}
+              className="block border border-[#111111]/20 p-5 transition-colors hover:border-[#111111]"
+            >
+              <p className="mb-2 font-sans text-[14px] font-medium text-[#111111]">{c.title}</p>
+              <p className="partners-body text-[14px]">{c.text}</p>
+            </a>
+          ))}
         </div>
-        <p className="partners-body mx-auto mt-8 max-w-[64ch] text-center text-[13px]" data-testid="sales-note">
-          {mode === 'resale' ? T.sales.noteResale : T.sales.noteReferral}
-        </p>
-      </Section>
-
-      <Section id="partner-objections" title={T.objections.title} lead={T.objections.lead} tone="alt">
-        <ObjectionList items={T.objections.items.slice(0, T.objections.previewCount)} />
         <div className="mt-8 flex justify-center">
-        <a
-          href={appHref(OBJECTIONS_PATH)}
-          onClick={(e) => {
-            e.preventDefault()
-            navigate(OBJECTIONS_PATH)
-          }}
-          className="partners-cta partners-cta--ghost"
-        >
-          {T.objections.allButton}
-        </a>
+          <a
+            href={appHref(MATERIALS_PATH)}
+            onClick={(e) => {
+              e.preventDefault()
+              navigate(MATERIALS_PATH)
+            }}
+            className="partners-cta partners-cta--ghost"
+          >
+            {T.materials.button}
+          </a>
         </div>
       </Section>
 
