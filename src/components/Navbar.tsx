@@ -11,7 +11,7 @@ type NavbarProps = {
 const links: { href: string; label: string; external?: boolean }[] = [
   { href: '#problem', label: 'Проблема' },
   { href: '#solution', label: 'Метод' },
-  { href: '#how-it-works', label: 'Как работает' },
+  { href: '#how-it-works', label: 'Примеры' },
   { href: '/partners', label: partnersRu.nav.label },
   { href: '#faq', label: 'FAQ' },
 ]
@@ -192,10 +192,10 @@ export function Navbar({ onOpenRoast }: NavbarProps) {
                   />
                 </li>
               ))}
-              <li className="pt-2 pb-1">
+              <li className="pt-3 pb-1">
                 <SiteButton
-                  hit="default"
-                  className={`${navBtnClass} inline-flex w-full px-3 py-2.5 text-sm`}
+                  hit="none"
+                  className="inline-flex w-full items-center justify-center border border-white px-4 py-3 font-[family-name:var(--font-brand)] text-xs font-medium tracking-tight text-white"
                   onClick={() => {
                     setOpen(false)
                     onOpenRoast()

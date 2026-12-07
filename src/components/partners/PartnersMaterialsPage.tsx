@@ -99,7 +99,39 @@ export function PartnersMaterialsPage() {
           <ObjectionList items={T.objections.items} />
         </Section>
 
-        <Section id="material-apply" title={T.form.title} lead={T.form.ctaLead} tone="alt">
+        <Section id="material-landings" title={T.landings.title} lead={T.landings.lead} tone="alt">
+          <div className="mx-auto max-w-[900px] space-y-3">
+            {T.landings.items.map((item) => (
+              <div
+                key={item.title}
+                className="flex flex-col justify-between gap-4 border border-[#111111]/20 bg-[#f3f3f3] p-5 sm:flex-row sm:items-center md:p-6"
+              >
+                <div>
+                  <p className="font-sans text-[15px] font-medium text-[#111111]">{item.title}</p>
+                  <p className="partners-body mt-1 text-[13px]">{item.desc}</p>
+                </div>
+                {item.ready ? (
+                  <a
+                    href={appHref(item.href)}
+                    onClick={go(item.href)}
+                    className="partners-cta partners-cta--solid shrink-0 text-center"
+                  >
+                    {T.landings.open} ↗
+                  </a>
+                ) : (
+                  <span
+                    aria-disabled="true"
+                    className="inline-flex shrink-0 cursor-not-allowed select-none items-center justify-center border border-[#111111]/35 px-4 py-2.5 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] text-[#111111]/55"
+                  >
+                    {T.landings.soon}
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+        </Section>
+
+        <Section id="material-apply" title={T.form.title} lead={T.form.ctaLead}>
           <div className="partners-no-print flex justify-center">
             <button type="button" onClick={openPartnerApply} className="partners-cta partners-cta--solid">
               {T.materials.apply}

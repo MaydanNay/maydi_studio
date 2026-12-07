@@ -1,0 +1,63 @@
+import { LineReveal } from './MotionText'
+import { Brandify } from './Brand'
+
+/** Сравнение подходов (mimora vs фокус-группа vs A/B-тест) перед блоком тарифов. */
+export function ComparisonSection() {
+  return (
+    <section id="comparison" className="section-shell relative">
+      <div className="page-columns" aria-hidden />
+
+      <div className="relative z-10 mx-auto w-full max-w-[1200px] px-5 py-16 md:px-8 md:py-24">
+        <header className="mx-auto mb-8 max-w-[44rem] text-center md:mb-10">
+          <p className="mb-3 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.2em] text-[#6b6b6b]">
+            Synthetic Audience Intelligence · Сравнение подходов
+          </p>
+          <h2 className="font-sans text-[clamp(1.5rem,3.6vw,2.6rem)] font-medium uppercase leading-[1.08] tracking-[0.04em] text-[#111111]">
+            <LineReveal delay={0.05}>Быстрее фокус-групп и дешевле A/B-тестов</LineReveal>
+          </h2>
+        </header>
+
+        <div className="overflow-x-auto border border-[#111111] bg-[#f3f3f3]">
+          <table className="w-full min-w-[600px] border-collapse text-left font-sans text-[12px] md:text-[13px]">
+            <thead>
+              <tr className="border-b border-[#111111] bg-[#111111] text-[#f2f2f2]">
+                <th className="px-4 py-3 font-medium uppercase tracking-[0.06em]">Критерий</th>
+                <th className="px-4 py-3 font-medium uppercase tracking-[0.06em]">
+                  <Brandify text="mimora (AI-аудитория)" />
+                </th>
+                <th className="px-4 py-3 font-medium uppercase tracking-[0.06em]">Фокус-группа / кастдев</th>
+                <th className="px-4 py-3 font-medium uppercase tracking-[0.06em]">A/B-тест в рекламе</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#d6d6d6] text-[#111111]">
+              <tr>
+                <td className="px-4 py-3 font-medium">Скорость проверки</td>
+                <td className="px-4 py-3 font-medium">Несколько минут</td>
+                <td className="px-4 py-3 text-[#111111]/75">1–3 недели</td>
+                <td className="px-4 py-3 text-[#111111]/75">От 5–14 дней набора трафика</td>
+              </tr>
+              <tr>
+                <td className="px-4 py-3 font-medium">Гипотез за цикл</td>
+                <td className="px-4 py-3 font-medium">100–200 вариантов</td>
+                <td className="px-4 py-3 text-[#111111]/75">3–5 концепций</td>
+                <td className="px-4 py-3 text-[#111111]/75">20–30 связок</td>
+              </tr>
+              <tr>
+                <td className="px-4 py-3 font-medium">Риск слива бюджета</td>
+                <td className="px-4 py-3 font-medium">Минимальный (тест до трафика)</td>
+                <td className="px-4 py-3 text-[#111111]/75">Высокие затраты на рекрутинг</td>
+                <td className="px-4 py-3 text-[#111111]/75">Платите за каждый клик в тесте</td>
+              </tr>
+              <tr>
+                <td className="px-4 py-3 font-medium">Когда применять</td>
+                <td className="px-4 py-3 font-medium">До запуска рекламы, отсев слабых офферов</td>
+                <td className="px-4 py-3 text-[#111111]/75">Глубокий поиск смыслов и цены</td>
+                <td className="px-4 py-3 text-[#111111]/75">Финальная оптимизация конверсии</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  )
+}

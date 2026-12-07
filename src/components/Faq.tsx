@@ -113,49 +113,6 @@ export function Faq() {
           )}
         </motion.div>
 
-        <div className="mt-14 px-5 md:col-span-4 md:mt-20 md:px-8">
-          <p className="mb-4 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.2em] text-[#6b6b6b]">
-            Synthetic Audience Intelligence · Сравнение подходов
-          </p>
-          <div className="overflow-x-auto border border-[#111111] bg-[#f3f3f3]">
-            <table className="w-full min-w-[600px] border-collapse text-left font-sans text-[12px] md:text-[13px]">
-              <thead>
-                <tr className="border-b border-[#111111] bg-[#111111] text-[#f2f2f2]">
-                  <th className="px-4 py-3 font-medium uppercase tracking-[0.06em]">Критерий</th>
-                  <th className="px-4 py-3 font-medium uppercase tracking-[0.06em]">mimora (AI-аудитория)</th>
-                  <th className="px-4 py-3 font-medium uppercase tracking-[0.06em]">Фокус-группа / кастдев</th>
-                  <th className="px-4 py-3 font-medium uppercase tracking-[0.06em]">A/B-тест в рекламе</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#d6d6d6] text-[#111111]">
-                <tr>
-                  <td className="px-4 py-3 font-medium">Скорость проверки</td>
-                  <td className="px-4 py-3 font-medium">Несколько минут</td>
-                  <td className="px-4 py-3 text-[#111111]/75">1–3 недели</td>
-                  <td className="px-4 py-3 text-[#111111]/75">От 5–14 дней набора трафика</td>
-                </tr>
-                <tr>
-                  <td className="px-4 py-3 font-medium">Гипотез за цикл</td>
-                  <td className="px-4 py-3 font-medium">100–200 вариантов</td>
-                  <td className="px-4 py-3 text-[#111111]/75">3–5 концепций</td>
-                  <td className="px-4 py-3 text-[#111111]/75">20–30 связок</td>
-                </tr>
-                <tr>
-                  <td className="px-4 py-3 font-medium">Риск слива бюджета</td>
-                  <td className="px-4 py-3 font-medium">Минимальный (тест до трафика)</td>
-                  <td className="px-4 py-3 text-[#111111]/75">Высокие затраты на рекрутинг</td>
-                  <td className="px-4 py-3 text-[#111111]/75">Платите за каждый клик в тесте</td>
-                </tr>
-                <tr>
-                  <td className="px-4 py-3 font-medium">Когда применять</td>
-                  <td className="px-4 py-3 font-medium">До запуска рекламы, отсев слабых офферов</td>
-                  <td className="px-4 py-3 text-[#111111]/75">Глубокий поиск смыслов и цены</td>
-                  <td className="px-4 py-3 text-[#111111]/75">Финальная оптимизация конверсии</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
       </div>
     </section>
   )

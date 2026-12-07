@@ -1,22 +1,30 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowUpRight } from 'lucide-react'
 import { solutionTabs } from '../i18n/solutionTabs.ru'
 import { track } from '../lib/analytics'
 import { LineReveal, staggerContainer, staggerItem, motionViewport } from './MotionText'
 
-const hubCards = [
+const caseExamples = [
   {
-    title: 'Загрузите материал',
-    body: ['Ссылка на лендинг, оффер или креатив —', 'то, что собираетесь запускать.'],
+    tag: 'Лендинг · B2B',
+    title: 'Форма заявки до цены',
+    input: 'Первый экран сервиса с кнопкой «Узнать стоимость» без тарифов.',
+    finding: 'AI-покупатели не понимали порядок цен и закрывали форму: «Не хочу созвон ради прайса».',
+    fix: 'Вынесли вилку цен и состав базового пакета прямо под оффер.',
   },
   {
-    title: 'Получите разбор',
-    body: ['AI-аудитория читает материал зона за зоной', 'и показывает, где теряется доверие.'],
+    tag: 'Креативы · Таргет',
+    title: '6 баннеров до открутки',
+    input: '6 рекламных макетов с разными заголовками и визуалами под одну ЦА.',
+    finding: '4 баннера воспринимались как «сложно и дорого»; 2 с конкретным сроком и выгодой собрали доверие.',
+    fix: 'В рекламный кабинет ушли только 2 лидирующих макета вместо всех 6.',
   },
   {
-    title: 'Запускайте проверенное',
-    body: ['Правьте по сигналам аудитории —', 'в трафик уходит уже проверенная версия.'],
+    tag: 'Прайс · Услуги',
+    title: 'Подписка vs пилот',
+    input: 'Оффер агентства с минимальным контрактом от 3 месяцев.',
+    finding: 'Малый бизнес боялся долгого входа без проверки качества на небольшой задаче.',
+    fix: 'Добавили тестовый пилот на 2 недели как первый шаг перед подпиской.',
   },
 ]
 
@@ -26,9 +34,12 @@ function HowItWorksCards() {
       <div className="page-columns" aria-hidden />
 
       <div className="relative z-10 w-full py-20 md:py-28">
-        <header className="mx-auto mb-12 max-w-[36rem] px-5 text-center md:mb-16 md:px-8">
+        <header className="mx-auto mb-12 max-w-[40rem] px-5 text-center md:mb-16 md:px-8">
+          <p className="mb-3 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.2em] text-[#6b6b6b]">
+            Демо-сценарии · До запуска трафика
+          </p>
           <h2 className="font-sans text-[clamp(1.6rem,4.2vw,3.15rem)] font-medium uppercase leading-[1.05] tracking-[0.04em] text-[#111111]">
-            <LineReveal delay={0.05}>Как это работает</LineReveal>
+            <LineReveal delay={0.05}>Примеры разборов</LineReveal>
           </h2>
         </header>
 
@@ -39,44 +50,65 @@ function HowItWorksCards() {
           variants={staggerContainer}
           className="mx-auto grid w-full max-w-[1100px] gap-3 px-5 md:grid-cols-3 md:gap-4 md:px-8"
         >
-          {hubCards.map((card, i) => (
+          {caseExamples.map((card, i) => (
             <motion.article
               key={card.title}
               variants={staggerItem}
-              className="flex min-h-[220px] flex-col justify-between border border-[#111111] bg-[#f3f3f3] p-5 md:min-h-[260px] md:p-6"
+              className="flex min-h-[280px] flex-col justify-between border border-[#111111] bg-[#f3f3f3] p-5 md:p-6"
             >
-              <p className="font-[family-name:var(--font-jetbrains)] text-[10px] tracking-[0.2em] text-[#6b6b6b]">
-                {String(i + 1).padStart(2, '0')}
-              </p>
               <div>
-                <h3 className="mb-4 font-sans text-[clamp(1rem,1.6vw,1.25rem)] font-medium uppercase leading-[1.15] tracking-[0.04em] text-[#111111]">
+                <p className="mb-4 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.18em] text-[#6b6b6b]">
+                  {String(i + 1).padStart(2, '0')} · {card.tag}
+                </p>
+                <h3 className="mb-4 font-sans text-[clamp(1rem,1.5vw,1.2rem)] font-medium uppercase leading-[1.15] tracking-[0.04em] text-[#111111]">
                   {card.title}
                 </h3>
-                <p className="font-sans text-[12px] font-medium uppercase leading-[1.7] tracking-[0.06em] text-[#111111] md:text-[13px]">
-                  {card.body.map((line) => (
-                    <span key={line} className="block">
-                      {line}
-                    </span>
-                  ))}
-                </p>
               </div>
+              <dl className="space-y-3 font-sans text-[12px] leading-[1.55] text-[#111111] md:text-[13px]">
+                <div className="border-t border-[#d6d6d6] pt-2.5">
+                  <dt className="font-[family-name:var(--font-jetbrains)] text-[9px] uppercase tracking-[0.14em] text-[#6b6b6b]">
+                    Материал
+                  </dt>
+                  <dd className="mt-1 text-[#111111]/85">{card.input}</dd>
+                </div>
+                <div className="border-t border-[#d6d6d6] pt-2.5">
+                  <dt className="font-[family-name:var(--font-jetbrains)] text-[9px] uppercase tracking-[0.14em] text-[#6b6b6b]">
+                    Что нашли AI-люди
+                  </dt>
+                  <dd className="mt-1 text-[#111111]/85">{card.finding}</dd>
+                </div>
+                <div className="border-t border-[#d6d6d6] pt-2.5">
+                  <dt className="font-[family-name:var(--font-jetbrains)] text-[9px] uppercase tracking-[0.14em] text-[#6b6b6b]">
+                    Правка
+                  </dt>
+                  <dd className="mt-1 font-medium text-[#111111]">{card.fix}</dd>
+                </div>
+              </dl>
             </motion.article>
           ))}
         </motion.div>
 
-        <div className="mt-10 flex justify-center px-5 md:mt-14">
+        <div className="mt-10 flex flex-col items-center justify-center gap-3 px-5 sm:flex-row md:mt-14">
           <a
-            href="https://hub.mimora.io"
-            target="_blank"
-            rel="noreferrer"
-            className="group inline-flex items-center gap-2 border border-[#111111] bg-[#111111] px-6 py-4 font-sans text-[12px] font-medium uppercase tracking-[0.08em] text-[#f2f2f2] transition-opacity hover:opacity-80"
+            href="#ai-roaster"
+            onClick={(e) => {
+              e.preventDefault()
+              track('examples_cta_clicked', { action: 'roast' })
+              document.querySelector('#ai-roaster')?.scrollIntoView({ behavior: 'smooth' })
+            }}
+            className="inline-flex items-center justify-center border border-[#111111] bg-[#111111] px-6 py-4 font-sans text-[12px] font-medium uppercase tracking-[0.08em] text-[#f2f2f2] transition-opacity hover:opacity-85"
           >
-            Перейти в хаб
-            <ArrowUpRight
-              className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-              strokeWidth={1.5}
-            />
+            Проверить свой сайт
           </a>
+          <span
+            aria-disabled="true"
+            className="inline-flex cursor-not-allowed select-none items-center gap-2.5 border border-[#111111]/40 bg-transparent px-6 py-4 font-sans text-[12px] font-medium uppercase tracking-[0.08em] text-[#111111]/60"
+          >
+            В хаб примеров
+            <span className="border border-[#111111]/40 px-1.5 py-0.5 font-[family-name:var(--font-jetbrains)] text-[9px] tracking-[0.14em] text-[#111111]/70">
+              soon
+            </span>
+          </span>
         </div>
       </div>
     </section>
@@ -94,12 +126,12 @@ export function Solution() {
         <div className="relative z-10 w-full py-20 md:py-28">
           <header className="mx-auto mb-4 max-w-[64rem] px-5 text-center md:mb-5 md:px-8">
             <h2 className="font-sans text-[clamp(1.6rem,4.2vw,3.15rem)] font-medium uppercase leading-[1.05] tracking-[0.04em] text-[#111111]">
-              <LineReveal delay={0.05}>Тест до первого клика</LineReveal>
+              <LineReveal delay={0.05}>Любой тест до первого клика</LineReveal>
             </h2>
           </header>
 
           <div
-            className="mx-auto mb-8 flex w-max max-w-full flex-nowrap gap-2 overflow-x-auto px-5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:mb-10 md:px-8"
+            className="mx-auto mb-8 flex w-full max-w-full flex-nowrap gap-2 overflow-x-auto px-5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:mb-10 md:w-max md:px-8"
             role="tablist"
             aria-label="Что проверяем"
           >
@@ -157,4 +189,3 @@ export function Solution() {
     </>
   )
 }
-

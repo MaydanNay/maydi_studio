@@ -46,7 +46,7 @@ export function FooterCta({ onBookCall: _onBookCall }: FooterCtaProps) {
       links: [
         { href: '#problem', label: 'Проблема' },
         { href: '#solution', label: 'Метод' },
-        { href: '#how-it-works', label: 'Как работает' },
+        { href: '#how-it-works', label: 'Примеры' },
         { href: '/partners', label: partnersRu.nav.label },
         { href: '#faq', label: 'FAQ' },
       ],
@@ -74,24 +74,10 @@ export function FooterCta({ onBookCall: _onBookCall }: FooterCtaProps) {
     <footer id="contact" className="section-shell relative overflow-hidden">
       <div className="page-columns" aria-hidden />
 
-      <div className="relative z-[5] mx-auto flex min-h-[56vh] w-full items-end justify-center md:min-h-[62vh]">
-        <MediaReveal className="w-full">
-          <img
-            src={butterflyFooter}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="pointer-events-none w-full max-w-none translate-y-[58%] select-none object-contain object-bottom"
-            draggable={false}
-            aria-hidden
-          />
-        </MediaReveal>
-      </div>
-
       <Reveal
         delay={0.08}
         y={20}
-        className="absolute inset-x-0 top-[18%] z-20 mx-auto w-full max-w-[1400px] px-5 md:top-[20%] md:px-8"
+        className="relative z-20 mx-auto w-full max-w-[1400px] px-5 pt-16 pb-6 md:absolute md:inset-x-0 md:top-[20%] md:px-8 md:py-0"
       >
         <motion.div
           initial="hidden"
@@ -131,6 +117,20 @@ export function FooterCta({ onBookCall: _onBookCall }: FooterCtaProps) {
           </motion.div>
         </motion.div>
       </Reveal>
+
+      <div className="relative z-[5] mx-auto flex w-full items-end justify-center md:min-h-[62vh]">
+        <MediaReveal className="w-full">
+          <img
+            src={butterflyFooter}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="pointer-events-none w-full max-w-none translate-y-[32%] select-none object-contain object-bottom md:translate-y-[58%]"
+            draggable={false}
+            aria-hidden
+          />
+        </MediaReveal>
+      </div>
     </footer>
   )
 }
