@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   PARTNER_PRICING,
+  adTestsFor,
   publicPrice,
   calcResale,
   calcReferral,
@@ -120,4 +121,16 @@ test('публичные цены на главной: +30% и округлен�
   assert.equal(publicPrice(PARTNER_PRICING.retail.agency), 103900)
   assert.equal(publicPrice(0), 0)
   assert.equal(resellerPrice('pro'), 19530)
+})
+
+test('тесты рекламы на 10 и 100 людей по кредитам тарифа', () => {
+  const byId = Object.fromEntries(PARTNER_PRICING.plans.map((p) => [p.id, p]))
+  assert.equal(adTestsFor(byId.solo.credits as number, 10), 150)
+  assert.equal(adTestsFor(byId.solo.credits as number, 100), 15)
+  assert.equal(adTestsFor(byId.agency.credits as number, 10), 1000)
+  for (const p of PARTNER_PRICING.plans) {
+    if (typeof p.credits === 'number' && typeof p.ads100 === 'number') {
+      assert.equal(adTestsFor(p.credits, 100), p.ads100, p.id)
+    }
+  }
 })

@@ -3,6 +3,7 @@ import { pricingRu as T } from '../i18n/pricing.ru'
 import { partnersRu } from '../i18n/partners.ru'
 import {
   PARTNER_PRICING,
+  adTestsFor,
   formatNumber,
   formatTenge,
   partnerTokens,
@@ -56,6 +57,7 @@ function PlanCard({ row }: { row: PartnerPlanRow }) {
       <dl className="mt-8 space-y-3 font-sans text-[13px] font-medium text-[#111111]">
         {[
           [planText(row.credits), T.card.credits],
+          [typeof row.credits === 'number' ? formatNumber(adTestsFor(row.credits, 10)) : T.card.contract, T.card.ads10],
           [planText(row.ads100), T.card.ads100],
           [planText(row.maxPeople), T.card.maxPeople],
         ].map(([value, label]) => (

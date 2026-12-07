@@ -77,6 +77,11 @@ export function publicPrice(value: number): number {
   return roundTo100(value * (1 + PARTNER_PRICING.PUBLIC_MARKUP))
 }
 
+/** Сколько рекламных тестов на `people` людей влезает в кредиты тарифа (adCostPerPerson кредитов за человека). */
+export function adTestsFor(credits: number, people: number): number {
+  return Math.floor(credits / (PARTNER_PRICING.examples.adCostPerPerson * people))
+}
+
 /** Партнёрская цена плана для агентства: розница × (1 − скидка), округление до 10 ₸. */
 export function resellerPrice(plan: PartnerPlanId): number {
   return roundTo10(PARTNER_PRICING.retail[plan] * (1 - PARTNER_PRICING.RESELLER_DISCOUNT))
