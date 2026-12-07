@@ -935,8 +935,8 @@ export function AiRoaster({ onBookCall, modal = false, onClose }: AiRoasterProps
 
           <Reveal delay={0.18} y={22} className="mt-8 px-5 font-sans text-[13px] font-normal leading-[1.75] tracking-[0.01em] text-[#111111] md:col-start-4 md:row-start-2 md:mt-[4.5rem] md:px-6 md:pr-8 md:text-[14px] md:leading-[1.8]">
             <p>
-              Без регистрации. Результат — сразу в интерфейсе. Отчёт можно скачать и переслать
-              команде.
+              Без регистрации. Первый срез — сразу в интерфейсе. Полный разбор — в Telegram или
+              на почту.
             </p>
           </Reveal>
         </div>

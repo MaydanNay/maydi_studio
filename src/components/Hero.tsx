@@ -2,13 +2,14 @@ import { useRef, type RefObject } from 'react'
 import { SmartScanner } from './SmartScanner'
 import { HeroVideoReveal } from './HeroVideoReveal'
 import { FadeUp, LetterReveal, WordReveal, DotReveal } from './MotionText'
+import { track } from '../lib/analytics'
 
 type HeroProps = {
   onBookCall: () => void
   revealed?: boolean
 }
 
-export function Hero({ onBookCall: _onBookCall, revealed = true }: HeroProps) {
+export function Hero({ onBookCall, revealed = true }: HeroProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
 
@@ -52,22 +53,22 @@ export function Hero({ onBookCall: _onBookCall, revealed = true }: HeroProps) {
                 Synthetic Audience Intelligence
               </p>
             </FadeUp>
-            <div className="flex max-w-[30rem] flex-col gap-6 font-sans text-[10px] font-medium uppercase leading-[1.5] tracking-[0.06em] text-[#111111] md:max-w-[32rem] md:gap-7 md:text-[12px] md:leading-[1.55]">
-              <p>
+            <div className="flex max-w-[34rem] flex-col gap-5 font-sans text-[#111111]">
+              <p className="text-[18px] font-medium leading-[1.3] tracking-[-0.01em] sm:text-[20px] md:text-[22px]">
                 <WordReveal
                   text="Тестируйте офферы, рекламу, сайты и цены на AI-аудитории до запуска"
                   delay={0.1}
                   stagger={0.025}
                 />
               </p>
-              <p>
+              <p className="text-[13px] font-medium leading-[1.6] text-[#111111]/75 md:text-[14px]">
                 <WordReveal
                   text="Симулируем живую реакцию целевой аудитории: что поняли, что зацепило, чему не поверили и что остановит покупку."
                   delay={0.28}
                   stagger={0.025}
                 />
               </p>
-              <p className="max-w-[24rem] self-center md:max-w-[26rem]">
+              <p className="max-w-[28rem] self-center text-[13px] font-medium leading-[1.6] text-[#111111]/75 md:text-[14px]">
                 <WordReveal
                   text="Проверяйте 100–200 гипотез вместо 20–30 и отдавайте в рекламу только самые сильные."
                   delay={0.5}
@@ -75,7 +76,32 @@ export function Hero({ onBookCall: _onBookCall, revealed = true }: HeroProps) {
                 />
               </p>
             </div>
-            <FadeUp delay={0.45} y={10}>
+            <FadeUp delay={0.42} y={10}>
+              <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row md:mt-10">
+                <a
+                  href="#ai-roaster"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    track('hero_cta_clicked', { placement: 'hero_sub', action: 'roast' })
+                    document.querySelector('#ai-roaster')?.scrollIntoView({ behavior: 'smooth' })
+                  }}
+                  className="inline-flex items-center justify-center border border-[#111111] bg-[#111111] px-6 py-3.5 font-sans text-[12px] font-medium uppercase tracking-[0.08em] text-[#f2f2f2] transition-opacity hover:opacity-85"
+                >
+                  Прожарить сайт бесплатно
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    track('hero_cta_clicked', { placement: 'hero_sub', action: 'booking' })
+                    onBookCall()
+                  }}
+                  className="inline-flex items-center justify-center border border-[#111111] bg-transparent px-6 py-3.5 font-sans text-[12px] font-medium uppercase tracking-[0.08em] text-[#111111] transition-colors hover:bg-[#111111] hover:text-[#f2f2f2]"
+                >
+                  Забронировать разбор
+                </button>
+              </div>
+            </FadeUp>
+            <FadeUp delay={0.48} y={10}>
               <DotReveal delay={0.1} className="mt-8 inline-block h-2 w-2 rounded-full bg-black md:mt-10" />
             </FadeUp>
           </div>

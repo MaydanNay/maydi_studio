@@ -92,13 +92,17 @@ export function Solution() {
         <div className="page-columns" aria-hidden />
 
         <div className="relative z-10 w-full py-20 md:py-28">
-          <header className="mx-auto mb-8 max-w-[64rem] px-5 text-center md:mb-10 md:px-8">
+          <header className="mx-auto mb-4 max-w-[64rem] px-5 text-center md:mb-5 md:px-8">
             <h2 className="font-sans text-[clamp(1.6rem,4.2vw,3.15rem)] font-medium uppercase leading-[1.05] tracking-[0.04em] text-[#111111]">
               <LineReveal delay={0.05}>Тест до первого клика</LineReveal>
             </h2>
           </header>
 
-          <div className="mx-5 mb-8 flex flex-wrap justify-center gap-2 md:mx-8 md:mb-10" role="tablist" aria-label="Что проверяем">
+          <div
+            className="mx-auto mb-8 flex w-max max-w-full flex-nowrap gap-2 overflow-x-auto px-5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:mb-10 md:px-8"
+            role="tablist"
+            aria-label="Что проверяем"
+          >
             {solutionTabs.map((t) => (
               <button
                 key={t.id}
@@ -109,7 +113,7 @@ export function Solution() {
                   setActive(t.id)
                   track('solution_tab_selected', { tab_id: t.id })
                 }}
-                className={`border border-[#111111] px-4 py-2.5 font-sans text-[11px] font-medium uppercase tracking-[0.08em] transition-colors md:text-[12px] ${
+                className={`shrink-0 whitespace-nowrap border border-[#111111] px-4 py-2.5 font-sans text-[11px] font-medium uppercase tracking-[0.08em] transition-colors md:text-[12px] ${
                   tab.id === t.id ? 'bg-[#111111] text-[#f2f2f2]' : 'bg-transparent text-[#111111] hover:bg-[#111111]/8'
                 }`}
               >
