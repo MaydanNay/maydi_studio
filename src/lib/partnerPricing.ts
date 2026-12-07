@@ -39,7 +39,7 @@ export const PARTNER_PRICING = {
   custom: { minCredits: 600000, minPrice: 500000 },
   /** Что влезает в кредиты (для таблицы «Тарифы» и примеров). null = «нельзя», 'contract' = по договору. */
   plans: [
-    { id: 'free', audience: 'people', credits: 1000, retail: 0, maxPeople: 7, rounds5: 200, rounds10: null, ads100: 1 },
+    { id: 'free', audience: 'people', credits: 1000, retail: 0, maxPeople: 5, rounds5: 200, rounds10: null, ads100: 1 },
     { id: 'solo', audience: 'people', credits: 15000, retail: 14900, maxPeople: 15, rounds5: 3000, rounds10: 1500, ads100: 15 },
     { id: 'pro', audience: 'people', credits: 30000, retail: 27900, maxPeople: 20, rounds5: 6000, rounds10: 3000, ads100: 30 },
     { id: 'team', audience: 'business', credits: 50000, retail: 44900, maxPeople: 30, rounds5: 10000, rounds10: 5000, ads100: 50 },
