@@ -332,7 +332,7 @@ export function PartnersPage() {
       <Section id="partner-models" title={T.models.title} tone="alt">
         <ModeSwitch mode={mode} onChange={changeMode} />
         <div id="partner-model-panel" role="tabpanel" aria-labelledby={`partner-tab-${mode}`} className="mx-auto mt-10 max-w-[760px]">
-          <h3 className="mb-6 font-[family-name:var(--font-brand)] text-[1.25rem] leading-[1.2] tracking-[-0.02em] text-[#111111]">
+          <h3 className="mb-6 text-center font-[family-name:var(--font-brand)] text-[1.25rem] leading-[1.2] tracking-[-0.02em] text-[#111111]">
             {tpl(model.title)}
           </h3>
           <ReferralMap steps={model.flow} />
