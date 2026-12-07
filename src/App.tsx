@@ -17,6 +17,12 @@ import { PartnersListPage } from './components/partners/PartnersListPage'
 import { PartnerProfilePage } from './components/partners/PartnerProfilePage'
 import { PricingSection } from './components/PricingSection'
 import { ComparisonSection } from './components/ComparisonSection'
+import { CreativesLandingPage } from './components/landings/CreativesLandingPage'
+import { RoastLandingPage } from './components/landings/RoastLandingPage'
+import { CustdevLandingPage } from './components/landings/CustdevLandingPage'
+import { creativesLandingRu } from './i18n/creatives.ru'
+import { roastLandingRu } from './i18n/roast.ru'
+import { custdevLandingRu } from './i18n/custdev.ru'
 import { navigate, usePath } from './lib/nav'
 
 const AdminPanel = lazy(() =>
@@ -34,6 +40,9 @@ export default function App() {
   const path = usePath()
   const isHome = path === '/'
   const isAdmin = path === '/admin'
+  const isCreatives = path === '/creatives'
+  const isRoast = path === '/roast'
+  const isCustdev = path === '/custdev'
   const isPartners = path === '/partners'
   const isPartnersMaterials = path === '/partners/materials' || path === '/partners/objections'
   const isPartnersList = path === '/partners/list'
@@ -63,7 +72,22 @@ export default function App() {
 
   // canonical, title, description и og:url по текущему маршруту.
   useEffect(() => {
-    const metaByPath: { title: string; description: string } = isPartnersList
+    const metaByPath: { title: string; description: string } = isCreatives
+      ? {
+          title: creativesLandingRu.meta.title,
+          description: creativesLandingRu.meta.description,
+        }
+      : isRoast
+        ? {
+            title: roastLandingRu.meta.title,
+            description: roastLandingRu.meta.description,
+          }
+        : isCustdev
+          ? {
+              title: custdevLandingRu.meta.title,
+              description: custdevLandingRu.meta.description,
+            }
+          : isPartnersList
       ? {
           title: 'Официальные партнёры mimora — фрилансеры и агентства',
           description: 'Фрилансеры и агентства, которые подключают к mimora и помогают с запуском.',
@@ -115,7 +139,7 @@ export default function App() {
     setMeta('property', 'og:title', metaByPath.title)
     setMeta('property', 'og:description', metaByPath.description)
     setMeta('name', 'robots', path === '/admin' ? 'noindex, nofollow' : 'index, follow')
-  }, [path, isPartners, isPartnersList, isPartnersMaterials, partnerProfileId])
+  }, [path, isCreatives, isRoast, isCustdev, isPartners, isPartnersList, isPartnersMaterials, partnerProfileId])
 
   useEffect(() => {
     if (!isHome || !window.location.hash) {
@@ -156,7 +180,13 @@ export default function App() {
       <div className="blueprint min-h-screen text-[#111111]">
         <Navbar onOpenRoast={() => setRoastOpen(true)} />
         <main>
-          {partnerProfileId !== null ? (
+          {isCreatives ? (
+            <CreativesLandingPage onBookCall={openModal} />
+          ) : isRoast ? (
+            <RoastLandingPage onBookCall={openModal} />
+          ) : isCustdev ? (
+            <CustdevLandingPage onBookCall={openModal} />
+          ) : partnerProfileId !== null ? (
             <PartnerProfilePage id={partnerProfileId} />
           ) : isPartnersList ? (
             <PartnersListPage />

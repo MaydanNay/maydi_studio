@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://mimora.io/</loc></url>
+  <url><loc>https://mimora.io/creatives</loc></url>
+  <url><loc>https://mimora.io/roast</loc></url>
+  <url><loc>https://mimora.io/custdev</loc></url>
   <url><loc>https://mimora.io/partners</loc></url>
   <url><loc>https://mimora.io/partners/list</loc></url>
   <url><loc>https://mimora.io/partners/materials</loc></url>
