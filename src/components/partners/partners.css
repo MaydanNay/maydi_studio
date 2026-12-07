@@ -288,3 +288,7 @@
     background: #fff !important;
   }
 }
+
+.receipt__head {
+  text-transform: none;
+}

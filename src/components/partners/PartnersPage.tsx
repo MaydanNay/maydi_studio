@@ -10,6 +10,7 @@ import {
 } from '../../lib/partnerPricing'
 import { appHref, navigate } from '../../lib/nav'
 import { track } from '../../lib/analytics'
+import { Brandify } from '../Brand'
 import { PartnerApplyModal, openPartnerApply } from './PartnerApplyModal'
 import { PartnerCalculator } from './PartnerCalculator'
 import { usePartnerMode, type PartnerMode } from './usePartnerMode'
@@ -51,7 +52,9 @@ export function Section({
     <section id={id} className={`section-shell relative ${tone === 'alt' ? 'bg-[#ececec]' : ''}`}>
       <div className="page-columns" aria-hidden />
       <div className="relative z-10 mx-auto w-full max-w-[1200px] px-5 py-16 md:px-8 md:py-24">
-        <h2 className="partners-title mx-auto mb-3 text-center">{title}</h2>
+        <h2 className="partners-title mx-auto mb-3 text-center">
+          <Brandify text={title} />
+        </h2>
         {lead ? <p className="partners-body mx-auto mb-10 max-w-[56ch] text-center">{lead}</p> : <div className="mb-10" />}
         {children}
       </div>
@@ -282,7 +285,7 @@ function Faq() {
               className="flex w-full items-start justify-between gap-5 py-5 text-left"
             >
               <span className="font-sans text-[13px] font-medium uppercase leading-[1.45] tracking-[0.04em] text-[#111111] md:text-[15px]">
-                {item.q}
+                <Brandify text={item.q} />
               </span>
               <span
                 aria-hidden

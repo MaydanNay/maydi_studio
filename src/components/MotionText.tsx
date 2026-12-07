@@ -111,7 +111,7 @@ export function WordReveal({
                 transition: { duration: 0.72, ease: enterEase },
               },
             }}
-            className="mr-[0.28em] inline-block last:mr-0"
+            className={`mr-[0.28em] inline-block last:mr-0${/^mimora\W*$/i.test(word) ? ' normal-case' : ''}`}
           >
             {word}
           </motion.span>

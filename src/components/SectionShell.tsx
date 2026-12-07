@@ -1,3 +1,4 @@
+import { Brandify } from './Brand'
 import { motion } from 'framer-motion'
 import type { ReactNode } from 'react'
 import { motionEase, motionViewport } from './MotionText'
@@ -60,7 +61,7 @@ export function SectionShell({
             className={`page-cell flex flex-col ${alignClass} ${titleCol} ${headerClassName}`}
           >
             <h2 className="section-title">{title}</h2>
-            {lead ? <p className="section-lead">{lead}</p> : null}
+            {lead ? <p className="section-lead">{typeof lead === 'string' ? <Brandify text={lead} /> : lead}</p> : null}
           </motion.header>
         ) : null}
 
