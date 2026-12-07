@@ -1,7 +1,7 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Mail, Phone, Plus, X } from 'lucide-react'
+import { Check, Copy, Mail, Phone, Plus, X } from 'lucide-react'
 import { SiteLink, SiteLinkText } from './SiteLink'
 
 export const FOUNDERS = [
@@ -40,6 +40,57 @@ const navTriggerClass =
 
 const drawerEase = [0.22, 1, 0.36, 1] as const
 
+function CopyButton({ value, label }: { value: string; label: string }) {
+  const [copied, setCopied] = useState(false)
+
+  useEffect(() => {
+    if (!copied) return
+    const t = window.setTimeout(() => setCopied(false), 1600)
+    return () => window.clearTimeout(t)
+  }, [copied])
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(value)
+    } catch {
+      // Без доступа к буферу: выделяем через временное поле.
+      const el = document.createElement('textarea')
+      el.value = value
+      el.style.position = 'fixed'
+      el.style.opacity = '0'
+      document.body.appendChild(el)
+      el.select()
+      try {
+        document.execCommand('copy')
+      } finally {
+        document.body.removeChild(el)
+      }
+    }
+    setCopied(true)
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => void copy()}
+      aria-label={copied ? 'Скопировано' : `Скопировать ${label}`}
+      title={copied ? 'Скопировано' : 'Скопировать'}
+      className="inline-flex h-6 w-6 shrink-0 items-center justify-center text-[#6b6b6b] opacity-0 transition-opacity hover:text-[#111111] focus-visible:opacity-100 group-hover/row:opacity-100 [@media(hover:none)]:opacity-100"
+    >
+      {copied ? <Check size={12} strokeWidth={1.75} /> : <Copy size={12} strokeWidth={1.5} />}
+    </button>
+  )
+}
+
+function ContactRow({ value, label, children }: { value: string; label: string; children: ReactNode }) {
+  return (
+    <div className="group/row flex items-center gap-1.5">
+      {children}
+      <CopyButton value={value} label={label} />
+    </div>
+  )
+}
+
 function FoundersPanel({ className = '' }: { className?: string }) {
   return (
     <div className={className}>
@@ -53,30 +104,32 @@ function FoundersPanel({ className = '' }: { className?: string }) {
               {person.name}
             </p>
             <div className="flex flex-col gap-2.5">
-              <SiteLink
-                href={`https://t.me/${person.telegram}`}
-                target="_blank"
-                rel="noreferrer"
-                hit="none"
-                className={linkClass}
-              >
-                <span className="font-[family-name:var(--font-jetbrains)] text-[10px] tracking-[0.12em] text-[#6b6b6b]">
-                  TG
-                </span>
-                <SiteLinkText label={`@${person.telegram}`} />
-              </SiteLink>
-              <SiteLink href={`tel:${person.phone}`} hit="none" className={linkClass}>
-                <Phone size={11} className="shrink-0 text-[#6b6b6b]" strokeWidth={1.5} />
-                <SiteLinkText label={person.phone} />
-              </SiteLink>
-              <SiteLink
-                href={`mailto:${person.email}`}
-                hit="none"
-                className={`${linkClass} break-all`}
-              >
-                <Mail size={11} className="shrink-0 text-[#6b6b6b]" strokeWidth={1.5} />
-                <SiteLinkText label={person.email} />
-              </SiteLink>
+              <ContactRow value={`@${person.telegram}`} label="Telegram">
+                <SiteLink
+                  href={`https://t.me/${person.telegram}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  hit="none"
+                  className={linkClass}
+                >
+                  <span className="font-[family-name:var(--font-jetbrains)] text-[10px] tracking-[0.12em] text-[#6b6b6b]">
+                    TG
+                  </span>
+                  <SiteLinkText label={`@${person.telegram}`} />
+                </SiteLink>
+              </ContactRow>
+              <ContactRow value={person.phone} label="телефон">
+                <SiteLink href={`tel:${person.phone}`} hit="none" className={linkClass}>
+                  <Phone size={11} className="shrink-0 text-[#6b6b6b]" strokeWidth={1.5} />
+                  <SiteLinkText label={person.phone} />
+                </SiteLink>
+              </ContactRow>
+              <ContactRow value={person.email} label="почту">
+                <SiteLink href={`mailto:${person.email}`} hit="none" className={`${linkClass} break-all`}>
+                  <Mail size={11} className="shrink-0 text-[#6b6b6b]" strokeWidth={1.5} />
+                  <SiteLinkText label={person.email} />
+                </SiteLink>
+              </ContactRow>
             </div>
           </li>
         ))}
