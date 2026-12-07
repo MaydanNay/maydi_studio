@@ -4,8 +4,15 @@ export const pricingRu = {
   title: 'Тарифы и цены',
   switchLabel: 'Для кого тарифы',
   audience: { people: 'Для частных лиц', business: 'Для бизнеса' },
+  billingLabel: 'Период оплаты',
+  billing: {
+    month: 'Месяц',
+    year: 'Год',
+    yearDiscount: '−20%',
+  },
   card: {
     perMonth: '/ мес',
+    perMonthYearly: '/ мес при оплате за год',
     credits: 'кредитов в месяц',
     ads10: 'тестов на 10 людей',
     ads100: 'тестов на 100 людей',

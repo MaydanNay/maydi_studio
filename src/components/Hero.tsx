@@ -3,6 +3,7 @@ import { SmartScanner } from './SmartScanner'
 import { HeroVideoReveal } from './HeroVideoReveal'
 import { FadeUp, LetterReveal, WordReveal, DotReveal } from './MotionText'
 import { track } from '../lib/analytics'
+import { appHref, navigate } from '../lib/nav'
 
 type HeroProps = {
   onBookCall: () => void
@@ -56,21 +57,21 @@ export function Hero({ onBookCall, revealed = true }: HeroProps) {
             <div className="flex max-w-[34rem] flex-col gap-5 font-sans text-[#111111]">
               <p className="text-[18px] font-medium leading-[1.3] tracking-[-0.01em] sm:text-[20px] md:text-[22px]">
                 <WordReveal
-                  text="Тестируйте офферы, рекламу, сайты и цены на AI-аудитории до запуска"
+                  text="Тестируйте продукты, офферы, цены и идеи на AI-аудитории до запуска"
                   delay={0.1}
                   stagger={0.025}
                 />
               </p>
               <p className="text-[13px] font-medium leading-[1.6] text-[#111111]/75 md:text-[14px]">
                 <WordReveal
-                  text="Симулируем живую реакцию целевой аудитории: что поняли, что зацепило, чему не поверили и что остановит покупку."
+                  text="Симулируем живое поведение целевой аудитории: что поняли, что зацепило, чему не поверили и что остановит решение."
                   delay={0.28}
                   stagger={0.025}
                 />
               </p>
               <p className="max-w-[28rem] self-center text-[13px] font-medium leading-[1.6] text-[#111111]/75 md:text-[14px]">
                 <WordReveal
-                  text="Проверяйте 100–200 гипотез вместо 20–30 и отдавайте в рекламу только самые сильные."
+                  text="Находите слабые места в маркетинге, продукте и коммуникации до того, как за них заплатит бизнес."
                   delay={0.5}
                   stagger={0.025}
                 />
@@ -79,11 +80,11 @@ export function Hero({ onBookCall, revealed = true }: HeroProps) {
             <FadeUp delay={0.42} y={10}>
               <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row md:mt-10">
                 <a
-                  href="#ai-roaster"
+                  href={appHref('/roast#ai-roaster')}
                   onClick={(e) => {
                     e.preventDefault()
                     track('hero_cta_clicked', { placement: 'hero_sub', action: 'roast' })
-                    document.querySelector('#ai-roaster')?.scrollIntoView({ behavior: 'smooth' })
+                    navigate('/roast#ai-roaster')
                   }}
                   className="inline-flex items-center justify-center border border-[#111111] bg-[#111111] px-6 py-3.5 font-sans text-[12px] font-medium uppercase tracking-[0.08em] text-[#f2f2f2] transition-opacity hover:opacity-85"
                 >

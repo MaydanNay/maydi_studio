@@ -1,17 +1,15 @@
 import { useState, useEffect, type MouseEvent } from 'react'
 import { Menu, X } from 'lucide-react'
-import { SiteButton, SiteLink } from './SiteLink'
+import { SiteLink } from './SiteLink'
 import { partnersRu } from '../i18n/partners.ru'
 import { navigate, usePath, appHref } from '../lib/nav'
 
-type NavbarProps = {
-  onOpenRoast: () => void
-}
+const LOGIN_URL = 'https://labs.mimora.io'
 
 const links: { href: string; label: string; external?: boolean }[] = [
   { href: '#problem', label: 'Проблема' },
-  { href: '#solution', label: 'Метод' },
   { href: '#how-it-works', label: 'Примеры' },
+  { href: '/manifesto', label: 'Манифест' },
   { href: '/partners', label: partnersRu.nav.label },
   { href: '#faq', label: 'FAQ' },
 ]
@@ -22,12 +20,13 @@ const navLinkClass =
 const navBtnClass =
   'site-header__nav-cta shrink-0 border border-white font-[family-name:var(--font-brand)] text-xs font-medium tracking-tight text-white'
 
-function SiteLogo({ label }: { label: string }) {
+function SiteLogo({ label, onNavigate }: { label: string; onNavigate?: () => void }) {
   return (
     <a
       href={appHref('/')}
       onClick={(e) => {
         e.preventDefault()
+        onNavigate?.()
         navigate('/')
       }}
       className="site-header__logo pointer-events-auto absolute left-1/2 top-1/2 inline-flex -translate-x-1/2 -translate-y-1/2 items-center font-[family-name:var(--font-brand)] text-sm font-semibold leading-none tracking-[-0.03em] text-white transition-opacity duration-300 sm:text-base"
@@ -38,7 +37,7 @@ function SiteLogo({ label }: { label: string }) {
   )
 }
 
-export function Navbar({ onOpenRoast }: NavbarProps) {
+export function Navbar() {
   const path = usePath()
   const [scrolled, setScrolled] = useState(false)
   const [pastHero, setPastHero] = useState(false)
@@ -160,19 +159,23 @@ export function Navbar({ onOpenRoast }: NavbarProps) {
                   className={navLinkClass}
                   tabIndex={showNav ? 0 : -1}
                 />
-                <SiteButton
-                  hit="none"
-                  className={`${navBtnClass} ml-1 hidden sm:inline-flex md:ml-2`}
-                  onClick={onOpenRoast}
+                <a
+                  href={LOGIN_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`${navBtnClass} ml-1 hidden items-center justify-center transition-opacity hover:opacity-75 sm:inline-flex md:ml-2`}
                   tabIndex={showNav ? 0 : -1}
                 >
-                  AI-прожарка
-                </SiteButton>
+                  Войти
+                </a>
               </div>
             </div>
           </div>
 
-          <SiteLogo label={isHeroPage && !pastHero && !open ? 'AI-люди' : 'mimora'} />
+          <SiteLogo
+            label={isHeroPage && !pastHero && !open ? 'AI-люди' : 'mimora'}
+            onNavigate={() => setOpen(false)}
+          />
 
           <div className="flex flex-1 justify-end lg:hidden" aria-hidden />
         </nav>
@@ -193,17 +196,16 @@ export function Navbar({ onOpenRoast }: NavbarProps) {
                 </li>
               ))}
               <li className="pt-3 pb-1">
-                <SiteButton
-                  hit="none"
+                <a
+                  href={LOGIN_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => setOpen(false)}
                   className="inline-flex w-full items-center justify-center border border-white px-4 py-3 font-[family-name:var(--font-brand)] text-xs font-medium tracking-tight text-white"
-                  onClick={() => {
-                    setOpen(false)
-                    onOpenRoast()
-                  }}
                   tabIndex={showNav ? 0 : -1}
                 >
-                  AI-прожарка
-                </SiteButton>
+                  Войти
+                </a>
               </li>
             </ul>
           </div>

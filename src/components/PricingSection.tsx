@@ -4,6 +4,7 @@ import { partnersRu } from '../i18n/partners.ru'
 import {
   PARTNER_PRICING,
   adTestsFor,
+  annualMonthlyPrice,
   formatNumber,
   formatTenge,
   publicPrice,
@@ -18,6 +19,7 @@ import './partners/partners.css'
 export const PARTNERS_LIST_PATH = '/partners/list'
 
 type Audience = 'people' | 'business'
+type Billing = 'month' | 'year'
 
 function planText(value: number | 'contract' | 'custom'): string {
   if (value === 'contract') return T.card.contract
@@ -25,13 +27,23 @@ function planText(value: number | 'contract' | 'custom'): string {
   return formatNumber(value)
 }
 
-function priceText(row: PartnerPlanRow): string {
-  if (row.retail === 'custom') return `${T.card.from} ${formatTenge(publicPrice(PARTNER_PRICING.custom.minPrice))}`
-  return formatTenge(publicPrice(row.retail))
+function priceText(row: PartnerPlanRow, billing: Billing): string {
+  const calc = billing === 'year' ? annualMonthlyPrice : publicPrice
+  if (row.retail === 'custom') return `${T.card.from} ${formatTenge(calc(PARTNER_PRICING.custom.minPrice))}`
+  return formatTenge(calc(row.retail))
 }
 
-function PlanCard({ row, onSelect }: { row: PartnerPlanRow; onSelect: (row: PartnerPlanRow) => void }) {
+function PlanCard({
+  row,
+  billing,
+  onSelect,
+}: {
+  row: PartnerPlanRow
+  billing: Billing
+  onSelect: (row: PartnerPlanRow) => void
+}) {
   const custom = row.id === 'custom'
+  const isPaid = row.retail === 'custom' || row.retail > 0
   const ctaLabel = row.id === 'free' ? T.card.cta.free : custom ? T.card.cta.custom : T.card.cta.select
   return (
     <article className="flex min-h-[300px] flex-col justify-between border border-[#111111] bg-[#f3f3f3] p-5 md:p-6" data-testid={`plan-${row.id}`}>
@@ -51,8 +63,12 @@ function PlanCard({ row, onSelect }: { row: PartnerPlanRow; onSelect: (row: Part
           )}
         </div>
         <p className="font-[family-name:var(--font-brand)] text-[clamp(1.6rem,3vw,2.25rem)] leading-none tracking-[-0.03em] text-[#111111]">
-          {priceText(row)}
-          {!custom && <span className="ml-2 font-sans text-[12px] tracking-normal text-[#6b6b6b]">{T.card.perMonth}</span>}
+          {priceText(row, billing)}
+          {!custom && (
+            <span className="ml-2 font-sans text-[12px] tracking-normal text-[#6b6b6b]">
+              {billing === 'year' && isPaid ? T.card.perMonthYearly : T.card.perMonth}
+            </span>
+          )}
         </p>
       </div>
       <dl className="mt-8 space-y-3 font-sans text-[13px] font-medium text-[#111111]">
@@ -85,11 +101,13 @@ function PlanCard({ row, onSelect }: { row: PartnerPlanRow; onSelect: (row: Part
 
 export function PricingSection({ onBookCall }: { onBookCall?: (ctx?: LeadContext) => void }) {
   const [audience, setAudience] = useState<Audience>('people')
+  const [billing, setBilling] = useState<Billing>('month')
   const rows = PARTNER_PRICING.plans.filter((p) => p.audience === audience)
 
   const handleSelectPlan = (row: PartnerPlanRow) => {
-    const planLabel = `${partnersRu.tariffs.planNames[row.id]} (${T.audience[audience]})`
-    track('pricing_plan_clicked', { plan_id: row.id, audience })
+    const billingLabel = billing === 'year' ? `${T.billing.year} ${T.billing.yearDiscount}` : T.billing.month
+    const planLabel = `${partnersRu.tariffs.planNames[row.id]} (${T.audience[audience]} · ${billingLabel})`
+    track('pricing_plan_clicked', { plan_id: row.id, audience, billing })
     onBookCall?.({ source: 'booking', plan: planLabel })
   }
 
@@ -99,26 +117,50 @@ export function PricingSection({ onBookCall }: { onBookCall?: (ctx?: LeadContext
       <div className="relative z-10 mx-auto w-full max-w-[1200px] px-5 py-16 md:px-8 md:py-24">
         <h2 className="partners-title mx-auto mb-10 text-center">{T.title}</h2>
 
-        <div className="partners-switch mb-8" role="tablist" aria-label={T.switchLabel}>
-          {(['people', 'business'] as const).map((id) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={audience === id}
-              onClick={() => {
-                setAudience(id)
-                track('pricing_audience_switched', { audience: id })
-              }}
-            >
-              {T.audience[id]}
-            </button>
-          ))}
+        <div className="mb-8 flex flex-wrap items-center justify-center gap-3">
+          <div className="partners-switch" role="tablist" aria-label={T.switchLabel}>
+            {(['people', 'business'] as const).map((id) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={audience === id}
+                onClick={() => {
+                  setAudience(id)
+                  track('pricing_audience_switched', { audience: id })
+                }}
+              >
+                {T.audience[id]}
+              </button>
+            ))}
+          </div>
+
+          <div className="partners-switch" role="tablist" aria-label={T.billingLabel}>
+            {(['month', 'year'] as const).map((id) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={billing === id}
+                onClick={() => {
+                  setBilling(id)
+                  track('pricing_billing_switched', { billing: id })
+                }}
+              >
+                {T.billing[id]}
+                {id === 'year' && (
+                  <span className="ml-1.5 font-[family-name:var(--font-jetbrains)] text-[10px] opacity-80">
+                    {T.billing.yearDiscount}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="grid gap-3 md:grid-cols-3 md:gap-4">
           {rows.map((row) => (
-            <PlanCard key={row.id} row={row} onSelect={handleSelectPlan} />
+            <PlanCard key={row.id} row={row} billing={billing} onSelect={handleSelectPlan} />
           ))}
         </div>
 

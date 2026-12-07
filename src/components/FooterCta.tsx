@@ -45,7 +45,7 @@ export function FooterCta({ onBookCall: _onBookCall }: FooterCtaProps) {
       title: 'Разделы',
       links: [
         { href: '#problem', label: 'Проблема' },
-        { href: '#solution', label: 'Метод' },
+        { href: '/manifesto', label: 'Манифест' },
         { href: '#how-it-works', label: 'Примеры' },
         { href: '/partners', label: partnersRu.nav.label },
         { href: '#faq', label: 'FAQ' },
@@ -54,7 +54,7 @@ export function FooterCta({ onBookCall: _onBookCall }: FooterCtaProps) {
     {
       title: 'mimora',
       links: [
-        { href: '#ai-roaster', label: 'AI-прожарка' },
+        { href: '/roast', label: 'AI-прожарка' },
         { href: 'https://labs.mimora.io', label: 'mimora Labs', external: true },
         { href: 'https://zero.age.mimora.io', label: 'Zero Age', external: true },
       ],
