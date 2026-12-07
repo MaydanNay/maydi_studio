@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useState, type DragEvent, type ReactNode } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Loader2, X, Plus } from 'lucide-react'
-import { submitLead, type LeadContext } from '../lib/leads'
-import { RoastContactModal, hasRoastContact, markRoastContact } from './RoastContactModal'
+import { type LeadContext } from '../lib/leads'
+import { track } from '../lib/analytics'
 import { loadRoastSession, saveRoastSession } from '../lib/roastStorage'
 import { RoastResultModal } from './RoastResultModal'
 import { WordReveal, Reveal } from './MotionText'
@@ -504,7 +504,6 @@ export function AiRoaster({ onBookCall, modal = false, onClose }: AiRoasterProps
   const uid = useId()
   const inputId = `roast-input-${uid}`
   const fileId = `roast-file-${uid}`
-  const [contactOpen, setContactOpen] = useState(false)
   const [input, setInput] = useState('')
   const [attachedFile, setAttachedFile] = useState<File | null>(null)
   const [dragOver, setDragOver] = useState(false)
@@ -676,6 +675,10 @@ export function AiRoaster({ onBookCall, modal = false, onClose }: AiRoasterProps
         originalInput: trimmed || data.source,
         icp,
       })
+      track('roast_completed', {
+        mode: data.mode ?? 'standard',
+        objections_count: data.objections.length,
+      })
     } catch (err) {
       if (controller.signal.aborted) {
         setError(
@@ -697,37 +700,17 @@ export function AiRoaster({ onBookCall, modal = false, onClose }: AiRoasterProps
     }
   }
 
-  /** Перед первым запуском спрашиваем, куда отправить результат; дальше без вопросов. */
+  /** Запускаем AI-прожарку сразу без барьера; контакт просим после показа первого возражения. */
   const handleRoast = async () => {
     const trimmed = input.trim()
     if (!trimmed && !attachedFile) {
       setError('error // empty_input: введите URL / оффер или прикрепите фото')
       return
     }
-    if (!hasRoastContact()) {
-      setError(null)
-      setContactOpen(true)
-      return
-    }
-    await runRoast()
-  }
-
-  const handleContactSubmit = async (name: string, contact: string) => {
-    try {
-      await submitLead({
-        name,
-        contact,
-        source: 'ai_roaster',
-        roast_source: input.trim() || (attachedFile ? `[creative] ${attachedFile.name}` : undefined),
-        niche: niche.trim() || undefined,
-        buyer_role: buyerRole || undefined,
-      })
-    } catch (err) {
-      // Заявка не дошла, но прожарку не блокируем.
-      console.warn('roast lead persist failed', err)
-    }
-    markRoastContact()
-    setContactOpen(false)
+    track('roast_started', {
+      input_type: attachedFile ? 'image' : looksLikeUrl(trimmed) ? 'url' : 'copy',
+      has_icp: Boolean(niche.trim() || buyerRole || avgCheck.trim()),
+    })
     await runRoast()
   }
 
@@ -974,21 +957,8 @@ export function AiRoaster({ onBookCall, modal = false, onClose }: AiRoasterProps
     </section>
   )
 
-  const contactModal = (
-    <RoastContactModal
-      open={contactOpen}
-      onClose={() => setContactOpen(false)}
-      onSubmit={handleContactSubmit}
-    />
-  )
-
   if (!modal) {
-    return (
-      <>
-        {section}
-        {contactModal}
-      </>
-    )
+    return section
   }
 
   return (
@@ -1009,7 +979,6 @@ export function AiRoaster({ onBookCall, modal = false, onClose }: AiRoasterProps
           <X size={14} strokeWidth={1.5} />
         </button>
         {section}
-        {contactModal}
       </div>
     </div>
   )

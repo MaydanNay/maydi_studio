@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { X, Loader2 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { captureLead, type LeadContext } from '../lib/leads'
+import { track } from '../lib/analytics'
 import { SiteLink } from './SiteLink'
 import { Brandify } from './Brand'
 import { motionEase } from './MotionText'
@@ -34,6 +35,7 @@ export function LeadModal({ open, onClose, context }: LeadModalProps) {
   }, [open])
 
   const fromRoast = context?.source === 'ai_roaster'
+  const selectedPlan = context?.plan
 
   return (
     <AnimatePresence>
@@ -64,7 +66,7 @@ export function LeadModal({ open, onClose, context }: LeadModalProps) {
             <div className="relative z-10 px-5 py-7 md:px-8 md:py-9">
               <div className="mb-8 flex items-start justify-between gap-6">
                 <p className="font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.2em] text-[#6b6b6b]">
-                  {fromRoast ? 'Post-Roast · Strategic Call' : 'Strategic Call'}
+                  {fromRoast ? 'Post-Roast · Strategic Call' : selectedPlan ? `Тариф · ${selectedPlan}` : 'Strategic Call'}
                 </p>
                 <button
                   type="button"
@@ -82,7 +84,9 @@ export function LeadModal({ open, onClose, context }: LeadModalProps) {
               >
                 {fromRoast
                   ? 'Разберём эти возражения на созвоне'
-                  : 'Забронировать стратегический разбор'}
+                  : selectedPlan
+                    ? `Подключить тариф ${selectedPlan}`
+                    : 'Забронировать стратегический разбор'}
               </h2>
               <p className="mb-8 max-w-[34rem] font-sans text-[12px] font-medium uppercase leading-[1.7] tracking-[0.06em] text-[#111111] md:text-[13px]">
                 <Brandify text={fromRoast
@@ -128,8 +132,16 @@ export function LeadModal({ open, onClose, context }: LeadModalProps) {
                     objection_titles: context?.objectionTitles,
                     niche: context?.niche,
                     buyer_role: context?.buyerRole,
+                    plan: context?.plan,
                   })
-                    .then(() => onClose())
+                    .then(() => {
+                      track('lead_submitted', {
+                        source: context?.source || 'booking',
+                        plan: context?.plan,
+                        niche: context?.niche,
+                      })
+                      onClose()
+                    })
                     .catch(() => {
                       setError('Не удалось отправить. Напишите напрямую в Telegram.')
                     })

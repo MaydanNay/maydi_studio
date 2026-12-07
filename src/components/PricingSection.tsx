@@ -11,6 +11,8 @@ import {
   type PartnerPlanRow,
 } from '../lib/partnerPricing'
 import { appHref, navigate } from '../lib/nav'
+import { track } from '../lib/analytics'
+import type { LeadContext } from '../lib/leads'
 import './partners/partners.css'
 
 export const PARTNERS_LIST_PATH = '/partners/list'
@@ -28,8 +30,9 @@ function priceText(row: PartnerPlanRow): string {
   return formatTenge(publicPrice(row.retail))
 }
 
-function PlanCard({ row }: { row: PartnerPlanRow }) {
+function PlanCard({ row, onSelect }: { row: PartnerPlanRow; onSelect: (row: PartnerPlanRow) => void }) {
   const custom = row.id === 'custom'
+  const ctaLabel = row.id === 'free' ? T.card.cta.free : custom ? T.card.cta.custom : T.card.cta.select
   return (
     <article className="flex min-h-[300px] flex-col justify-between border border-[#111111] bg-[#f3f3f3] p-5 md:p-6" data-testid={`plan-${row.id}`}>
       <div>
@@ -65,13 +68,30 @@ function PlanCard({ row }: { row: PartnerPlanRow }) {
           </div>
         ))}
       </dl>
+      <button
+        type="button"
+        onClick={() => onSelect(row)}
+        className={`mt-6 w-full border border-[#111111] px-4 py-3 font-sans text-[12px] font-medium uppercase tracking-[0.08em] transition-colors ${
+          row.id === 'pro'
+            ? 'bg-[#111111] text-[#f2f2f2] hover:opacity-85'
+            : 'bg-transparent text-[#111111] hover:bg-[#111111] hover:text-[#f2f2f2]'
+        }`}
+      >
+        {ctaLabel}
+      </button>
     </article>
   )
 }
 
-export function PricingSection() {
+export function PricingSection({ onBookCall }: { onBookCall?: (ctx?: LeadContext) => void }) {
   const [audience, setAudience] = useState<Audience>('people')
   const rows = PARTNER_PRICING.plans.filter((p) => p.audience === audience)
+
+  const handleSelectPlan = (row: PartnerPlanRow) => {
+    const planLabel = `${partnersRu.tariffs.planNames[row.id]} (${T.audience[audience]})`
+    track('pricing_plan_clicked', { plan_id: row.id, audience })
+    onBookCall?.({ source: 'booking', plan: planLabel })
+  }
 
   return (
     <section id="pricing" className="section-shell partners-page relative">
@@ -81,7 +101,16 @@ export function PricingSection() {
 
         <div className="partners-switch mb-8" role="tablist" aria-label={T.switchLabel}>
           {(['people', 'business'] as const).map((id) => (
-            <button key={id} type="button" role="tab" aria-selected={audience === id} onClick={() => setAudience(id)}>
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={audience === id}
+              onClick={() => {
+                setAudience(id)
+                track('pricing_audience_switched', { audience: id })
+              }}
+            >
               {T.audience[id]}
             </button>
           ))}
@@ -89,7 +118,7 @@ export function PricingSection() {
 
         <div className="grid gap-3 md:grid-cols-3 md:gap-4">
           {rows.map((row) => (
-            <PlanCard key={row.id} row={row} />
+            <PlanCard key={row.id} row={row} onSelect={handleSelectPlan} />
           ))}
         </div>
 

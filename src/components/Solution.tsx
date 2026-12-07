@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
 import { solutionTabs } from '../i18n/solutionTabs.ru'
+import { track } from '../lib/analytics'
 import { LineReveal, staggerContainer, staggerItem, motionViewport } from './MotionText'
 
 const hubCards = [
@@ -104,7 +105,10 @@ export function Solution() {
                 type="button"
                 role="tab"
                 aria-selected={tab.id === t.id}
-                onClick={() => setActive(t.id)}
+                onClick={() => {
+                  setActive(t.id)
+                  track('solution_tab_selected', { tab_id: t.id })
+                }}
                 className={`border border-[#111111] px-4 py-2.5 font-sans text-[11px] font-medium uppercase tracking-[0.08em] transition-colors md:text-[12px] ${
                   tab.id === t.id ? 'bg-[#111111] text-[#f2f2f2]' : 'bg-transparent text-[#111111] hover:bg-[#111111]/8'
                 }`}

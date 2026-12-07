@@ -1,7 +1,7 @@
 /**
- * События аналитики страницы /partners. Отправляются только после согласия на cookies («Accept all»):
- * состояние берётся из window.mimoraConsent (его ставит баннер cookies, см. lib/cookieConsent.ts на главной).
- * Своего счётчика здесь нет: событие уходит в dataLayer и в window.mimoraTrack, если их подключили.
+ * События аналитики сайта.
+ * Если подключён баннер cookies (window.mimoraConsent), отправляются только после согласия на analytics.
+ * Если баннер не используется, события пушатся в window.dataLayer и window.mimoraTrack.
  */
 declare global {
   interface Window {
@@ -12,14 +12,17 @@ declare global {
 }
 
 export function analyticsAllowed(): boolean {
-  return typeof window !== 'undefined' && window.mimoraConsent?.analytics === true
+  if (typeof window === 'undefined') return false
+  if (window.mimoraConsent) return window.mimoraConsent.analytics === true
+  return true
 }
 
 export function track(event: string, props: Record<string, unknown> = {}): boolean {
   if (!analyticsAllowed()) return false
   try {
     window.mimoraTrack?.(event, props)
-    if (Array.isArray(window.dataLayer)) window.dataLayer.push({ event, ...props })
+    window.dataLayer = window.dataLayer ?? []
+    window.dataLayer.push({ event, ...props })
   } catch {
     /* аналитика не должна ломать страницу */
   }

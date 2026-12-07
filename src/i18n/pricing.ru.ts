@@ -14,6 +14,11 @@ export const pricingRu = {
     contract: 'по договору',
     agencyBadge: 'Для тех, кто тестирует много',
     popularBadge: 'Часто берут',
+    cta: {
+      free: 'Попробовать бесплатно',
+      select: 'Выбрать тариф',
+      custom: 'Обсудить условия',
+    },
   },
   topup:
     'Докупка кредитов вне тарифа: {CREDIT_RETAIL} за кредит.',

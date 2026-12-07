@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, Download, Copy, Check, Loader2 } from 'lucide-react'
 import { captureLead, type LeadContext } from '../lib/leads'
+import { track } from '../lib/analytics'
+import { hasRoastContact, markRoastContact } from './RoastContactModal'
 import type { RoastResult } from '../lib/roastStorage'
 
 export type { RoastObjection, RoastResult } from '../lib/roastStorage'
@@ -37,6 +39,7 @@ export function RoastResultModal({
   const [leadSubmitting, setLeadSubmitting] = useState(false)
   const [leadDone, setLeadDone] = useState(false)
   const [leadError, setLeadError] = useState<string | null>(null)
+  const [unlocked, setUnlocked] = useState(() => hasRoastContact())
 
   useEffect(() => {
     if (!open) return
@@ -58,6 +61,7 @@ export function RoastResultModal({
     setLeadName('')
     setLeadContact('')
     setLeadEmail('')
+    setUnlocked(hasRoastContact())
   }, [open, result])
 
   if (!result) return null
@@ -95,7 +99,10 @@ export function RoastResultModal({
         niche,
         buyer_role: buyerRole,
       })
+      markRoastContact()
+      setUnlocked(true)
       setLeadDone(true)
+      track('lead_submitted', { source: 'ai_roaster', niche })
       // TODO: здесь нужно запустить фоновый расширенный AI-анализ (endpoint + задержка отправки email- уточнить у команды)
     } catch {
       setLeadError('Не удалось отправить. Откройте форму разбора или напишите в Telegram.')
@@ -154,58 +161,69 @@ export function RoastResultModal({
             <div className="grid min-h-0 flex-1 lg:grid-cols-[1.4fr_0.85fr]">
               {/* Left: objections */}
               <div className="min-h-0 space-y-3 overflow-y-auto border-b border-zinc-800 px-5 py-5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:px-6 lg:border-b-0 lg:border-r lg:border-zinc-800">
-                {result.objections.map((obj, i) => (
-                  <motion.div
-                    key={obj.id}
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.06 }}
-                    className="border border-zinc-800 bg-zinc-950 p-4"
-                  >
-                    <div className="mb-2 flex flex-wrap items-center gap-3">
-                      <span className="font-mono text-xs text-zinc-500">{obj.id}</span>
-                      <span className="border border-zinc-700 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-zinc-400">
-                        {obj.severity}
-                      </span>
-                      <h3 className="text-sm font-medium text-zinc-50">{obj.title}</h3>
-                    </div>
-                    <p className="text-sm leading-relaxed text-zinc-400">{obj.detail}</p>
-                  </motion.div>
-                ))}
+                {result.objections.map((obj, i) => {
+                  const locked = !unlocked && i > 0
+                  return (
+                    <motion.div
+                      key={obj.id}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: i * 0.06 }}
+                      className="border border-zinc-800 bg-zinc-950 p-4"
+                    >
+                      <div className="mb-2 flex flex-wrap items-center gap-3">
+                        <span className="font-mono text-xs text-zinc-500">{obj.id}</span>
+                        <span className="border border-zinc-700 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+                          {obj.severity}
+                        </span>
+                        <h3 className="text-sm font-medium text-zinc-50">{obj.title}</h3>
+                      </div>
+                      {locked ? (
+                        <p className="font-mono text-xs text-zinc-500">
+                          Детали и рекомендации скрыты — оставьте контакт справа, чтобы открыть полный разбор.
+                        </p>
+                      ) : (
+                        <p className="text-sm leading-relaxed text-zinc-400">{obj.detail}</p>
+                      )}
+                    </motion.div>
+                  )
+                })}
 
-                <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap">
-                  <button
-                    type="button"
-                    onClick={onDownload}
-                    className="inline-flex flex-col items-start justify-center gap-0.5 border border-zinc-700 bg-transparent px-4 py-3 text-sm font-medium text-zinc-50 transition-colors hover:border-zinc-500 hover:bg-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#1D1D1D]"
-                  >
-                    {downloadSaved ? (
-                      <span className="flex items-center gap-2"><Check size={16} className="shrink-0" />✓ Сохранено</span>
-                    ) : (
-                      <>
-                        <span className="flex items-center gap-2"><Download size={16} className="shrink-0" />Скачать AI-Аудит (.MD)</span>
-                        <span className="mt-0.5 font-mono text-[10px] font-normal text-zinc-500">открывается в браузере или любом текстовом редакторе</span>
-                      </>
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onCopy}
-                    className="inline-flex items-center justify-center gap-2 border border-zinc-700 bg-transparent px-4 py-3 text-sm font-medium text-zinc-50 transition-colors hover:border-zinc-500 hover:bg-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#1D1D1D]"
-                  >
-                    {copySaved ? (
-                      <>
-                        <Check size={16} className="shrink-0" />
-                        ✓ Скопировано
-                      </>
-                    ) : (
-                      <>
-                        <Copy size={16} className="shrink-0" />
-                        Скопировать отчёт
-                      </>
-                    )}
-                  </button>
-                </div>
+                {unlocked && (
+                  <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap">
+                    <button
+                      type="button"
+                      onClick={onDownload}
+                      className="inline-flex flex-col items-start justify-center gap-0.5 border border-zinc-700 bg-transparent px-4 py-3 text-sm font-medium text-zinc-50 transition-colors hover:border-zinc-500 hover:bg-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#1D1D1D]"
+                    >
+                      {downloadSaved ? (
+                        <span className="flex items-center gap-2"><Check size={16} className="shrink-0" />✓ Сохранено</span>
+                      ) : (
+                        <>
+                          <span className="flex items-center gap-2"><Download size={16} className="shrink-0" />Скачать AI-Аудит (.MD)</span>
+                          <span className="mt-0.5 font-mono text-[10px] font-normal text-zinc-500">открывается в браузере или любом текстовом редакторе</span>
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={onCopy}
+                      className="inline-flex items-center justify-center gap-2 border border-zinc-700 bg-transparent px-4 py-3 text-sm font-medium text-zinc-50 transition-colors hover:border-zinc-500 hover:bg-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#1D1D1D]"
+                    >
+                      {copySaved ? (
+                        <>
+                          <Check size={16} className="shrink-0" />
+                          ✓ Скопировано
+                        </>
+                      ) : (
+                        <>
+                          <Copy size={16} className="shrink-0" />
+                          Скопировать отчёт
+                        </>
+                      )}
+                    </button>
+                  </div>
+                )}
               </div>
 
               {/* Right: lead panel */}
@@ -214,11 +232,12 @@ export function RoastResultModal({
                   next_step // устранить возражения
                 </p>
                 <h3 className="mb-3 text-base font-semibold tracking-tight text-zinc-50">
-                  Разбор по вашему аудиту
+                  {unlocked ? 'Разбор по вашему аудиту' : 'Открыть все возражения и скачать отчёт'}
                 </h3>
                 <p className="mb-6 text-sm leading-relaxed text-zinc-400">
-                  Оставьте контакт- бесплатно разберём эти возражения на 15-минутном созвоне с фаундерами.
-                  {' '}Плюс пришлём на почту расширенный AI-разбор вашего сайта.
+                  {unlocked
+                    ? 'Оставьте контакт — бесплатно разберём эти возражения на 15-минутном созвоне с фаундерами. Плюс пришлём на почту расширенный AI-разбор вашего сайта.'
+                    : 'Оставьте контакт — сразу откроем все возражения и скачивание .MD-отчёта, а также поможем с правками на 15-минутном созвоне.'}
                 </p>
 
                 {leadDone ? (
@@ -249,7 +268,7 @@ export function RoastResultModal({
                       value={leadEmail}
                       onChange={(e) => setLeadEmail(e.target.value)}
                       disabled={leadSubmitting}
-                      placeholder="Email- пришлём расширенный AI-разбор (необязательно)"
+                      placeholder="Email — пришлём расширенный AI-разбор (необязательно)"
                       className="w-full border border-zinc-700 bg-[#1D1D1D] px-3 py-3 font-mono text-sm text-zinc-50 placeholder:text-zinc-600 focus:border-zinc-500 focus:outline-none disabled:opacity-60"
                     />
                     {leadError && (

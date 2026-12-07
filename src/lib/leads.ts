@@ -7,6 +7,7 @@ export type LeadContext = {
   niche?: string
   buyerRole?: string
   email?: string
+  plan?: string
 }
 
 export type LeadPayload = {
@@ -19,6 +20,7 @@ export type LeadPayload = {
   objection_titles?: string[]
   niche?: string
   buyer_role?: string
+  plan?: string
   /** Заявка партнёра: «с какими бизнесами работаете» и режим страницы. */
   note?: string
   partner_mode?: 'referral' | 'resale' | 'both'
@@ -44,6 +46,7 @@ export function buildTelegramLeadMessage(payload: LeadPayload): string {
   if (payload.source === 'ai_roaster') {
     lines.push('Источник: AI-прожарка')
   }
+  if (payload.plan) lines.push(`Тариф: ${payload.plan}`)
   if (payload.roast_source) {
     lines.push(`Оффер: ${payload.roast_source}`)
   }

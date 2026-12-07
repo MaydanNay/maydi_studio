@@ -9,6 +9,7 @@ import { Faq } from './components/Faq'
 import { FooterCta } from './components/FooterCta'
 import { LeadModal } from './components/LeadModal'
 import type { LeadContext } from './lib/leads'
+import { track } from './lib/analytics'
 import { PartnersPage } from './components/partners/PartnersPage'
 import { PartnersMaterialsPage } from './components/partners/PartnersMaterialsPage'
 import { PartnersListPage } from './components/partners/PartnersListPage'
@@ -43,8 +44,10 @@ export default function App() {
   const [leadContext, setLeadContext] = useState<LeadContext | null>(null)
 
   const openModal = useCallback((ctx?: LeadContext) => {
-    setLeadContext(ctx ?? { source: 'booking' })
+    const nextCtx = ctx ?? { source: 'booking' }
+    setLeadContext(nextCtx)
     setModalOpen(true)
+    track('lead_modal_opened', { source: nextCtx.source ?? 'booking', plan: nextCtx.plan })
   }, [])
 
   const closeModal = useCallback(() => {
@@ -56,8 +59,35 @@ export default function App() {
     if (isRetiredPublicPath(path)) navigate('/')
   }, [path])
 
-  // canonical и og:url по текущему адресу: статически в index.html их нет, иначе все страницы указывали бы на главную.
+  // canonical, title, description и og:url по текущему маршруту.
   useEffect(() => {
+    const metaByPath: { title: string; description: string } = isPartnersList
+      ? {
+          title: 'Официальные партнёры mimora — фрилансеры и агентства',
+          description: 'Фрилансеры и агентства, которые подключают к mimora и помогают с запуском.',
+        }
+      : isPartnersMaterials
+        ? {
+            title: 'Материалы для партнёров mimora',
+            description: 'Аргументы, расчёты и ответы на возражения для партнёров mimora.',
+          }
+        : partnerProfileId !== null
+          ? {
+              title: 'Партнёр mimora — официальный представитель',
+              description: 'Профиль официального партнёра платформы mimora.',
+            }
+          : isPartners
+            ? {
+                title: 'Партнёрская программа mimora — реферал и перепродажа',
+                description: 'Зарабатывайте до 50% с первого платежа и 30% ежемесячно или перепродавайте тарифы mimora.',
+              }
+            : {
+                title: 'mimora — тестирование офферов, рекламы и сайтов на AI-аудитории',
+                description:
+                  'Synthetic Audience Intelligence: тестируйте офферы, рекламу, сайты и цены на AI-аудитории до запуска. Проверяйте 100–200 гипотез вместо 20–30.',
+              }
+    document.title = metaByPath.title
+
     const url = `${window.location.origin}${path === '/' ? '/' : path}`
     const setLink = (rel: string, href: string) => {
       let el = document.head.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`)
@@ -79,8 +109,11 @@ export default function App() {
     }
     setLink('canonical', url)
     setMeta('property', 'og:url', url)
+    setMeta('name', 'description', metaByPath.description)
+    setMeta('property', 'og:title', metaByPath.title)
+    setMeta('property', 'og:description', metaByPath.description)
     setMeta('name', 'robots', path === '/admin' ? 'noindex, nofollow' : 'index, follow')
-  }, [path])
+  }, [path, isPartners, isPartnersList, isPartnersMaterials, partnerProfileId])
 
   useEffect(() => {
     if (!isHome || !window.location.hash) {
@@ -137,7 +170,7 @@ export default function App() {
           />
           <Problem />
           <Solution />
-          <PricingSection />
+          <PricingSection onBookCall={openModal} />
           <Suspense fallback={null}>
             <AiRoaster onBookCall={openModal} />
           </Suspense>
