@@ -17,7 +17,7 @@ export const partnersRu = {
     subtitle:
       'Клиенты проверяют оффер, рекламу, гипотезы за минуты, до запуска. Вы зарабатываете от {REFERRAL_PCT} с их подписки.',
     ctaApply: 'Хочу зарабатывать',
-    ctaCalc: 'Посчитать доход',
+    ctaCalc: 'Сколько я заработаю',
     facts: [
       '{REFERRAL_PCT} с платежей клиента первые {REFERRAL_MONTHS} месяцев',
       '− {DISCOUNT_PCT} на тариф при перепродаже',
