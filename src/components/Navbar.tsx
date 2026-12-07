@@ -22,7 +22,7 @@ const navLinkClass =
 const navBtnClass =
   'site-header__nav-cta shrink-0 border border-white font-[family-name:var(--font-brand)] text-xs font-medium tracking-tight text-white'
 
-function SiteLogo() {
+function SiteLogo({ label }: { label: string }) {
   return (
     <a
       href={appHref('/')}
@@ -30,10 +30,10 @@ function SiteLogo() {
         e.preventDefault()
         navigate('/')
       }}
-      className="site-header__logo pointer-events-auto absolute left-1/2 top-1/2 inline-flex -translate-x-1/2 -translate-y-1/2 items-center font-[family-name:var(--font-brand)] text-sm font-semibold leading-none tracking-[-0.03em] text-white sm:text-base"
+      className="site-header__logo pointer-events-auto absolute left-1/2 top-1/2 inline-flex -translate-x-1/2 -translate-y-1/2 items-center font-[family-name:var(--font-brand)] text-sm font-semibold leading-none tracking-[-0.03em] text-white transition-opacity duration-300 sm:text-base"
       aria-label="mimora"
     >
-      mimora
+      {label}
     </a>
   )
 }
@@ -41,12 +41,16 @@ function SiteLogo() {
 export function Navbar({ onOpenRoast }: NavbarProps) {
   const path = usePath()
   const [scrolled, setScrolled] = useState(false)
+  const [pastHero, setPastHero] = useState(false)
   const [open, setOpen] = useState(false)
   const isHome = path === '/'
   const isHeroPage = isHome
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 48)
+    const onScroll = () => {
+      setScrolled(window.scrollY > 48)
+      setPastHero(window.scrollY > Math.max(320, window.innerHeight * 0.75))
+    }
     onScroll()
     // App scrolls to top on route change after this effect - resync next frames
     const a = requestAnimationFrame(onScroll)
@@ -168,7 +172,7 @@ export function Navbar({ onOpenRoast }: NavbarProps) {
             </div>
           </div>
 
-          <SiteLogo />
+          <SiteLogo label={isHeroPage && !pastHero && !open ? 'AI-люди' : 'mimora'} />
 
           <div className="flex flex-1 justify-end lg:hidden" aria-hidden />
         </nav>
