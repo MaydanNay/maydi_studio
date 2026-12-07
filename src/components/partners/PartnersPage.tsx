@@ -353,7 +353,7 @@ export function PartnersPage() {
         <p className="partners-body mx-auto mt-8 max-w-[72ch] text-center text-[12px]">{T.calc.fine}</p>
       </Section>
 
-      <Section id="partner-materials" title={T.materials.title} lead={T.materials.lead} tone="alt">
+      <Section id="partner-materials" title={T.materials.title} tone="alt">
         <div className="grid gap-4 md:grid-cols-2">
           {T.materials.cards.map((c) => (
             <a
