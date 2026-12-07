@@ -59,16 +59,16 @@ export const partnersRu = {
     },
   },
   tariffs: {
-    title: 'Тарифы: по сколько продавать',
+    title: 'Тарифы, которые вы продаёте',
     headers: {
       plan: 'Тариф',
       credits: 'Кредитов в месяц',
-      price: 'Цена, ₸/мес',
-      resellerPrice: 'Цена при перепродаже (−{DISCOUNT_PCT}), ₸/мес',
+      price: 'Цена',
+      resellerPrice: 'Цена при перепродаже (−{DISCOUNT_PCT})',
     },
     audienceSwitch: { label: 'Для кого тарифы', people: 'Для частных лиц', business: 'Для бизнеса' },
     planNames: { free: 'Free', solo: 'Solo', pro: 'Pro', team: 'Team', agency: 'Agency', custom: 'Индивидуальный' },
-    cells: { contract: 'по договору', none: 'нельзя', dash: '—', from: 'от' },
+    cells: { contract: 'по договору', none: 'нельзя', dash: '—', from: 'от', perMonth: '₸/мес' },
     note: 'Докупка кредитов вне тарифа: {CREDIT_RETAIL} за кредит, при перепродаже {CREDIT_RESELLER}, минимум {CREDIT_MIN} кредитов. По подписке кредит дешевле: {SUB_CREDIT_RANGE}. Кредиты подписки сгорают в конце месяца, докупленные живут 12 месяцев. Цены ориентировочные, для пилота.',
   },
   launches: {

@@ -182,14 +182,17 @@ export function AudienceSwitch({ audience, onChange }: { audience: Audience; onC
 }
 
 function priceCells(row: (typeof PARTNER_PRICING.plans)[number]) {
+  const unit = `\u00A0${T.tariffs.cells.perMonth}`
   const isFree = row.id === 'free'
   const isCustom = row.id === 'custom'
-  const price = isCustom ? `${T.tariffs.cells.from} ${formatNumber(PARTNER_PRICING.custom.minPrice)}` : planCell(row.retail)
+  const price = isCustom
+    ? `${T.tariffs.cells.from} ${formatNumber(PARTNER_PRICING.custom.minPrice)}${unit}`
+    : `${planCell(row.retail)}${unit}`
   const reseller = isFree
     ? T.tariffs.cells.dash
     : isCustom
       ? T.tariffs.cells.contract
-      : formatNumber(resellerPrice(row.id as PartnerPlanId))
+      : `${formatNumber(resellerPrice(row.id as PartnerPlanId))}${unit}`
   return { price, reseller }
 }
 
