@@ -137,20 +137,25 @@ export function Navbar({ onOpenRoast }: NavbarProps) {
             </div>
 
             <div className="col-span-2 grid grid-cols-2">
-              <div className="flex items-center gap-8 pl-10 md:gap-11 md:pl-14">
-                {links.slice(3, 5).map((l) => (
-                  <SiteLink
-                    key={l.href}
-                    hit="nav"
-                    href={hrefFor(l.href)}
-                    label={l.label}
-                    onClick={(e) => onNavClick(e, l.href)}
-                    className={navLinkClass}
-                    tabIndex={showNav ? 0 : -1}
-                  />
-                ))}
+              <div className="flex items-center justify-end pr-5 md:pr-6">
+                <SiteLink
+                  hit="nav"
+                  href={hrefFor(links[3].href)}
+                  label={links[3].label}
+                  onClick={(e) => onNavClick(e, links[3].href)}
+                  className={navLinkClass}
+                  tabIndex={showNav ? 0 : -1}
+                />
               </div>
-              <div className="flex items-center justify-end gap-5 pl-5 md:gap-6 md:pl-6">
+              <div className="flex items-center justify-between gap-5 md:gap-6">
+                <SiteLink
+                  hit="nav"
+                  href={hrefFor(links[4].href)}
+                  label={links[4].label}
+                  onClick={(e) => onNavClick(e, links[4].href)}
+                  className={navLinkClass}
+                  tabIndex={showNav ? 0 : -1}
+                />
                 <SiteButton
                   hit="none"
                   className={`${navBtnClass} ml-1 hidden sm:inline-flex md:ml-2`}
