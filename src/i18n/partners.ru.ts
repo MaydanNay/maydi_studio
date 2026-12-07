@@ -65,6 +65,7 @@ export const partnersRu = {
       credits: 'Кредитов в месяц',
       price: 'Цена',
       resellerPrice: 'Цена при перепродаже (−{DISCOUNT_PCT})',
+      share: 'Ваша доля при розничной цене',
     },
     audienceSwitch: { label: 'Для кого тарифы', people: 'Для частных лиц', business: 'Для бизнеса' },
     planNames: { free: 'Free', solo: 'Solo', pro: 'Pro', team: 'Team', agency: 'Agency', custom: 'Индивидуальный' },

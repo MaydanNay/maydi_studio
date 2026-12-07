@@ -193,7 +193,13 @@ function priceCells(row: (typeof PARTNER_PRICING.plans)[number]) {
     : isCustom
       ? T.tariffs.cells.contract
       : `${formatNumber(resellerPrice(row.id as PartnerPlanId))}${unit}`
-  return { price, reseller }
+  const share =
+    isFree || isCustom
+      ? isFree
+        ? T.tariffs.cells.dash
+        : T.tariffs.cells.contract
+      : `${formatNumber(PARTNER_PRICING.retail[row.id as PartnerPlanId] - resellerPrice(row.id as PartnerPlanId))}${unit}`
+  return { price, reseller, share }
 }
 
 /** Блок 1: тарифы и по сколько продавать. */
@@ -208,17 +214,19 @@ function TariffTable({ audience }: { audience: Audience }) {
             <th>{H.credits}</th>
             <th>{H.price}</th>
             <th>{tpl(H.resellerPrice)}</th>
+            <th>{H.share}</th>
           </tr>
         </thead>
         <tbody>
           {PARTNER_PRICING.plans.filter((row) => row.audience === audience).map((row) => {
-            const { price, reseller } = priceCells(row)
+            const { price, reseller, share } = priceCells(row)
             return (
               <tr key={row.id}>
                 <td>{T.tariffs.planNames[row.id]}</td>
                 <td>{planCell(row.credits)}</td>
                 <td>{price}</td>
                 <td>{reseller}</td>
+                <td>{share}</td>
               </tr>
             )
           })}

@@ -134,3 +134,10 @@ test('тесты рекламы на 10 и 100 людей по кредитам 
     }
   }
 })
+
+test('доля при розничной цене = розница минус партнёрская цена = доля реферала со 2-го месяца', () => {
+  for (const id of ['solo', 'pro', 'team', 'agency'] as const) {
+    const share = PARTNER_PRICING.retail[id] - resellerPrice(id)
+    assert.equal(share, roundTo10(PARTNER_PRICING.retail[id] * PARTNER_PRICING.REFERRAL_SHARE), id)
+  }
+})
