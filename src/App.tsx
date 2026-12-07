@@ -6,6 +6,7 @@ import { Hero } from './components/Hero'
 import { Problem } from './components/Problem'
 import { Solution } from './components/Solution'
 import { Faq } from './components/Faq'
+import { MissionStatement } from './components/MissionStatement'
 import { FooterCta } from './components/FooterCta'
 import { LeadModal } from './components/LeadModal'
 import type { LeadContext } from './lib/leads'
@@ -15,6 +16,7 @@ import { PartnersMaterialsPage } from './components/partners/PartnersMaterialsPa
 import { PartnersListPage } from './components/partners/PartnersListPage'
 import { PartnerProfilePage } from './components/partners/PartnerProfilePage'
 import { PricingSection } from './components/PricingSection'
+import { ComparisonSection } from './components/ComparisonSection'
 import { navigate, usePath } from './lib/nav'
 
 const AdminPanel = lazy(() =>
@@ -170,11 +172,13 @@ export default function App() {
           />
           <Problem />
           <Solution />
+          <ComparisonSection />
           <PricingSection onBookCall={openModal} />
           <Suspense fallback={null}>
             <AiRoaster onBookCall={openModal} />
           </Suspense>
           <Faq />
+          <MissionStatement />
             </>
           )}
           <FooterCta onBookCall={() => openModal({ source: 'footer' })} />

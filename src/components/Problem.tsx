@@ -20,7 +20,28 @@ export function Problem() {
         </FadeUp>
 
         <h2 className="w-full overflow-visible px-5 md:px-8">
-          <div className="problem-copy-grid grid grid-cols-[minmax(0,1fr)_minmax(11.5rem,17rem)_minmax(0,1fr)] grid-rows-[auto_auto_auto] gap-x-3 gap-y-0 overflow-visible sm:gap-x-5 md:gap-x-8">
+          <div className="flex flex-col gap-1 md:hidden">
+            <LineReveal delay={0.05} className="font-sans text-[clamp(1.75rem,8.4vw,2.75rem)] font-medium uppercase leading-[1.02] tracking-[0.03em] text-[#111111]">
+              Классический запуск
+            </LineReveal>
+            <LineReveal delay={0.14} className="font-sans text-[clamp(1.75rem,8.4vw,2.75rem)] font-medium uppercase leading-[1.02] tracking-[0.03em] text-[#111111]">
+              сжигает бюджет
+            </LineReveal>
+            <LineReveal delay={0.22} className="font-sans text-[clamp(1.75rem,8.4vw,2.75rem)] font-medium uppercase leading-[1.02] tracking-[0.03em] text-[#111111]">
+              до первой заявки
+            </LineReveal>
+            <FadeUp
+              delay={0.3}
+              y={10}
+              className="mt-6 flex flex-col gap-2 text-left font-sans text-[14px] font-medium leading-[1.5] tracking-[0.01em] text-[#111111]/85"
+            >
+              <span>Решения принимаются вслепую.</span>
+              <span>Проверка на рынке — недели.</span>
+              <span>Реакция людей — постфактум.</span>
+            </FadeUp>
+          </div>
+
+          <div className="problem-copy-grid hidden overflow-visible md:grid md:grid-cols-[minmax(0,1fr)_minmax(11.5rem,17rem)_minmax(0,1fr)] md:grid-rows-[auto_auto_auto] md:gap-x-8 md:gap-y-0">
             <LineReveal delay={0.05} className={`${headline} col-start-1 row-start-1`}>
               Классический
             </LineReveal>
