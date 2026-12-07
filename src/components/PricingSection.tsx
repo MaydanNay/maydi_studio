@@ -6,9 +6,7 @@ import {
   adTestsFor,
   formatNumber,
   formatTenge,
-  partnerTokens,
   publicPrice,
-  subscriptionCreditRange,
   tpl,
   type PartnerPlanRow,
 } from '../lib/partnerPricing'
@@ -71,12 +69,6 @@ function PlanCard({ row }: { row: PartnerPlanRow }) {
   )
 }
 
-const PUBLIC_RANGE = subscriptionCreditRange(true)
-const topupTokens = {
-  ...partnerTokens(),
-  SUB_CREDIT_RANGE: `${PUBLIC_RANGE.min.toString().replace('.', ',')}–${PUBLIC_RANGE.max.toString().replace('.', ',')}\u00A0₸`,
-}
-
 export function PricingSection() {
   const [audience, setAudience] = useState<Audience>('people')
   const rows = PARTNER_PRICING.plans.filter((p) => p.audience === audience)
@@ -101,7 +93,7 @@ export function PricingSection() {
           ))}
         </div>
 
-        <p className="partners-body mx-auto mt-6 max-w-[1040px] text-center text-[13px]">{tpl(T.topup, topupTokens)}</p>
+        <p className="partners-body mx-auto mt-6 max-w-[1040px] text-center text-[13px]">{tpl(T.topup)}</p>
 
         <div className="mt-12 flex flex-col items-center gap-5 border border-[#111111] p-5 text-center md:p-8">
           <div>
