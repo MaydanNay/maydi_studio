@@ -5,14 +5,13 @@ import { partnersRu } from '../i18n/partners.ru'
 import { navigate, usePath, appHref } from '../lib/nav'
 
 type NavbarProps = {
-  onBookCall: () => void
+  onOpenRoast: () => void
 }
 
 const links: { href: string; label: string; external?: boolean }[] = [
   { href: '#problem', label: 'Проблема' },
   { href: '#solution', label: 'Метод' },
   { href: '#how-it-works', label: 'Как работает' },
-  { href: '#ai-roaster', label: 'AI-прожарка' },
   { href: '/partners', label: partnersRu.nav.label },
   { href: '#faq', label: 'FAQ' },
 ]
@@ -39,7 +38,7 @@ function SiteLogo() {
   )
 }
 
-export function Navbar({ onBookCall }: NavbarProps) {
+export function Navbar({ onOpenRoast }: NavbarProps) {
   const path = usePath()
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
@@ -139,7 +138,7 @@ export function Navbar({ onBookCall }: NavbarProps) {
 
             <div className="col-span-2 grid grid-cols-2">
               <div className="flex items-center gap-5 pl-10 md:gap-6 md:pl-14">
-                {links.slice(3, 5).map((l) => (
+                {links.slice(3, 4).map((l) => (
                   <SiteLink
                     key={l.href}
                     hit="nav"
@@ -154,19 +153,19 @@ export function Navbar({ onBookCall }: NavbarProps) {
               <div className="flex items-center justify-end gap-5 pl-5 md:gap-6 md:pl-6">
                 <SiteLink
                   hit="nav"
-                  href={hrefFor(links[5].href)}
-                  label={links[5].label}
-                  onClick={(e) => onNavClick(e, links[5].href)}
+                  href={hrefFor(links[4].href)}
+                  label={links[4].label}
+                  onClick={(e) => onNavClick(e, links[4].href)}
                   className={navLinkClass}
                   tabIndex={showNav ? 0 : -1}
                 />
                 <SiteButton
                   hit="none"
                   className={`${navBtnClass} ml-1 hidden sm:inline-flex md:ml-2`}
-                  onClick={onBookCall}
+                  onClick={onOpenRoast}
                   tabIndex={showNav ? 0 : -1}
                 >
-                  Разбор
+                  AI-прожарка
                 </SiteButton>
               </div>
             </div>
@@ -198,11 +197,11 @@ export function Navbar({ onBookCall }: NavbarProps) {
                   className={`${navBtnClass} inline-flex w-full px-3 py-2.5 text-sm`}
                   onClick={() => {
                     setOpen(false)
-                    onBookCall()
+                    onOpenRoast()
                   }}
                   tabIndex={showNav ? 0 : -1}
                 >
-                  Забронировать разбор
+                  AI-прожарка
                 </SiteButton>
               </li>
             </ul>

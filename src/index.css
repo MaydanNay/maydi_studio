@@ -2078,3 +2078,14 @@ select.admin-input {
 }
 
 
+
+/* AI-прожарка в модальном окне: сетка страницы заменена обычным потоком */
+.roast-in-modal .page-columns {
+  display: none;
+}
+.roast-in-modal .page-grid {
+  display: block;
+}
+.roast-in-modal > div > .page-grid > h2 {
+  padding-right: 3.5rem;
+}

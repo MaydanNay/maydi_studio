@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type DragEvent, type ReactNode } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Loader2, X, Plus } from 'lucide-react'
-import type { LeadContext } from '../lib/leads'
+import { submitLead, type LeadContext } from '../lib/leads'
+import { RoastContactModal, hasRoastContact, markRoastContact } from './RoastContactModal'
 import { loadRoastSession, saveRoastSession } from '../lib/roastStorage'
 import { RoastResultModal } from './RoastResultModal'
 import { WordReveal, Reveal } from './MotionText'
@@ -37,6 +38,9 @@ type IcpContext = {
 }
 
 type AiRoasterProps = {
+  /** Показать блок в модальном окне (кнопка «AI-прожарка» в шапке). */
+  modal?: boolean
+  onClose?: () => void
   onBookCall: (ctx?: LeadContext) => void
 }
 
@@ -496,7 +500,11 @@ function RoastFileAttachRow({
   )
 }
 
-export function AiRoaster({ onBookCall }: AiRoasterProps) {
+export function AiRoaster({ onBookCall, modal = false, onClose }: AiRoasterProps) {
+  const uid = useId()
+  const inputId = `roast-input-${uid}`
+  const fileId = `roast-file-${uid}`
+  const [contactOpen, setContactOpen] = useState(false)
   const [input, setInput] = useState('')
   const [attachedFile, setAttachedFile] = useState<File | null>(null)
   const [dragOver, setDragOver] = useState(false)
@@ -582,6 +590,20 @@ export function AiRoaster({ onBookCall }: AiRoasterProps) {
     }
   }, [])
 
+  useEffect(() => {
+    if (!modal) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose?.()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prev
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [modal, onClose])
+
   const handleCancel = () => {
     abortRef.current?.abort()
   }
@@ -595,7 +617,7 @@ export function AiRoaster({ onBookCall }: AiRoasterProps) {
     setAttachedFile(null)
   }
 
-  const handleRoast = async () => {
+  const runRoast = async () => {
     const trimmed = input.trim()
     const file = attachedFile
 
@@ -675,6 +697,40 @@ export function AiRoaster({ onBookCall }: AiRoasterProps) {
     }
   }
 
+  /** Перед первым запуском спрашиваем, куда отправить результат; дальше без вопросов. */
+  const handleRoast = async () => {
+    const trimmed = input.trim()
+    if (!trimmed && !attachedFile) {
+      setError('error // empty_input: введите URL / оффер или прикрепите фото')
+      return
+    }
+    if (!hasRoastContact()) {
+      setError(null)
+      setContactOpen(true)
+      return
+    }
+    await runRoast()
+  }
+
+  const handleContactSubmit = async (name: string, contact: string) => {
+    try {
+      await submitLead({
+        name,
+        contact,
+        source: 'ai_roaster',
+        roast_source: input.trim() || (attachedFile ? `[creative] ${attachedFile.name}` : undefined),
+        niche: niche.trim() || undefined,
+        buyer_role: buyerRole || undefined,
+      })
+    } catch (err) {
+      // Заявка не дошла, но прожарку не блокируем.
+      console.warn('roast lead persist failed', err)
+    }
+    markRoastContact()
+    setContactOpen(false)
+    await runRoast()
+  }
+
   const handleDownload = () => {
     if (!result) return
     downloadMarkdown(result, lastInputRef.current, lastIcpRef.current)
@@ -693,8 +749,8 @@ export function AiRoaster({ onBookCall }: AiRoasterProps) {
     }
   }
 
-  return (
-    <section id="ai-roaster" className="section-shell relative overflow-x-clip">
+  const section = (
+    <section id={modal ? undefined : 'ai-roaster'} className={`section-shell relative overflow-x-clip${modal ? ' roast-in-modal' : ''}`}>
       <div className="page-columns" aria-hidden />
 
       <div className="relative z-10 w-full py-16 md:py-24">
@@ -707,14 +763,14 @@ export function AiRoaster({ onBookCall }: AiRoasterProps) {
 
             <div className="mb-4 px-5 md:px-0">
               <label
-                htmlFor="roast-input"
+                htmlFor={inputId}
                 className="mb-3 block font-sans text-[11px] font-medium uppercase tracking-[0.08em] text-[#6b6b6b] md:text-[12px]"
               >
                 Вставьте ссылку, оффер или прикрепите фото — можно всё вместе
               </label>
 
               <RoastFileAttachRow
-                id="roast-file-upload"
+                id={fileId}
                 disabled={loading}
                 file={attachedFile}
                 dragOver={dragOver}
@@ -740,7 +796,7 @@ export function AiRoaster({ onBookCall }: AiRoasterProps) {
                 onClear={clearAttachedFile}
               >
                 <textarea
-                  id="roast-input"
+                  id={inputId}
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={(e) => {
@@ -916,5 +972,45 @@ export function AiRoaster({ onBookCall }: AiRoasterProps) {
         onBookCall={onBookCall}
       />
     </section>
+  )
+
+  const contactModal = (
+    <RoastContactModal
+      open={contactOpen}
+      onClose={() => setContactOpen(false)}
+      onSubmit={handleContactSubmit}
+    />
+  )
+
+  if (!modal) {
+    return (
+      <>
+        {section}
+        {contactModal}
+      </>
+    )
+  }
+
+  return (
+    <div className="roast-modal fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-3 md:p-8">
+      <div className="absolute inset-0 bg-[#111111]/45" onClick={onClose} aria-hidden />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="AI-прожарка"
+        className="relative my-auto w-full max-w-5xl border border-[#111111] bg-[#f2f2f2]"
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Закрыть"
+          className="absolute right-3 top-3 z-20 inline-flex h-8 w-8 items-center justify-center border border-[#111111] text-[#111111] transition-colors hover:bg-[#111111] hover:text-[#f2f2f2]"
+        >
+          <X size={14} strokeWidth={1.5} />
+        </button>
+        {section}
+        {contactModal}
+      </div>
+    </div>
   )
 }

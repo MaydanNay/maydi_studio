@@ -37,6 +37,7 @@ export default function App() {
   const [loading, setLoading] = useState(() => isHome)
   const [heroRevealed, setHeroRevealed] = useState(() => !isHome)
   const [modalOpen, setModalOpen] = useState(false)
+  const [roastOpen, setRoastOpen] = useState(false)
   const [leadContext, setLeadContext] = useState<LeadContext | null>(null)
 
   const openModal = useCallback((ctx?: LeadContext) => {
@@ -90,7 +91,7 @@ export default function App() {
         />
       )}
       <div className="blueprint min-h-screen text-[#111111]">
-        <Navbar onBookCall={() => openModal({ source: 'booking' })} />
+        <Navbar onOpenRoast={() => setRoastOpen(true)} />
         <main>
           {isPartnersList ? (
             <PartnersListPage />
@@ -115,6 +116,18 @@ export default function App() {
           )}
           <FooterCta onBookCall={() => openModal({ source: 'footer' })} />
         </main>
+        {roastOpen && (
+          <Suspense fallback={null}>
+            <AiRoaster
+              modal
+              onClose={() => setRoastOpen(false)}
+              onBookCall={(ctx) => {
+                setRoastOpen(false)
+                openModal(ctx)
+              }}
+            />
+          </Suspense>
+        )}
         <LeadModal open={modalOpen} onClose={closeModal} context={leadContext} />
       </div>
     </>
