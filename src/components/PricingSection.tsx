@@ -85,8 +85,7 @@ export function PricingSection() {
     <section id="pricing" className="section-shell partners-page relative">
       <div className="page-columns" aria-hidden />
       <div className="relative z-10 mx-auto w-full max-w-[1200px] px-5 py-16 md:px-8 md:py-24">
-        <h2 className="partners-title mx-auto mb-3 text-center">{T.title}</h2>
-        <p className="partners-body mx-auto mb-10 max-w-[64ch] text-center">{T.lead}</p>
+        <h2 className="partners-title mx-auto mb-10 text-center">{T.title}</h2>
 
         <div className="partners-switch mb-8" role="tablist" aria-label={T.switchLabel}>
           {(['people', 'business'] as const).map((id) => (
