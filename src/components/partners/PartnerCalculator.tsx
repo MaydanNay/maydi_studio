@@ -53,12 +53,12 @@ export function PartnerCalculator({ mode }: { mode: PartnerMode }) {
     setCounts((prev) => ({ ...prev, [id]: clampClients(value) }))
 
   return (
-    <div className="grid gap-10 md:grid-cols-2 md:gap-14" data-testid="partner-calculator">
+    <div data-testid="partner-calculator">
+      <p className="mb-8 text-center font-sans text-[13px] font-medium leading-[1.7] text-[#111111]/60 md:text-[14px]" data-testid="calc-hint">
+        {tpl(T.calc.hint[mode])}
+      </p>
+    <div className="grid gap-10 md:grid-cols-2 md:gap-14">
       <div>
-        <p className="mb-6 max-w-[44ch] font-sans text-[13px] font-medium leading-[1.7] text-[#111111]/60" data-testid="calc-hint">
-          {tpl(T.calc.hint[mode])}
-        </p>
-
         {PLAN_IDS.map((id) => (
           <div key={id} className="flex items-center justify-between gap-4 border-b border-[#d6d6d6] py-3.5">
             <span className="font-sans text-[14px] font-medium text-[#111111]">{T.calc.plans[id]}</span>
@@ -140,6 +140,7 @@ export function PartnerCalculator({ mode }: { mode: PartnerMode }) {
           </>
         )}
       </div>
+    </div>
     </div>
   )
 }
