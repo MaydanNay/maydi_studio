@@ -109,13 +109,13 @@ export function Solution() {
         <div className="page-columns" aria-hidden />
 
         <div className="relative z-10 w-full py-20 md:py-28">
-          <header className="mx-auto mb-12 max-w-[36rem] px-5 text-center md:mb-16 md:px-8">
+          <header className="mx-auto mb-12 max-w-[64rem] px-5 text-center md:mb-16 md:px-8">
             <h2 className="font-sans text-[clamp(1.6rem,4.2vw,3.15rem)] font-medium uppercase leading-[1.05] tracking-[0.04em] text-[#111111]">
               <LineReveal delay={0.05}>Тест до первого клика</LineReveal>
             </h2>
-            <p className="mx-auto mt-5 max-w-[28rem] font-sans text-[13px] font-medium uppercase leading-[1.85] tracking-[0.06em] text-[#111111] md:text-[15px]">
+            <p className="mx-auto mt-5 max-w-[56rem] font-sans text-[13px] font-medium uppercase leading-[1.85] tracking-[0.06em] text-[#111111] md:text-[15px]">
               <WordReveal
-                text="mimora читает материал как ЛПР — зона за зоной. В трафик уходит версия, которую аудитория уже «увидела»."
+                text="AI-люди читают материал как ЛПР — зона за зоной. В трафик уходит версия, которую аудитория уже «увидела»."
                 delay={0.15}
                 stagger={0.035}
               />
