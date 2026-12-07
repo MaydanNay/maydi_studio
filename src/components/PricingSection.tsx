@@ -6,9 +6,7 @@ import {
   adTestsFor,
   formatNumber,
   formatTenge,
-  partnerTokens,
   publicPrice,
-  subscriptionCreditRange,
   tpl,
   type PartnerPlanRow,
 } from '../lib/partnerPricing'
@@ -71,12 +69,6 @@ function PlanCard({ row }: { row: PartnerPlanRow }) {
   )
 }
 
-const PUBLIC_RANGE = subscriptionCreditRange(true)
-const topupTokens = {
-  ...partnerTokens(),
-  SUB_CREDIT_RANGE: `${PUBLIC_RANGE.min.toString().replace('.', ',')}–${PUBLIC_RANGE.max.toString().replace('.', ',')}\u00A0₸`,
-}
-
 export function PricingSection() {
   const [audience, setAudience] = useState<Audience>('people')
   const rows = PARTNER_PRICING.plans.filter((p) => p.audience === audience)
@@ -85,8 +77,7 @@ export function PricingSection() {
     <section id="pricing" className="section-shell partners-page relative">
       <div className="page-columns" aria-hidden />
       <div className="relative z-10 mx-auto w-full max-w-[1200px] px-5 py-16 md:px-8 md:py-24">
-        <h2 className="partners-title mx-auto mb-3 text-center">{T.title}</h2>
-        <p className="partners-body mx-auto mb-10 max-w-[64ch] text-center">{T.lead}</p>
+        <h2 className="partners-title mx-auto mb-10 text-center">{T.title}</h2>
 
         <div className="partners-switch mb-8" role="tablist" aria-label={T.switchLabel}>
           {(['people', 'business'] as const).map((id) => (
@@ -102,7 +93,7 @@ export function PricingSection() {
           ))}
         </div>
 
-        <p className="partners-body mx-auto mt-6 max-w-[1040px] text-center text-[13px]">{tpl(T.topup, topupTokens)}</p>
+        <p className="partners-body mx-auto mt-6 max-w-[1040px] text-center text-[13px]">{tpl(T.topup)}</p>
 
         <div className="mt-12 flex flex-col items-center gap-5 border border-[#111111] p-5 text-center md:p-8">
           <div>

@@ -59,14 +59,13 @@ export function Problem() {
               className={`problem-subhead ${subhead} col-start-2 row-start-2 row-span-2 flex w-full max-w-none flex-col gap-1 self-end -translate-y-2 translate-x-8 pl-3 text-left md:-translate-y-2.5 md:translate-x-10 md:gap-1.5 md:pl-4`}
             >
               <span className="-ml-5 block md:-ml-8">
-                <span className="block">Команды платят за креатив и оффер,</span>
-                <span className="block">не зная реакции аудитории.</span>
+                <span className="block">Решения принимаются вслепую.</span>
               </span>
               <span className="block translate-x-4 md:translate-x-6">
-                A/B на живом трафике — недели и слитый бюджет.
+                Проверка на рынке — недели.
               </span>
               <span className="block translate-x-4 md:translate-x-6">
-                Запуск «на ощущениях» — рынок отвечает постфактум.
+                Реакция людей — постфактум.
               </span>
             </FadeUp>
           </div>

@@ -2,7 +2,6 @@
 export const pricingRu = {
   nav: { label: 'Тарифы' },
   title: 'Тарифы и цены',
-  lead: 'Платите кредитами. Перед каждым запуском платформа показывает точную цену, неожиданных списаний нет.',
   switchLabel: 'Для кого тарифы',
   audience: { people: 'Для частных лиц', business: 'Для бизнеса' },
   card: {
@@ -17,7 +16,7 @@ export const pricingRu = {
     popularBadge: 'Часто берут',
   },
   topup:
-    'Докупка кредитов вне тарифа: {CREDIT_RETAIL} за кредит, партнёрам {CREDIT_RESELLER}. По подписке кредит дешевле: {SUB_CREDIT_RANGE}.',
+    'Докупка кредитов вне тарифа: {CREDIT_RETAIL} за кредит.',
   viaPartners: {
     title: 'Или используйте mimora через партнёров',
     body: 'Фрилансеры и агентства, которые работают с mimora.',

@@ -56,6 +56,32 @@ export default function App() {
     if (isRetiredPublicPath(path)) navigate('/')
   }, [path])
 
+  // canonical и og:url по текущему адресу: статически в index.html их нет, иначе все страницы указывали бы на главную.
+  useEffect(() => {
+    const url = `${window.location.origin}${path === '/' ? '/' : path}`
+    const setLink = (rel: string, href: string) => {
+      let el = document.head.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`)
+      if (!el) {
+        el = document.createElement('link')
+        el.rel = rel
+        document.head.appendChild(el)
+      }
+      el.href = href
+    }
+    const setMeta = (attr: 'name' | 'property', key: string, content: string) => {
+      let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`)
+      if (!el) {
+        el = document.createElement('meta')
+        el.setAttribute(attr, key)
+        document.head.appendChild(el)
+      }
+      el.content = content
+    }
+    setLink('canonical', url)
+    setMeta('property', 'og:url', url)
+    setMeta('name', 'robots', path === '/admin' ? 'noindex, nofollow' : 'index, follow')
+  }, [path])
+
   useEffect(() => {
     if (!isHome || !window.location.hash) {
       if (!isHome) window.scrollTo(0, 0)
