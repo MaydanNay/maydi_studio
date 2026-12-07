@@ -95,7 +95,7 @@ export const partnersRu = {
     plans: { solo: 'Клиентов на Solo', pro: 'Клиентов на Pro', team: 'Клиентов на Team', agency: 'Клиентов на Agency' },
     priceLabel: 'Ваша цена клиенту, % от розницы',
     hint: {
-      referral: 'Считаем {REFERRAL_PCT} от розничной цены тарифа каждого клиента, первые {REFERRAL_MONTHS} месяцев.',
+      referral: '',
       resale: 'Вы платите партнёрскую цену (розница минус {DISCOUNT_PCT}) и сами ставите цену клиенту.',
     },
     clientsAria: 'Число клиентов',

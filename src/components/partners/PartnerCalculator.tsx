@@ -54,9 +54,11 @@ export function PartnerCalculator({ mode }: { mode: PartnerMode }) {
 
   return (
     <div data-testid="partner-calculator">
-      <p className="mb-8 text-center font-sans text-[13px] font-medium leading-[1.7] text-[#111111]/60 md:text-[14px]" data-testid="calc-hint">
-        {tpl(T.calc.hint[mode])}
-      </p>
+      {T.calc.hint[mode] && (
+        <p className="mb-8 text-center font-sans text-[13px] font-medium leading-[1.7] text-[#111111]/60 md:text-[14px]" data-testid="calc-hint">
+          {tpl(T.calc.hint[mode])}
+        </p>
+      )}
     <div className="grid gap-10 md:grid-cols-2 md:gap-14">
       <div>
         {PLAN_IDS.map((id) => (
