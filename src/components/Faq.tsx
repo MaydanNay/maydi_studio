@@ -96,19 +96,7 @@ export function Faq() {
                     </p>
                   </div>
                 </div>
-                {faqs.length > PREVIEW_COUNT && (
-            <div className="mt-6 flex justify-start">
-              <button
-                type="button"
-                aria-expanded={expanded}
-                onClick={() => setExpanded((v) => !v)}
-                className="border border-[#111111] bg-transparent px-5 py-2.5 font-sans text-[12px] font-medium uppercase tracking-[0.08em] text-[#111111] transition-colors hover:bg-[#111111] hover:text-[#f2f2f2]"
-              >
-                {expanded ? 'Свернуть' : 'Развернуть'}
-              </button>
-            </div>
-          )}
-        </motion.div>
+              </motion.div>
             )
           })}
           {faqs.length > PREVIEW_COUNT && (
