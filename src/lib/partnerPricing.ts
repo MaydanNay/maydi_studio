@@ -20,6 +20,8 @@ export const PARTNER_PRICING = {
   retail: { solo: 14900, pro: 27900, team: 44900, agency: 79900 } as Record<PartnerPlanId, number>,
   /** Наценка публичных цен на главной (у партнёров клиенты покупают дешевле): × (1 + наценка), округление до 100 ₸. */
   PUBLIC_MARKUP: 0.3,
+  /** Скидка при оплате за год. */
+  ANNUAL_DISCOUNT: 0.2,
   /** Доля реферала (модель «Реферал»). */
   REFERRAL_SHARE: 0.3,
   /** Доля реферала с первого платежа клиента. */
@@ -77,6 +79,11 @@ export function roundTo100(value: number): number {
 /** Публичная цена на главной сайта: цена из сетки + наценка, до сотен. Нули остаются нулями. */
 export function publicPrice(value: number): number {
   return roundTo100(value * (1 + PARTNER_PRICING.PUBLIC_MARKUP))
+}
+
+/** Публичная цена в месяц при оплате за год (−20%, округление до сотен). */
+export function annualMonthlyPrice(value: number): number {
+  return roundTo100(publicPrice(value) * (1 - PARTNER_PRICING.ANNUAL_DISCOUNT))
 }
 
 /** Сколько рекламных тестов на `people` людей влезает в кредиты тарифа (adCostPerPerson кредитов за человека). */

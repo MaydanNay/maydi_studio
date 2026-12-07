@@ -25,11 +25,21 @@ mimora симулирует реакцию целевой аудитории (10
   - Agency: 103 900 ₸ / мес (100 000 кредитов)
   - Custom: от 650 000 ₸ / мес (от 600 000 кредитов, по договору)
 
+## Ядро и технология
+- **Helixa**: 13-ступенчатый DNA-пайплайн (Big Five / OCEAN, Dark Triad, когнитивные искажения), гибридная память GraphRAG (Neo4j + Qdrant), 5-ступенчатый когнитивный цикл, фильтр Gatekeeper и 5-модульная верификация Auto-CI (`ci_score ≥ 80`).
+- **Brand DNA**: профиль бренда (ЦА, тон, контекст оффера), отделённый от психологии агентов.
+
 ## Основные разделы сайта
 - Главная: https://mimora.io/
+- Манифест: https://mimora.io/manifesto
+- Whitepaper (архитектура Helixa): https://mimora.io/whitepaper
+- Лендинг «Тест креативов и рекламы»: https://mimora.io/creatives
+- Лендинг «AI-прожарка сайта»: https://mimora.io/roast
+- Лендинг «AI-кастдев до разработки»: https://mimora.io/custdev
 - Партнёрская программа: https://mimora.io/partners
 - Официальные партнёры: https://mimora.io/partners/list
 - Материалы для партнёров: https://mimora.io/partners/materials
+- Workspace и Brand DNA: https://b2c.mimora.io/brands/
 - Справка: https://support.mimora.io/
 
 ## Контакты

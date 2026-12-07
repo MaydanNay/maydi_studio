@@ -17,9 +17,13 @@ import { PartnersListPage } from './components/partners/PartnersListPage'
 import { PartnerProfilePage } from './components/partners/PartnerProfilePage'
 import { PricingSection } from './components/PricingSection'
 import { ComparisonSection } from './components/ComparisonSection'
+import { BehaviorSection } from './components/BehaviorSection'
+import { HelixaSection } from './components/HelixaSection'
 import { CreativesLandingPage } from './components/landings/CreativesLandingPage'
 import { RoastLandingPage } from './components/landings/RoastLandingPage'
 import { CustdevLandingPage } from './components/landings/CustdevLandingPage'
+import { ManifestoPage } from './components/ManifestoPage'
+import { WhitepaperPage } from './components/WhitepaperPage'
 import { creativesLandingRu } from './i18n/creatives.ru'
 import { roastLandingRu } from './i18n/roast.ru'
 import { custdevLandingRu } from './i18n/custdev.ru'
@@ -27,9 +31,6 @@ import { navigate, usePath } from './lib/nav'
 
 const AdminPanel = lazy(() =>
   import('./components/admin/AdminPanel').then((m) => ({ default: m.AdminPanel })),
-)
-const AiRoaster = lazy(() =>
-  import('./components/AiRoaster').then((m) => ({ default: m.AiRoaster })),
 )
 
 function isRetiredPublicPath(path: string) {
@@ -43,6 +44,8 @@ export default function App() {
   const isCreatives = path === '/creatives'
   const isRoast = path === '/roast'
   const isCustdev = path === '/custdev'
+  const isManifesto = path === '/manifesto'
+  const isWhitepaper = path === '/whitepaper'
   const isPartners = path === '/partners'
   const isPartnersMaterials = path === '/partners/materials' || path === '/partners/objections'
   const isPartnersList = path === '/partners/list'
@@ -51,7 +54,6 @@ export default function App() {
   const [loading, setLoading] = useState(() => isHome)
   const [heroRevealed, setHeroRevealed] = useState(() => !isHome)
   const [modalOpen, setModalOpen] = useState(false)
-  const [roastOpen, setRoastOpen] = useState(false)
   const [leadContext, setLeadContext] = useState<LeadContext | null>(null)
 
   const openModal = useCallback((ctx?: LeadContext) => {
@@ -87,7 +89,19 @@ export default function App() {
               title: custdevLandingRu.meta.title,
               description: custdevLandingRu.meta.description,
             }
-          : isPartnersList
+          : isManifesto
+            ? {
+                title: 'Манифест mimora — эпоха поведения',
+                description:
+                  'Манифест mimora: зачем симулировать реальность до запуска, как устроена синтетическая аудитория и философия продукта.',
+              }
+            : isWhitepaper
+              ? {
+                  title: 'Whitepaper Helixa — архитектура поведенческих AI-агентов | mimora',
+                  description:
+                    'Техническое описание ядра Helixa: 5-ступенчатый когнитивный цикл, 13-stage DNA, GraphRAG-память, Gatekeeper и Auto-CI.',
+                }
+              : isPartnersList
       ? {
           title: 'Официальные партнёры mimora — фрилансеры и агентства',
           description: 'Фрилансеры и агентства, которые подключают к mimora и помогают с запуском.',
@@ -139,18 +153,28 @@ export default function App() {
     setMeta('property', 'og:title', metaByPath.title)
     setMeta('property', 'og:description', metaByPath.description)
     setMeta('name', 'robots', path === '/admin' ? 'noindex, nofollow' : 'index, follow')
-  }, [path, isCreatives, isRoast, isCustdev, isPartners, isPartnersList, isPartnersMaterials, partnerProfileId])
+  }, [path, isCreatives, isRoast, isCustdev, isManifesto, isWhitepaper, isPartners, isPartnersList, isPartnersMaterials, partnerProfileId])
 
   useEffect(() => {
-    if (!isHome || !window.location.hash) {
+    const hash = window.location.hash
+    if (!hash) {
       if (!isHome) window.scrollTo(0, 0)
       return
     }
-    const hash = window.location.hash
-    const id = window.setTimeout(() => {
-      document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth' })
-    }, 40)
-    return () => window.clearTimeout(id)
+    let tries = 0
+    const tryScroll = () => {
+      const target = document.querySelector(hash)
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' })
+        return
+      }
+      if (tries < 15) {
+        tries += 1
+        timer = window.setTimeout(tryScroll, 60)
+      }
+    }
+    let timer = window.setTimeout(tryScroll, 40)
+    return () => window.clearTimeout(timer)
   }, [isHome, path])
 
   if (isAdmin) {
@@ -178,7 +202,7 @@ export default function App() {
         />
       )}
       <div className="blueprint min-h-screen text-[#111111]">
-        <Navbar onOpenRoast={() => setRoastOpen(true)} />
+        <Navbar />
         <main>
           {isCreatives ? (
             <CreativesLandingPage onBookCall={openModal} />
@@ -186,6 +210,10 @@ export default function App() {
             <RoastLandingPage onBookCall={openModal} />
           ) : isCustdev ? (
             <CustdevLandingPage onBookCall={openModal} />
+          ) : isManifesto ? (
+            <ManifestoPage />
+          ) : isWhitepaper ? (
+            <WhitepaperPage />
           ) : partnerProfileId !== null ? (
             <PartnerProfilePage id={partnerProfileId} />
           ) : isPartnersList ? (
@@ -202,29 +230,16 @@ export default function App() {
           />
           <Problem />
           <Solution />
+          <HelixaSection />
+          <BehaviorSection />
           <ComparisonSection />
           <PricingSection onBookCall={openModal} />
-          <Suspense fallback={null}>
-            <AiRoaster onBookCall={openModal} />
-          </Suspense>
           <Faq />
           <MissionStatement />
             </>
           )}
           <FooterCta onBookCall={() => openModal({ source: 'footer' })} />
         </main>
-        {roastOpen && (
-          <Suspense fallback={null}>
-            <AiRoaster
-              modal
-              onClose={() => setRoastOpen(false)}
-              onBookCall={(ctx) => {
-                setRoastOpen(false)
-                openModal(ctx)
-              }}
-            />
-          </Suspense>
-        )}
         <LeadModal open={modalOpen} onClose={closeModal} context={leadContext} />
       </div>
     </>

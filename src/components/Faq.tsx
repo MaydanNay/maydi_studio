@@ -1,6 +1,6 @@
 import { Brandify } from './Brand'
-import { useState } from 'react'
-import { motion } from 'framer-motion'
+import { useRef, useState } from 'react'
+import { motion, useScroll, useTransform } from 'framer-motion'
 import { partnersRu } from '../i18n/partners.ru'
 import { tpl } from '../lib/partnerPricing'
 import { LineReveal, motionViewport, staggerContainer, staggerItem } from './MotionText'
@@ -46,12 +46,18 @@ export function Faq() {
   const [openIndex, setOpenIndex] = useState<number | null>(0)
   const [expanded, setExpanded] = useState(false)
   const visible = expanded ? faqs : faqs.slice(0, PREVIEW_COUNT)
+  const sectionRef = useRef<HTMLElement>(null)
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['end 55%', 'end 15%'],
+  })
+  const fadeOut = useTransform(scrollYProgress, [0, 1], [1, 0])
 
   return (
-    <section id="faq" className="section-shell relative">
+    <section ref={sectionRef} id="faq" className="section-shell relative">
       <div className="page-columns" aria-hidden />
 
-      <div className="page-grid relative z-10 py-20 md:py-28">
+      <motion.div style={{ opacity: fadeOut }} className="page-grid relative z-10 py-20 md:py-28">
         <h2 className="mb-10 px-5 font-sans text-[clamp(1.6rem,4.2vw,3.15rem)] font-medium uppercase leading-[1.05] tracking-[0.04em] text-[#111111] md:col-span-2 md:mb-0 md:px-8">
           <LineReveal delay={0.05}>Вопросы?</LineReveal>
         </h2>
@@ -113,7 +119,7 @@ export function Faq() {
           )}
         </motion.div>
 
-      </div>
+      </motion.div>
     </section>
   )
 }
