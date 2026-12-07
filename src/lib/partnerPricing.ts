@@ -18,6 +18,8 @@ export type PartnerPlanRow = {
 export const PARTNER_PRICING = {
   /** Розничные цены в месяц, ₸. */
   retail: { solo: 14900, pro: 27900, team: 44900, agency: 79900 } as Record<PartnerPlanId, number>,
+  /** Наценка публичных цен на главной (у партнёров клиенты покупают дешевле): × (1 + наценка), округление до 100 ₸. */
+  PUBLIC_MARKUP: 0.3,
   /** Доля реферала (модель «Реферал»). */
   REFERRAL_SHARE: 0.3,
   /** Доля реферала с первого платежа клиента. */
@@ -63,6 +65,16 @@ export type ClientCounts = Record<PartnerPlanId, number>
 /** Округление до 10 ₸. */
 export function roundTo10(value: number): number {
   return Math.round(value / 10) * 10
+}
+
+/** Округление до 100 ₸. */
+export function roundTo100(value: number): number {
+  return Math.round(value / 100) * 100
+}
+
+/** Публичная цена на главной сайта: цена из сетки + наценка, до сотен. Нули остаются нулями. */
+export function publicPrice(value: number): number {
+  return roundTo100(value * (1 + PARTNER_PRICING.PUBLIC_MARKUP))
 }
 
 /** Партнёрская цена плана для агентства: розница × (1 − скидка), округление до 10 ₸. */
@@ -155,10 +167,10 @@ function pct(share: number): string {
 }
 
 /** Цена кредита по подписке, ₸: от самой низкой до самой высокой среди платных тарифов (розница ÷ кредиты). */
-export function subscriptionCreditRange(): { min: number; max: number } {
+export function subscriptionCreditRange(publicPrices = false): { min: number; max: number } {
   const prices = PARTNER_PRICING.plans
     .filter((p) => typeof p.credits === 'number' && typeof p.retail === 'number' && p.retail > 0)
-    .map((p) => (p.retail as number) / (p.credits as number))
+    .map((p) => (publicPrices ? publicPrice(p.retail as number) : (p.retail as number)) / (p.credits as number))
   const round2 = (n: number) => Math.round(n * 100) / 100
   return { min: round2(Math.min(...prices)), max: round2(Math.max(...prices)) }
 }

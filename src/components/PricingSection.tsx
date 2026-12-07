@@ -1,7 +1,16 @@
 import { useState } from 'react'
 import { pricingRu as T } from '../i18n/pricing.ru'
 import { partnersRu } from '../i18n/partners.ru'
-import { PARTNER_PRICING, formatNumber, formatTenge, tpl, type PartnerPlanRow } from '../lib/partnerPricing'
+import {
+  PARTNER_PRICING,
+  formatNumber,
+  formatTenge,
+  partnerTokens,
+  publicPrice,
+  subscriptionCreditRange,
+  tpl,
+  type PartnerPlanRow,
+} from '../lib/partnerPricing'
 import { appHref, navigate } from '../lib/nav'
 import './partners/partners.css'
 
@@ -16,8 +25,8 @@ function planText(value: number | 'contract' | 'custom'): string {
 }
 
 function priceText(row: PartnerPlanRow): string {
-  if (row.retail === 'custom') return `${T.card.from} ${formatTenge(PARTNER_PRICING.custom.minPrice)}`
-  return formatTenge(row.retail)
+  if (row.retail === 'custom') return `${T.card.from} ${formatTenge(publicPrice(PARTNER_PRICING.custom.minPrice))}`
+  return formatTenge(publicPrice(row.retail))
 }
 
 function PlanCard({ row }: { row: PartnerPlanRow }) {
@@ -56,6 +65,12 @@ function PlanCard({ row }: { row: PartnerPlanRow }) {
   )
 }
 
+const PUBLIC_RANGE = subscriptionCreditRange(true)
+const topupTokens = {
+  ...partnerTokens(),
+  SUB_CREDIT_RANGE: `${PUBLIC_RANGE.min.toString().replace('.', ',')}–${PUBLIC_RANGE.max.toString().replace('.', ',')}\u00A0₸`,
+}
+
 export function PricingSection() {
   const [audience, setAudience] = useState<Audience>('people')
   const rows = PARTNER_PRICING.plans.filter((p) => p.audience === audience)
@@ -81,7 +96,7 @@ export function PricingSection() {
           ))}
         </div>
 
-        <p className="partners-body mx-auto mt-6 max-w-[1040px] text-center text-[13px]">{tpl(T.topup)}</p>
+        <p className="partners-body mx-auto mt-6 max-w-[1040px] text-center text-[13px]">{tpl(T.topup, topupTokens)}</p>
 
         <div className="mt-12 flex flex-col items-center gap-5 border border-[#111111] p-5 text-center md:p-8">
           <div>

@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   PARTNER_PRICING,
+  publicPrice,
   calcResale,
   calcReferral,
   clampClients,
@@ -110,4 +111,13 @@ test('режим из адреса: по умолчанию реферал, #res
   assert.equal(readModeFromHash('#resale'), 'resale')
   assert.equal(readModeFromHash('#agency'), 'resale')
   assert.equal(readModeFromHash('#partner-apply'), 'referral')
+})
+
+test('публичные цены на главной: +30% и округление до сотен; у партнёров розница прежняя', () => {
+  assert.equal(publicPrice(PARTNER_PRICING.retail.solo), 19400)
+  assert.equal(publicPrice(PARTNER_PRICING.retail.pro), 36300)
+  assert.equal(publicPrice(PARTNER_PRICING.retail.team), 58400)
+  assert.equal(publicPrice(PARTNER_PRICING.retail.agency), 103900)
+  assert.equal(publicPrice(0), 0)
+  assert.equal(resellerPrice('pro'), 19530)
 })
