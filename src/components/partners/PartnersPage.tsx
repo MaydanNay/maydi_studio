@@ -455,12 +455,12 @@ export function PartnersPage() {
             </div>
           ))}
         </div>
-        <div className="mt-14 grid gap-12 md:grid-cols-2">
-          <div>
+        <div className="mt-14 grid gap-4 md:grid-cols-2 md:gap-6">
+          <div className="border border-[#111111] bg-[#f7f7f6] p-6 md:p-8">
             <h3 className="mb-4 font-[family-name:var(--font-brand)] text-[1.0625rem] tracking-[-0.02em]">{T.benefits.startTitle}</h3>
             <Numbered items={T.benefits.start} />
           </div>
-          <div>
+          <div className="border border-[#111111] bg-[#f7f7f6] p-6 md:p-8">
             <h3 className="mb-4 font-[family-name:var(--font-brand)] text-[1.0625rem] tracking-[-0.02em]">{T.benefits.pilotTitle}</h3>
             <Bullets items={T.benefits.pilot} />
           </div>
