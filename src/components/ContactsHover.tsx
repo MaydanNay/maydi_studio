@@ -17,6 +17,12 @@ export const FOUNDERS = [
     phone: '+77470470059',
     email: 'diana.bush.bd@gmail.com',
   },
+  {
+    name: 'Алгизин Руслан',
+    telegram: 'algizin',
+    phone: '+77054215522',
+    email: 'algizin.ruslan@gmail.com',
+  },
 ] as const
 
 type ContactsHoverProps = {
@@ -27,7 +33,7 @@ type ContactsHoverProps = {
 }
 
 const linkClass =
-  'inline-flex items-center gap-2 font-sans text-[12px] font-medium uppercase tracking-[0.06em] text-[#111111] md:text-[13px]'
+  'inline-flex items-center gap-2 font-sans text-[12px] font-medium tracking-[0.02em] text-[#111111] md:text-[13px]'
 
 const navTriggerClass =
   'site-link site-link--nav inline-flex items-center gap-1 font-[family-name:var(--font-brand)] text-xs font-light tracking-tight text-white'
@@ -37,10 +43,6 @@ const drawerEase = [0.22, 1, 0.36, 1] as const
 function FoundersPanel({ className = '' }: { className?: string }) {
   return (
     <div className={className}>
-      <p className="mb-5 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] text-[#6b6b6b]">
-        фаундеры · direct
-      </p>
-
       <ul className="space-y-6">
         {FOUNDERS.map((person) => (
           <li
