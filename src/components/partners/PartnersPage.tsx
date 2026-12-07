@@ -121,7 +121,7 @@ function Ladder() {
       <div className="grid gap-3 md:grid-cols-3 md:gap-4">
         {PARTNER_PRICING.ladder.map((n, i) => {
           const amount = calcReferral({ solo: 0, pro: n, team: 0, agency: 0 }).perMonth
-          const main = i === 1
+          const main = i === PARTNER_PRICING.ladder.length - 1
           return (
             <div
               key={n}

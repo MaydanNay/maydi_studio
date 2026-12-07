@@ -48,8 +48,8 @@ export const PARTNER_PRICING = {
   ] as ReadonlyArray<PartnerPlanRow>,
   /** Ориентиры стоимости запусков, кредиты. */
   examples: { offerCheck5: 15, autopilot: 262, autopilotReasoning: 512, adTest100: 1000, adTestMinPeople: 100, adCostPerPerson: 10, reasoningCreditsPerAnswer: 2 },
-  /** Ступени «соберите N клиентов» (клиенты на Pro). Главная ступень — вторая. */
-  ladder: [3, 10, 20] as const,
+  /** Ступени «соберите N клиентов» (клиенты на Pro). Главная (в заголовке и выделенная) — последняя. */
+  ladder: [3, 10, 30] as const,
   /** Калькулятор. */
   clientsMin: 0,
   clientsMax: 99,
@@ -217,8 +217,8 @@ export function partnerTokens(): Record<string, string> {
     AD_TEST_MIN: String(P.examples.adTestMinPeople),
     AD_COST: String(P.examples.adCostPerPerson),
     REASONING_CREDITS: String(P.examples.reasoningCreditsPerAnswer),
-    LADDER_CLIENTS: String(P.ladder[1]),
-    LADDER_AMOUNT: formatTenge(calcReferral({ solo: 0, pro: P.ladder[1], team: 0, agency: 0 }).perMonth),
+    LADDER_CLIENTS: String(P.ladder[P.ladder.length - 1]),
+    LADDER_AMOUNT: formatTenge(calcReferral({ solo: 0, pro: P.ladder[P.ladder.length - 1], team: 0, agency: 0 }).perMonth),
     EX_REF_MONTH: formatTenge(referralExample.perMonth),
     EX_REF_YEAR: formatTenge(referralExample.perYear),
     EX_RES_PAY: formatTenge(resaleExample.youPayPerMonth),
