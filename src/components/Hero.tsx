@@ -48,7 +48,7 @@ export function Hero({ onBookCall: _onBookCall, revealed = true }: HeroProps) {
         <div className="relative z-10 grid min-h-[58vh] grid-cols-1 px-6 pt-28 pb-12 md:grid-cols-4 md:px-0 md:pt-44 md:pb-14">
           <div className="flex flex-col items-center text-center md:col-span-2 md:col-start-2 md:px-10">
             <FadeUp delay={0.05}>
-              <p className="mb-10 font-[family-name:var(--font-jetbrains)] text-[10px] tracking-[0.28em] text-[#6b6b6b] md:mb-14">
+              <p className="mb-5 font-[family-name:var(--font-jetbrains)] text-[10px] tracking-[0.28em] text-[#6b6b6b] md:mb-6">
                 Synthetic Audience Intelligence
               </p>
             </FadeUp>
