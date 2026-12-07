@@ -41,12 +41,15 @@ export function Section({
   lead,
   children,
   tone,
+  wideLead,
 }: {
   id: string
   title: string
   lead?: string
   children: ReactNode
   tone?: 'alt'
+  /** Подзаголовок в один ряд на широком экране. */
+  wideLead?: boolean
 }) {
   return (
     <section id={id} className={`section-shell relative ${tone === 'alt' ? 'bg-[#ececec]' : ''}`}>
@@ -55,7 +58,7 @@ export function Section({
         <h2 className="partners-title mx-auto mb-3 text-center">
           <Brandify text={title} />
         </h2>
-        {lead ? <p className="partners-body mx-auto mb-10 max-w-[56ch] text-center">{lead}</p> : <div className="mb-10" />}
+        {lead ? <p className={`partners-body mx-auto mb-10 text-center ${wideLead ? 'max-w-[1040px]' : 'max-w-[56ch]'}`}>{lead}</p> : <div className="mb-10" />}
         {children}
       </div>
     </section>

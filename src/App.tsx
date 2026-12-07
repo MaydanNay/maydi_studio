@@ -12,6 +12,7 @@ import type { LeadContext } from './lib/leads'
 import { PartnersPage } from './components/partners/PartnersPage'
 import { PartnersMaterialsPage } from './components/partners/PartnersMaterialsPage'
 import { PartnersListPage } from './components/partners/PartnersListPage'
+import { PartnerProfilePage } from './components/partners/PartnerProfilePage'
 import { PricingSection } from './components/PricingSection'
 import { navigate, usePath } from './lib/nav'
 
@@ -33,6 +34,7 @@ export default function App() {
   const isPartners = path === '/partners'
   const isPartnersMaterials = path === '/partners/materials' || path === '/partners/objections'
   const isPartnersList = path === '/partners/list'
+  const partnerProfileId = path.startsWith('/partners/p/') ? decodeURIComponent(path.slice('/partners/p/'.length)) : null
 
   const [loading, setLoading] = useState(() => isHome)
   const [heroRevealed, setHeroRevealed] = useState(() => !isHome)
@@ -93,7 +95,9 @@ export default function App() {
       <div className="blueprint min-h-screen text-[#111111]">
         <Navbar onOpenRoast={() => setRoastOpen(true)} />
         <main>
-          {isPartnersList ? (
+          {partnerProfileId !== null ? (
+            <PartnerProfilePage id={partnerProfileId} />
+          ) : isPartnersList ? (
             <PartnersListPage />
           ) : isPartnersMaterials ? (
             <PartnersMaterialsPage />

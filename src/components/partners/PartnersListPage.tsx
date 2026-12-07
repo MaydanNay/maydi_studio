@@ -5,6 +5,8 @@ import { appHref, navigate } from '../../lib/nav'
 import { Section } from './PartnersPage'
 import './partners.css'
 
+export const partnerPath = (id: string) => `/partners/p/${id}`
+
 function PartnerCard({ partner }: { partner: DirectoryPartner }) {
   return (
     <article className="flex min-h-[200px] flex-col border border-[#111111] bg-[#f3f3f3] p-5 md:p-6" data-testid="directory-partner">
@@ -29,11 +31,28 @@ function PartnerCard({ partner }: { partner: DirectoryPartner }) {
         {partner.tags && partner.tags.length > 0 && (
           <p className="mb-3 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.12em] text-[#6b6b6b]">{partner.tags.join(' · ')}</p>
         )}
-        {partner.link && (
-          <a href={partner.link} target="_blank" rel="noreferrer" className="font-sans text-[13px] font-medium text-[#111111] underline underline-offset-2">
-            {T.partnersList.visit}
+        <div className="flex gap-2">
+          <a
+            href={appHref(partnerPath(partner.id))}
+            onClick={(e) => {
+              e.preventDefault()
+              navigate(partnerPath(partner.id))
+            }}
+            className="partners-cta partners-cta--solid flex-1 !px-3 text-center"
+          >
+            {T.partnersList.view}
           </a>
-        )}
+          <a
+            href={appHref(`${partnerPath(partner.id)}#contact`)}
+            onClick={(e) => {
+              e.preventDefault()
+              navigate(`${partnerPath(partner.id)}#contact`)
+            }}
+            className="partners-cta partners-cta--ghost flex-1 !px-3 text-center"
+          >
+            {T.partnersList.contact}
+          </a>
+        </div>
       </div>
     </article>
   )
@@ -67,7 +86,7 @@ export function PartnersListPage() {
   return (
     <div className="partners-page">
       <div className="pt-28 md:pt-32">
-        <Section id="partners-list" title={T.partnersList.title} lead={T.partnersList.lead}>
+        <Section id="partners-list" title={T.partnersList.title} lead={T.partnersList.lead} wideLead>
           {DIRECTORY_PARTNERS.length > 0 ? (
             <PartnersGrid partners={DIRECTORY_PARTNERS} />
           ) : (
