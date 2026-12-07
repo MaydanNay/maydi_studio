@@ -272,9 +272,11 @@ export function LaunchesTable({ audience }: { audience: Audience }) {
 
 function Faq() {
   const [open, setOpen] = useState<number | null>(0)
+  const [expanded, setExpanded] = useState(false)
+  const visible = expanded ? T.faq.items : T.faq.items.slice(0, T.faq.previewCount)
   return (
     <div className="mx-auto max-w-[760px]">
-      {T.faq.items.map((item, i) => {
+      {visible.map((item, i) => {
         const isOpen = open === i
         return (
           <div key={item.q} className="border-b border-[#d6d6d6]">
@@ -299,6 +301,18 @@ function Faq() {
           </div>
         )
       })}
+      {T.faq.items.length > T.faq.previewCount && (
+        <div className="mt-8 flex justify-center">
+          <button
+            type="button"
+            aria-expanded={expanded}
+            onClick={() => setExpanded((v) => !v)}
+            className="partners-cta partners-cta--ghost"
+          >
+            {expanded ? T.faq.collapse : T.faq.expand}
+          </button>
+        </div>
+      )}
     </div>
   )
 }

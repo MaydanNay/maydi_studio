@@ -237,7 +237,10 @@ export const partnersRu = {
     ],
   },
   faq: {
-    title: 'Вопросы',
+    title: 'Вопросы?',
+    previewCount: 3,
+    expand: 'Развернуть',
+    collapse: 'Свернуть',
     items: [
       {
         q: 'Кому подходит программа?',
