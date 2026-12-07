@@ -49,7 +49,7 @@ export function Faq() {
 
       <div className="page-grid relative z-10 py-20 md:py-28">
         <h2 className="mb-10 px-5 font-sans text-[clamp(1.6rem,4.2vw,3.15rem)] font-medium uppercase leading-[1.05] tracking-[0.04em] text-[#111111] md:col-span-2 md:mb-0 md:px-8">
-          <LineReveal delay={0.05}>Вопросы</LineReveal>
+          <LineReveal delay={0.05}>Вопросы?</LineReveal>
         </h2>
 
         <motion.div

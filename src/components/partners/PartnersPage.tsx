@@ -305,45 +305,53 @@ function Faq() {
   const [expanded, setExpanded] = useState(false)
   const visible = expanded ? T.faq.items : T.faq.items.slice(0, T.faq.previewCount)
   return (
-    <div className="mx-auto max-w-[760px]">
-      {visible.map((item, i) => {
-        const isOpen = open === i
-        return (
-          <div key={item.q} className="border-b border-[#d6d6d6]">
-            <button
-              type="button"
-              aria-expanded={isOpen}
-              onClick={() => setOpen(isOpen ? null : i)}
-              className="flex w-full items-start justify-between gap-5 py-5 text-left"
-            >
-              <span className="font-sans text-[13px] font-medium uppercase leading-[1.45] tracking-[0.04em] text-[#111111] md:text-[15px]">
-                <Brandify text={item.q} />
-              </span>
-              <span
-                aria-hidden
-                className="mt-0.5 shrink-0 font-[family-name:var(--font-jetbrains)] text-[12px] text-[#6b6b6b] transition-transform duration-300"
-                style={{ transform: isOpen ? 'rotate(45deg)' : 'none' }}
+    <section id="partner-faq" className="section-shell relative">
+      <div className="page-columns" aria-hidden />
+      <div className="page-grid relative z-10 py-20 md:py-28">
+        <h2 className="mb-10 px-5 font-sans text-[clamp(1.6rem,4.2vw,3.15rem)] font-medium uppercase leading-[1.05] tracking-[0.04em] text-[#111111] md:col-span-2 md:mb-0 md:px-8">
+          {T.faq.title}
+        </h2>
+        <div className="px-5 md:col-span-2 md:px-6 md:pr-8">
+          {visible.map((item, i) => {
+            const isOpen = open === i
+            return (
+              <div key={item.q} className="border-b border-[#d6d6d6]">
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpen(isOpen ? null : i)}
+                  className="flex w-full items-start justify-between gap-5 py-5 text-left md:py-6"
+                >
+                  <span className="font-sans text-[13px] font-medium uppercase leading-[1.45] tracking-[0.04em] text-[#111111] md:text-[15px]">
+                    <Brandify text={item.q} />
+                  </span>
+                  <span
+                    aria-hidden
+                    className="mt-0.5 shrink-0 font-[family-name:var(--font-jetbrains)] text-[12px] text-[#6b6b6b] transition-transform duration-300"
+                    style={{ transform: isOpen ? 'rotate(45deg)' : 'none' }}
+                  >
+                    +
+                  </span>
+                </button>
+                {isOpen && <p className="partners-body max-w-[42ch] pb-5 md:pb-6">{tpl(item.a)}</p>}
+              </div>
+            )
+          })}
+          {T.faq.items.length > T.faq.previewCount && (
+            <div className="mt-8 flex justify-start">
+              <button
+                type="button"
+                aria-expanded={expanded}
+                onClick={() => setExpanded((v) => !v)}
+                className="partners-cta partners-cta--ghost"
               >
-                +
-              </span>
-            </button>
-            {isOpen && <p className="partners-body max-w-[60ch] pb-6">{tpl(item.a)}</p>}
-          </div>
-        )
-      })}
-      {T.faq.items.length > T.faq.previewCount && (
-        <div className="mt-8 flex justify-center">
-          <button
-            type="button"
-            aria-expanded={expanded}
-            onClick={() => setExpanded((v) => !v)}
-            className="partners-cta partners-cta--ghost"
-          >
-            {expanded ? T.faq.collapse : T.faq.expand}
-          </button>
+                {expanded ? T.faq.collapse : T.faq.expand}
+              </button>
+            </div>
+          )}
         </div>
-      )}
-    </div>
+      </div>
+    </section>
   )
 }
 
@@ -467,9 +475,7 @@ export function PartnersPage() {
         </div>
       </Section>
 
-      <Section id="partner-faq" title={T.faq.title}>
-        <Faq />
-      </Section>
+      <Faq />
 
       <Section id="partner-apply" title={T.form.title} lead={T.form.ctaLead} tone="alt">
         <div className="flex justify-center">
