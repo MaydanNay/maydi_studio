@@ -332,3 +332,12 @@ def test_lead_route_honeypot_is_not_stored_and_real_partner_lead_is(tmp_path) ->
         assert no_consent.status_code == 422
     finally:
         app.dependency_overrides.clear()
+
+
+def test_telegram_chat_ids_accept_several_recipients():
+    from app.services import leads as leads_mod
+
+    assert leads_mod._chat_ids("1") == ["1"]
+    assert leads_mod._chat_ids("1, 2;3 2") == ["1", "2", "3"]
+    assert leads_mod._chat_ids("") == []
+    assert leads_mod._chat_ids(None) == []

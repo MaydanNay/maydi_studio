@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import logging
 from datetime import datetime, timezone
 from typing import Any
@@ -46,24 +47,34 @@ def _telegram_text(lead_id: str, body: LeadRequest) -> str:
     return "\n".join(lines)
 
 
+def _chat_ids(raw: str | None) -> list[str]:
+    """TELEGRAM_CHAT_ID: один ID или несколько через запятую, точку с запятой или пробел."""
+    seen: list[str] = []
+    for part in re.split(r"[,;\s]+", raw or ""):
+        part = part.strip()
+        if part and part not in seen:
+            seen.append(part)
+    return seen
+
+
 async def _notify_telegram(settings: Settings, text: str) -> bool:
+    """Отправляет заявку всем получателям. True, если дошло хотя бы одному."""
     token = (settings.telegram_bot_token or "").strip()
-    chat_id = (settings.telegram_chat_id or "").strip()
-    if not token or not chat_id:
+    chat_ids = _chat_ids(settings.telegram_chat_id)
+    if not token or not chat_ids:
         return False
 
     url = f"https://api.telegram.org/bot{token}/sendMessage"
-    try:
-        async with httpx.AsyncClient(timeout=10.0) as client:
-            resp = await client.post(
-                url,
-                json={"chat_id": chat_id, "text": text},
-            )
-            resp.raise_for_status()
-        return True
-    except httpx.HTTPError as exc:
-        logger.warning("Telegram notify failed: %s", exc)
-        return False
+    delivered = False
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        for chat_id in chat_ids:
+            try:
+                resp = await client.post(url, json={"chat_id": chat_id, "text": text})
+                resp.raise_for_status()
+                delivered = True
+            except httpx.HTTPError as exc:
+                logger.warning("Telegram notify to %s failed: %s", chat_id, exc)
+    return delivered
 
 
 async def save_lead(body: LeadRequest, settings: Settings, *, ip: str) -> dict[str, Any]:
