@@ -38,9 +38,13 @@ function PlanCard({ row }: { row: PartnerPlanRow }) {
           <h3 className="font-sans text-[clamp(1rem,1.6vw,1.25rem)] font-medium uppercase leading-[1.15] tracking-[0.04em] text-[#111111]">
             {partnersRu.tariffs.planNames[row.id]}
           </h3>
-          {row.id === 'agency' && (
-            <span className="max-w-[11rem] text-right font-[family-name:var(--font-jetbrains)] text-[10px] uppercase leading-snug tracking-[0.12em] text-[#6b6b6b]">
-              {T.card.agencyBadge}
+          {(row.id === 'agency' || row.id === 'pro') && (
+            <span
+              className={`text-right font-[family-name:var(--font-jetbrains)] text-[10px] uppercase leading-snug tracking-[0.12em] ${
+                row.id === 'pro' ? 'bg-[#111111] px-2 py-1 text-[#f2f2f2]' : 'max-w-[11rem] text-[#6b6b6b]'
+              }`}
+            >
+              {row.id === 'pro' ? T.card.popularBadge : T.card.agencyBadge}
             </span>
           )}
         </div>
