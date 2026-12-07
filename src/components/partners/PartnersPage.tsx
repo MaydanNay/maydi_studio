@@ -351,18 +351,6 @@ export function PartnersPage() {
       <Section id="partner-calc" title={T.calc.title}>
         <PartnerCalculator mode={mode} />
         <p className="partners-body mx-auto mt-8 max-w-[72ch] text-center text-[12px]">{T.calc.fine}</p>
-        <h3 className="mb-4 mt-12 text-center font-[family-name:var(--font-brand)] text-[1.0625rem] tracking-[-0.02em] text-[#111111]">
-          {T.calc.examplesTitle}
-        </h3>
-        <div className="grid gap-4 md:grid-cols-2">
-          {T.calc.examples.map((ex) => (
-            <div key={ex.who} className="border border-[#111111]/20 p-5">
-              <p className="partners-eyebrow mb-2">{ex.who}</p>
-              <p className="mb-2 font-sans text-[14px] font-medium text-[#111111]">{ex.clients}</p>
-              <p className="partners-body text-[14px]">{tpl(ex.result)}</p>
-            </div>
-          ))}
-        </div>
       </Section>
 
       <Section id="partner-materials" title={T.materials.title} lead={T.materials.lead} tone="alt">
