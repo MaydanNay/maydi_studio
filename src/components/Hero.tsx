@@ -3,7 +3,6 @@ import { SmartScanner } from './SmartScanner'
 import { HeroVideoReveal } from './HeroVideoReveal'
 import { FadeUp, LetterReveal, WordReveal, DotReveal } from './MotionText'
 import { track } from '../lib/analytics'
-import { appHref, navigate } from '../lib/nav'
 
 type HeroProps = {
   onBookCall: () => void
@@ -80,15 +79,13 @@ export function Hero({ onBookCall, revealed = true }: HeroProps) {
             <FadeUp delay={0.42} y={10}>
               <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row md:mt-10">
                 <a
-                  href={appHref('/roast#ai-roaster')}
-                  onClick={(e) => {
-                    e.preventDefault()
-                    track('hero_cta_clicked', { placement: 'hero_sub', action: 'roast' })
-                    navigate('/roast#ai-roaster')
-                  }}
+                  href="https://labs.mimora.io"
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => track('hero_cta_clicked', { placement: 'hero_sub', action: 'labs' })}
                   className="inline-flex items-center justify-center border border-[#111111] bg-[#111111] px-6 py-3.5 font-sans text-[12px] font-medium uppercase tracking-[0.08em] text-[#f2f2f2] transition-opacity hover:opacity-85"
                 >
-                  Прожарить сайт бесплатно
+                  Открыть платформу
                 </a>
                 <button
                   type="button"

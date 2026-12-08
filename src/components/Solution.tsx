@@ -91,25 +91,25 @@ function HowItWorksCards() {
 
         <div className="mt-10 flex flex-col items-center justify-center gap-3 px-5 sm:flex-row md:mt-14">
           <a
-            href={appHref('/roast#ai-roaster')}
-            onClick={(e) => {
-              e.preventDefault()
-              track('examples_cta_clicked', { action: 'roast' })
-              navigate('/roast#ai-roaster')
-            }}
+            href="https://labs.mimora.io"
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => track('examples_cta_clicked', { action: 'labs' })}
             className="inline-flex items-center justify-center border border-[#111111] bg-[#111111] px-6 py-4 font-sans text-[12px] font-medium uppercase tracking-[0.08em] text-[#f2f2f2] transition-opacity hover:opacity-85"
           >
-            Проверить свой сайт
+            Открыть платформу
           </a>
-          <span
-            aria-disabled="true"
-            className="inline-flex cursor-not-allowed select-none items-center gap-2.5 border border-[#111111]/40 bg-transparent px-6 py-4 font-sans text-[12px] font-medium uppercase tracking-[0.08em] text-[#111111]/60"
+          <a
+            href={appHref('/#pricing')}
+            onClick={(e) => {
+              e.preventDefault()
+              track('examples_cta_clicked', { action: 'pricing' })
+              navigate('/#pricing')
+            }}
+            className="inline-flex items-center justify-center border border-[#111111] bg-transparent px-6 py-4 font-sans text-[12px] font-medium uppercase tracking-[0.08em] text-[#111111] transition-colors hover:bg-[#111111] hover:text-[#f2f2f2]"
           >
-            В хаб примеров
-            <span className="border border-[#111111]/40 px-1.5 py-0.5 font-[family-name:var(--font-jetbrains)] text-[9px] tracking-[0.14em] text-[#111111]/70">
-              soon
-            </span>
-          </span>
+            Смотреть тарифы
+          </a>
         </div>
       </div>
     </section>
