@@ -1,8 +1,12 @@
-/** Marketing audience maps: CIS countries + upcoming regions. */
+/** Marketing audience maps: CIS live + upcoming market blocs. */
 
 import { CIS_COUNTRY_PINS, CIS_MAP_VIEWBOX } from './audienceMapPaths'
 
-export type MapRegionId = 'cis' | 'us' | 'eu' | 'uk'
+/**
+ * Рынки-блоки (не отдельные страны): внутри блока — страны.
+ * Имена — стандарт adtech/agency: CIS / MENA / APAC / US+Europe / LATAM.
+ */
+export type MapRegionId = 'cis' | 'mena' | 'apac' | 'west' | 'latam'
 
 export type MapRegion = {
   id: MapRegionId
@@ -12,6 +16,10 @@ export type MapRegion = {
   viewBox: string
   /** Display string, e.g. "1M+". */
   agentsLabel: string
+  /** Короткая подпись блока. */
+  hint?: string
+  /** Текст превью для soon. */
+  blurb?: string
 }
 
 export const MAP_REGIONS: MapRegion[] = [
@@ -24,28 +32,44 @@ export const MAP_REGIONS: MapRegion[] = [
     agentsLabel: '1M+',
   },
   {
-    id: 'us',
-    label: 'США',
-    short: 'US',
+    id: 'mena',
+    label: 'MENA',
+    short: 'MENA',
     status: 'soon',
     viewBox: '0 0 1000 620',
     agentsLabel: 'скоро',
+    hint: 'Турция · GCC · e-com',
+    blurb: 'Middle East & North Africa: Турция, GCC и крупные рынки агентств и e-com.',
   },
   {
-    id: 'eu',
-    label: 'Европа',
-    short: 'EU',
+    id: 'apac',
+    label: 'APAC',
+    short: 'APAC',
     status: 'soon',
     viewBox: '0 0 1000 620',
     agentsLabel: 'скоро',
+    hint: 'Asia-Pacific',
+    blurb: 'Asia-Pacific: East / South / Southeast Asia + Австралия и Новая Зеландия.',
   },
   {
-    id: 'uk',
-    label: 'UK',
-    short: 'UK',
+    id: 'west',
+    label: 'США и Европа',
+    short: 'US · Europe',
     status: 'soon',
     viewBox: '0 0 1000 620',
     agentsLabel: 'скоро',
+    hint: 'включая UK',
+    blurb: 'США, Великобритания и ключевые рынки Европы для performance и агентств.',
+  },
+  {
+    id: 'latam',
+    label: 'LATAM',
+    short: 'LATAM',
+    status: 'soon',
+    viewBox: '0 0 1000 620',
+    agentsLabel: 'скоро',
+    hint: 'Latin America',
+    blurb: 'Latin America: крупнейшие рынки Южной и Центральной Америки + Мексика.',
   },
 ]
 
@@ -63,7 +87,10 @@ function pin(code: string) {
   return { x: p.x, y: p.y }
 }
 
-/** Все страны СНГ (+ Туркменистан). Пины — из clipped representative points. */
+/**
+ * СНГ (CIS) как market bloc: 9 полных членов + Украина (вышла) и Туркменистан (ассоциированный).
+ * Грузия вне блока (визуально muted на карте). Так же пакуют агентства в регионе.
+ */
 export const CIS_PLACES: MapPlace[] = [
   { id: 'kz', name: 'Казахстан', regionId: 'cis', countryCode: 'kz', ...pin('kz') },
   { id: 'ru', name: 'Россия', regionId: 'cis', countryCode: 'ru', ...pin('ru') },
@@ -76,6 +103,61 @@ export const CIS_PLACES: MapPlace[] = [
   { id: 'am', name: 'Армения', regionId: 'cis', countryCode: 'am', ...pin('am') },
   { id: 'tj', name: 'Таджикистан', regionId: 'cis', countryCode: 'tj', ...pin('tj') },
   { id: 'tm', name: 'Туркменистан', regionId: 'cis', countryCode: 'tm', ...pin('tm') },
+]
+
+/**
+ * США + Европа (включая UK): ядро для агентств и performance.
+ * Не весь ЕС — страны с плотным digital/e-com спросом.
+ */
+export const WEST_PLACES: MapPlace[] = [
+  { id: 'us', name: 'США', regionId: 'west', countryCode: 'us', x: 0, y: 0 },
+  { id: 'gb', name: 'Великобритания', regionId: 'west', countryCode: 'gb', x: 0, y: 0 },
+  { id: 'de', name: 'Германия', regionId: 'west', countryCode: 'de', x: 0, y: 0 },
+  { id: 'fr', name: 'Франция', regionId: 'west', countryCode: 'fr', x: 0, y: 0 },
+  { id: 'pl', name: 'Польша', regionId: 'west', countryCode: 'pl', x: 0, y: 0 },
+  { id: 'nl', name: 'Нидерланды', regionId: 'west', countryCode: 'nl', x: 0, y: 0 },
+  { id: 'es', name: 'Испания', regionId: 'west', countryCode: 'es', x: 0, y: 0 },
+  { id: 'it', name: 'Италия', regionId: 'west', countryCode: 'it', x: 0, y: 0 },
+]
+
+/** MENA: Турция входит в стандартный marketing MENA (LinkedIn / agency clusters). */
+export const MENA_PLACES: MapPlace[] = [
+  { id: 'tr', name: 'Турция', regionId: 'mena', countryCode: 'tr', x: 0, y: 0 },
+  { id: 'ae', name: 'ОАЭ', regionId: 'mena', countryCode: 'ae', x: 0, y: 0 },
+  { id: 'sa', name: 'Саудовская Аравия', regionId: 'mena', countryCode: 'sa', x: 0, y: 0 },
+  { id: 'eg', name: 'Египет', regionId: 'mena', countryCode: 'eg', x: 0, y: 0 },
+  { id: 'qa', name: 'Катар', regionId: 'mena', countryCode: 'qa', x: 0, y: 0 },
+  { id: 'kw', name: 'Кувейт', regionId: 'mena', countryCode: 'kw', x: 0, y: 0 },
+  { id: 'bh', name: 'Бахрейн', regionId: 'mena', countryCode: 'bh', x: 0, y: 0 },
+  { id: 'om', name: 'Оман', regionId: 'mena', countryCode: 'om', x: 0, y: 0 },
+  { id: 'jo', name: 'Иордания', regionId: 'mena', countryCode: 'jo', x: 0, y: 0 },
+  { id: 'ma', name: 'Марокко', regionId: 'mena', countryCode: 'ma', x: 0, y: 0 },
+]
+
+/** APAC: ядро East / South / Southeast Asia + ANZ. */
+export const APAC_PLACES: MapPlace[] = [
+  { id: 'sg', name: 'Сингапур', regionId: 'apac', countryCode: 'sg', x: 0, y: 0 },
+  { id: 'au', name: 'Австралия', regionId: 'apac', countryCode: 'au', x: 0, y: 0 },
+  { id: 'jp', name: 'Япония', regionId: 'apac', countryCode: 'jp', x: 0, y: 0 },
+  { id: 'kr', name: 'Южная Корея', regionId: 'apac', countryCode: 'kr', x: 0, y: 0 },
+  { id: 'in', name: 'Индия', regionId: 'apac', countryCode: 'in', x: 0, y: 0 },
+  { id: 'id', name: 'Индонезия', regionId: 'apac', countryCode: 'id', x: 0, y: 0 },
+  { id: 'ph', name: 'Филиппины', regionId: 'apac', countryCode: 'ph', x: 0, y: 0 },
+  { id: 'th', name: 'Таиланд', regionId: 'apac', countryCode: 'th', x: 0, y: 0 },
+  { id: 'vn', name: 'Вьетнам', regionId: 'apac', countryCode: 'vn', x: 0, y: 0 },
+  { id: 'my', name: 'Малайзия', regionId: 'apac', countryCode: 'my', x: 0, y: 0 },
+  { id: 'hk', name: 'Гонконг', regionId: 'apac', countryCode: 'hk', x: 0, y: 0 },
+  { id: 'nz', name: 'Новая Зеландия', regionId: 'apac', countryCode: 'nz', x: 0, y: 0 },
+]
+
+/** LATAM: крупные рынки Latin America (Мексика — в LATAM для marketing). */
+export const LATAM_PLACES: MapPlace[] = [
+  { id: 'br', name: 'Бразилия', regionId: 'latam', countryCode: 'br', x: 0, y: 0 },
+  { id: 'mx', name: 'Мексика', regionId: 'latam', countryCode: 'mx', x: 0, y: 0 },
+  { id: 'ar', name: 'Аргентина', regionId: 'latam', countryCode: 'ar', x: 0, y: 0 },
+  { id: 'co', name: 'Колумбия', regionId: 'latam', countryCode: 'co', x: 0, y: 0 },
+  { id: 'cl', name: 'Чили', regionId: 'latam', countryCode: 'cl', x: 0, y: 0 },
+  { id: 'pe', name: 'Перу', regionId: 'latam', countryCode: 'pe', x: 0, y: 0 },
 ]
 
 export type MapPerson = {
@@ -217,6 +299,10 @@ export const CIS_PEOPLE: MapPerson[] = [
 
 export function placesForRegion(regionId: MapRegionId): MapPlace[] {
   if (regionId === 'cis') return CIS_PLACES
+  if (regionId === 'mena') return MENA_PLACES
+  if (regionId === 'apac') return APAC_PLACES
+  if (regionId === 'west') return WEST_PLACES
+  if (regionId === 'latam') return LATAM_PLACES
   return []
 }
 
