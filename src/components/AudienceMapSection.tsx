@@ -8,7 +8,12 @@ import {
   type MapPerson,
   type MapRegionId,
 } from '../data/audienceMap'
-import { CIS_COUNTRY_PATHS, CIS_DRAW_ORDER, CIS_MAP_VIEWBOX } from '../data/audienceMapPaths'
+import {
+  CIS_COUNTRY_PATHS,
+  CIS_DRAW_ORDER,
+  CIS_MAP_VIEWBOX,
+  CIS_MUTED_COUNTRIES,
+} from '../data/audienceMapPaths'
 import { track } from '../lib/analytics'
 import { FadeUp, LineReveal } from './MotionText'
 import { Brandify } from './Brand'
@@ -86,6 +91,7 @@ export function AudienceMapSection() {
   }
 
   const [vbW, vbH] = CIS_MAP_VIEWBOX.split(' ').slice(2).map(Number)
+  const muted = new Set<string>(CIS_MUTED_COUNTRIES)
 
   return (
     <section id="audience-map" className="section-shell relative">
@@ -154,7 +160,7 @@ export function AudienceMapSection() {
                   Audience map · {region.short} · {places.length} стран
                 </p>
                 <p className="font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] text-[#111111]">
-                  {region.agentCount}+ агентов
+                  {region.agentsLabel} ИИ-людей
                 </p>
               </div>
 
@@ -167,23 +173,34 @@ export function AudienceMapSection() {
                       role="img"
                       aria-label="Карта стран СНГ"
                     >
+                      <defs>
+                        <clipPath id="cis-map-clip">
+                          <rect x="0" y="0" width={vbW} height={vbH} />
+                        </clipPath>
+                      </defs>
+                      <g clipPath="url(#cis-map-clip)">
                       {CIS_DRAW_ORDER.map((code) => {
                         const paths = CIS_COUNTRY_PATHS[code] ?? []
-                        const selectable = places.some((p) => p.countryCode === code)
-                        const highlight = activeCountry === code
+                        const isMuted = muted.has(code)
+                        const selectable = !isMuted && places.some((p) => p.countryCode === code)
+                        const highlight = !isMuted && activeCountry === code
                         return paths.map((d, i) => (
                           <path
                             key={`${code}-${i}`}
                             d={d}
-                            fill={highlight ? '#f7f7f7' : '#e4e4e4'}
+                            fill={isMuted ? '#dddddd' : highlight ? '#f7f7f7' : '#e4e4e4'}
                             stroke="#111111"
-                            strokeWidth={highlight ? 2.2 : 1.2}
-                            strokeOpacity={highlight ? 1 : 0.65}
+                            strokeWidth={highlight ? 2.2 : isMuted ? 1 : 1.2}
+                            strokeOpacity={isMuted ? 0.45 : highlight ? 1 : 0.7}
                             strokeLinejoin="round"
                             className={selectable ? 'cursor-pointer' : undefined}
                             onClick={selectable ? () => selectPlace(code, 'country') : undefined}
                           >
-                            <title>{places.find((p) => p.id === code)?.name ?? code}</title>
+                            <title>
+                              {isMuted
+                                ? 'Грузия'
+                                : (places.find((p) => p.id === code)?.name ?? code)}
+                            </title>
                           </path>
                         ))
                       })}
@@ -215,14 +232,13 @@ export function AudienceMapSection() {
                               className="cursor-pointer"
                               onClick={() => selectPlace(place.id, 'pin')}
                             >
-                              <title>
-                                {place.name} · {place.agents} агентов
-                              </title>
+                              <title>{place.name}</title>
                             </circle>
                             {isActive ? <circle r={3} fill="#f2f2f2" pointerEvents="none" /> : null}
                           </g>
                         )
                       })}
+                      </g>
                     </svg>
 
                     {active && activePlace ? (
