@@ -48,5 +48,5 @@ export const CIS_COUNTRY_PATHS: Record<string, string[]> = {
   ],
 }
 
-/** Draw order: muted neighbors first, Kazakhstan last (on top). */
-export const CIS_DRAW_ORDER = ['ru', 'ua', 'by', 'md', 'ge', 'am', 'az', 'uz', 'tm', 'kg', 'tj', 'kz'] as const
+/** Draw order: neighbors first, Kazakhstan last (on top). Georgia not CIS — omitted. */
+export const CIS_DRAW_ORDER = ['ru', 'ua', 'by', 'md', 'am', 'az', 'uz', 'tm', 'kg', 'tj', 'kz'] as const
