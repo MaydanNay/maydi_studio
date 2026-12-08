@@ -20,7 +20,6 @@ import { Brandify } from './Brand'
 
 const ROTATE_MS = 4200
 const DEFAULT_REGION: MapRegionId = 'cis'
-const LIVE_REGIONS = MAP_REGIONS.filter((r) => r.status === 'live')
 
 function peopleInPlace(regionId: MapRegionId, placeId: string) {
   return peopleForRegion(regionId).filter((p) => p.placeId === placeId)
@@ -66,9 +65,9 @@ export function AudienceMapSection() {
 
   const selectRegion = (id: MapRegionId) => {
     const next = MAP_REGIONS.find((r) => r.id === id)
-    if (!next || next.status !== 'live') return
+    if (!next) return
     setRegionId(id)
-    track('audience_map_region_selected', { region: id })
+    track('audience_map_region_selected', { region: id, status: next.status })
   }
 
   const selectPerson = (person: MapPerson, source: 'card' | 'pin' | 'chip' | 'country') => {
@@ -104,13 +103,13 @@ export function AudienceMapSection() {
           </p>
           <h2 className="font-sans text-[clamp(1.6rem,4vw,3rem)] font-medium uppercase leading-[1.06] tracking-[0.04em] text-[#111111]">
             <LineReveal delay={0.05}>
-              <span className="block">ИИ-люди на карте.</span>
+              <span className="block">AI-люди на карте.</span>
               <span className="block">Не в промпте.</span>
             </LineReveal>
           </h2>
           <FadeUp delay={0.12}>
             <p className="mx-auto mt-5 max-w-[38rem] font-sans text-[13px] leading-[1.65] text-[#111111]/75 md:text-[15px]">
-              <Brandify text="Сейчас — страны СНГ. Далее подключаем США, Европу и UK." />
+              <Brandify text="Сейчас — СНГ. Далее — MENA, APAC, США и Европа, LATAM." />
             </p>
           </FadeUp>
         </header>
@@ -130,18 +129,23 @@ export function AudienceMapSection() {
                   type="button"
                   role="tab"
                   aria-selected={on}
-                  disabled={!live}
                   onClick={() => selectRegion(r.id)}
-                  className={`inline-flex items-center gap-2 border px-3 py-2 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] transition-colors md:px-4 ${
+                  className={`relative inline-flex items-center border px-3 py-2 pr-4 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] transition-colors md:px-4 md:pr-5 ${
                     on
                       ? 'border-[#111111] bg-[#111111] text-[#f2f2f2]'
-                      : live
-                        ? 'border-[#111111]/30 bg-transparent text-[#111111] hover:border-[#111111]'
-                        : 'cursor-not-allowed border-[#111111]/15 bg-[#ececec] text-[#111111]/35'
+                      : 'border-[#111111]/30 bg-transparent text-[#111111] hover:border-[#111111]'
                   }`}
                 >
                   {r.label}
-                  {!live ? <span className="tracking-[0.08em] opacity-80">скоро</span> : null}
+                  {!live ? (
+                    <span
+                      className={`absolute -right-px -top-px px-1.5 py-px text-[8px] tracking-[0.1em] ${
+                        on ? 'bg-[#f2f2f2] text-[#111111]' : 'bg-[#111111] text-[#f2f2f2]'
+                      }`}
+                    >
+                      скоро
+                    </span>
+                  ) : null}
                 </button>
               )
             })}
@@ -160,7 +164,7 @@ export function AudienceMapSection() {
                   Audience map · {region.short} · {places.length} стран
                 </p>
                 <p className="font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] text-[#111111]">
-                  {region.agentsLabel} ИИ-людей
+                  {region.agentsLabel} AI-людей
                 </p>
               </div>
 
@@ -284,17 +288,43 @@ export function AudienceMapSection() {
                     ))}
                   </div>
                 </>
-              ) : null}
+              ) : (
+                <div className="flex min-h-[280px] flex-col justify-between px-4 py-5 md:px-5">
+                  <div>
+                    <p className="mb-2 font-[family-name:var(--font-jetbrains)] text-[9px] uppercase tracking-[0.16em] text-[#6b6b6b]">
+                      Страны блока · {region.short}
+                    </p>
+                    <p className="mb-4 max-w-[28rem] font-sans text-[13px] leading-[1.55] text-[#111111]/75">
+                      {region.blurb ?? 'Блок в роадмапе подключения.'}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {places.map((place) => (
+                        <span
+                          key={place.id}
+                          className="border border-[#111111]/25 px-2.5 py-1 font-[family-name:var(--font-jetbrains)] text-[9px] uppercase tracking-[0.12em] text-[#111111]/80"
+                        >
+                          {place.name}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <p className="mt-6 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] text-[#6b6b6b]">
+                    Карта и AI-люди — скоро
+                  </p>
+                </div>
+              )}
             </div>
 
             <div className="flex min-h-[320px] flex-col border border-[#111111] bg-[#f3f3f3]">
               <div className="border-b border-[#111111]/15 px-4 py-3 md:px-5">
                 <p className="font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.18em] text-[#6b6b6b]">
-                  Активный агент · {activePlace?.name ?? region.label}
+                  {region.status === 'live'
+                    ? `Активный агент · ${activePlace?.name ?? region.label}`
+                    : `Блок · ${region.label}`}
                 </p>
               </div>
 
-              {active ? (
+              {region.status === 'live' && active ? (
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={active.id}
@@ -329,38 +359,65 @@ export function AudienceMapSection() {
                     </blockquote>
                   </motion.div>
                 </AnimatePresence>
+              ) : region.status === 'soon' ? (
+                <div className="flex flex-1 flex-col px-4 py-5 md:px-5">
+                  <p className="mb-3 font-sans text-[15px] font-medium uppercase tracking-[0.04em] text-[#111111]">
+                    {places.length} стран в роадмапе
+                  </p>
+                  <p className="font-sans text-[13px] leading-[1.6] text-[#111111]/75">
+                    {region.hint ? `${region.hint}. ` : ''}
+                    Пока живая карта и агенты — в СНГ. Этот блок уже в плане подключения.
+                  </p>
+                  <ul className="mt-4 space-y-1.5 border-l-2 border-[#111111] pl-3">
+                    {places.slice(0, 6).map((place) => (
+                      <li
+                        key={place.id}
+                        className="font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.12em] text-[#111111]/80"
+                      >
+                        {place.name}
+                      </li>
+                    ))}
+                    {places.length > 6 ? (
+                      <li className="font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.12em] text-[#6b6b6b]">
+                        + ещё {places.length - 6}
+                      </li>
+                    ) : null}
+                  </ul>
+                </div>
               ) : null}
 
-              <div className="grid grid-cols-3 gap-px border-t border-[#111111] bg-[#111111] sm:grid-cols-4">
-                {people.map((person) => {
-                  const on = person.id === active?.id
-                  const place = placeById(regionId, person.placeId)
-                  return (
-                    <button
-                      key={person.id}
-                      type="button"
-                      onClick={() => selectPerson(person, 'chip')}
-                      className={`flex flex-col items-start gap-0.5 px-2.5 py-2.5 text-left transition-colors md:px-3 ${
-                        on ? 'bg-[#111111] text-[#f2f2f2]' : 'bg-[#f3f3f3] text-[#111111] hover:bg-[#e8e8e8]'
-                      }`}
-                    >
-                      <span className="font-[family-name:var(--font-jetbrains)] text-[9px] uppercase tracking-[0.12em] opacity-70">
-                        {place?.name}
-                      </span>
-                      <span className="font-sans text-[11px] font-medium leading-tight tracking-[0.02em]">
-                        {person.name}
-                      </span>
-                    </button>
-                  )
-                })}
-              </div>
+              {region.status === 'live' ? (
+                <div className="grid grid-cols-3 gap-px border-t border-[#111111] bg-[#111111] sm:grid-cols-4">
+                  {people.map((person) => {
+                    const on = person.id === active?.id
+                    const place = placeById(regionId, person.placeId)
+                    return (
+                      <button
+                        key={person.id}
+                        type="button"
+                        onClick={() => selectPerson(person, 'chip')}
+                        className={`flex flex-col items-start gap-0.5 px-2.5 py-2.5 text-left transition-colors md:px-3 ${
+                          on ? 'bg-[#111111] text-[#f2f2f2]' : 'bg-[#f3f3f3] text-[#111111] hover:bg-[#e8e8e8]'
+                        }`}
+                      >
+                        <span className="font-[family-name:var(--font-jetbrains)] text-[9px] uppercase tracking-[0.12em] opacity-70">
+                          {place?.name}
+                        </span>
+                        <span className="font-sans text-[11px] font-medium leading-tight tracking-[0.02em]">
+                          {person.name}
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+              ) : null}
             </div>
           </div>
         </FadeUp>
 
         <FadeUp delay={0.16}>
-          <p className="mx-auto mt-8 max-w-[44rem] px-5 text-center font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.16em] text-[#6b6b6b] md:mt-10">
-            {LIVE_REGIONS[0]?.label}: {places.length} стран · США / Европа / UK — скоро
+          <p className="mx-auto mt-8 max-w-[48rem] px-5 text-center font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.16em] text-[#6b6b6b] md:mt-10">
+            СНГ live · MENA / APAC / США и Европа / LATAM — скоро
           </p>
         </FadeUp>
       </div>
