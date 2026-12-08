@@ -245,14 +245,12 @@ export function ManifestoPage() {
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <a
-              href={appHref('/roast#ai-roaster')}
-              onClick={(e) => {
-                e.preventDefault()
-                navigate('/roast#ai-roaster')
-              }}
+              href="https://labs.mimora.io"
+              target="_blank"
+              rel="noreferrer"
               className="inline-flex items-center justify-center border border-[#111111] bg-[#111111] px-6 py-4 font-sans text-[12px] font-medium uppercase tracking-[0.08em] text-[#f2f2f2] transition-opacity hover:opacity-85"
             >
-              Попробовать AI-прожарку
+              Открыть платформу
             </a>
             <a
               href={appHref('/')}

@@ -168,7 +168,7 @@ export const partnersRu = {
     open: 'Открыть',
     soon: 'soon',
     items: [
-      { title: 'Основной сайт mimora.io', desc: 'Полный обзор платформы, AI-прожарка и тарифы.', href: '/', ready: true },
+      { title: 'Основной сайт mimora.io', desc: 'Обзор платформы, аудитория, тарифы и разбор.', href: '/', ready: true },
       { title: 'Для таргетологов и рекламы', desc: 'Проверка креативов и объявлений на AI-аудитории до открутки.', href: '/creatives', ready: true },
       { title: 'Для фаундеров и кастдева', desc: 'Проверка гипотез, цены и интервью с AI-респондентами до разработки.', href: '/custdev', ready: true },
       { title: 'Лендинг AI-прожарки', desc: 'Быстрый аудит лендинга или оффера без лишней навигации.', href: '/roast', ready: true },
