@@ -1,6 +1,11 @@
 /** Marketing audience maps: CIS live + upcoming market blocs. */
 
-import { CIS_COUNTRY_PINS, CIS_MAP_VIEWBOX } from './audienceMapPaths'
+import {
+  CIS_COUNTRY_PINS,
+  CIS_MAP_VIEWBOX,
+  MENA_COUNTRY_PINS,
+  MENA_MAP_VIEWBOX,
+} from './audienceMapPaths'
 
 /**
  * Рынки-блоки (не отдельные страны): внутри блока — страны.
@@ -35,9 +40,9 @@ export const MAP_REGIONS: MapRegion[] = [
     id: 'mena',
     label: 'MENA',
     short: 'MENA',
-    status: 'soon',
-    viewBox: '0 0 1000 620',
-    agentsLabel: 'скоро',
+    status: 'live',
+    viewBox: MENA_MAP_VIEWBOX,
+    agentsLabel: '1M+',
     hint: 'Турция · GCC · e-com',
     blurb: 'Middle East & North Africa: Турция, GCC и крупные рынки агентств и e-com.',
   },
@@ -87,6 +92,11 @@ function pin(code: string) {
   return { x: p.x, y: p.y }
 }
 
+function menaPin(code: string) {
+  const p = MENA_COUNTRY_PINS[code]
+  return { x: p.x, y: p.y }
+}
+
 /**
  * СНГ (CIS) как market bloc: 9 полных членов + Украина (вышла) и Туркменистан (ассоциированный).
  * Грузия вне блока (визуально muted на карте). Так же пакуют агентства в регионе.
@@ -122,16 +132,16 @@ export const WEST_PLACES: MapPlace[] = [
 
 /** MENA: Турция входит в стандартный marketing MENA (LinkedIn / agency clusters). */
 export const MENA_PLACES: MapPlace[] = [
-  { id: 'tr', name: 'Турция', regionId: 'mena', countryCode: 'tr', x: 0, y: 0 },
-  { id: 'ae', name: 'ОАЭ', regionId: 'mena', countryCode: 'ae', x: 0, y: 0 },
-  { id: 'sa', name: 'Саудовская Аравия', regionId: 'mena', countryCode: 'sa', x: 0, y: 0 },
-  { id: 'eg', name: 'Египет', regionId: 'mena', countryCode: 'eg', x: 0, y: 0 },
-  { id: 'qa', name: 'Катар', regionId: 'mena', countryCode: 'qa', x: 0, y: 0 },
-  { id: 'kw', name: 'Кувейт', regionId: 'mena', countryCode: 'kw', x: 0, y: 0 },
-  { id: 'bh', name: 'Бахрейн', regionId: 'mena', countryCode: 'bh', x: 0, y: 0 },
-  { id: 'om', name: 'Оман', regionId: 'mena', countryCode: 'om', x: 0, y: 0 },
-  { id: 'jo', name: 'Иордания', regionId: 'mena', countryCode: 'jo', x: 0, y: 0 },
-  { id: 'ma', name: 'Марокко', regionId: 'mena', countryCode: 'ma', x: 0, y: 0 },
+  { id: 'tr', name: 'Турция', regionId: 'mena', countryCode: 'tr', ...menaPin('tr') },
+  { id: 'ae', name: 'ОАЭ', regionId: 'mena', countryCode: 'ae', ...menaPin('ae') },
+  { id: 'sa', name: 'Саудовская Аравия', regionId: 'mena', countryCode: 'sa', ...menaPin('sa') },
+  { id: 'eg', name: 'Египет', regionId: 'mena', countryCode: 'eg', ...menaPin('eg') },
+  { id: 'qa', name: 'Катар', regionId: 'mena', countryCode: 'qa', ...menaPin('qa') },
+  { id: 'kw', name: 'Кувейт', regionId: 'mena', countryCode: 'kw', ...menaPin('kw') },
+  { id: 'bh', name: 'Бахрейн', regionId: 'mena', countryCode: 'bh', ...menaPin('bh') },
+  { id: 'om', name: 'Оман', regionId: 'mena', countryCode: 'om', ...menaPin('om') },
+  { id: 'jo', name: 'Иордания', regionId: 'mena', countryCode: 'jo', ...menaPin('jo') },
+  { id: 'ma', name: 'Марокко', regionId: 'mena', countryCode: 'ma', ...menaPin('ma') },
 ]
 
 /** APAC: ядро East / South / Southeast Asia + ANZ. */
@@ -297,6 +307,120 @@ export const CIS_PEOPLE: MapPerson[] = [
   },
 ]
 
+/** По одному агенту на страну MENA. */
+export const MENA_PEOPLE: MapPerson[] = [
+  {
+    id: 'mena-elif',
+    name: 'Элиф К.',
+    age: 31,
+    placeId: 'tr',
+    regionId: 'mena',
+    role: 'Growth lead',
+    segment: 'Турция · e-com',
+    quote: 'Без ясной цены и доставки в первом экране — скролл. Тест креатива потом.',
+    initials: 'ЭК',
+  },
+  {
+    id: 'mena-omar',
+    name: 'Омар Х.',
+    age: 34,
+    placeId: 'ae',
+    regionId: 'mena',
+    role: 'Agency founder',
+    segment: 'ОАЭ · performance',
+    quote: 'Сначала сегмент и возражения на арабском рынке, потом бюджет в Meta.',
+    initials: 'ОХ',
+  },
+  {
+    id: 'mena-noura',
+    name: 'Нура А.',
+    age: 29,
+    placeId: 'sa',
+    regionId: 'mena',
+    role: 'Brand manager',
+    segment: 'Саудовская Аравия · retail',
+    quote: 'Если оффер не стыкуется с локальным контекстом — доверие падает сразу.',
+    initials: 'НА',
+  },
+  {
+    id: 'mena-youssef',
+    name: 'Юсеф М.',
+    age: 33,
+    placeId: 'eg',
+    regionId: 'mena',
+    role: 'Media buyer',
+    segment: 'Египет · таргет',
+    quote: 'Смотрю, где человек путается в оффере — там и сливается клик.',
+    initials: 'ЮМ',
+  },
+  {
+    id: 'mena-sara',
+    name: 'Сара А.',
+    age: 27,
+    placeId: 'qa',
+    regionId: 'mena',
+    role: 'Performance marketer',
+    segment: 'Катар · digital',
+    quote: 'Короткий оффер без кейса — стоп. Нужен понятный следующий шаг.',
+    initials: 'СА',
+  },
+  {
+    id: 'mena-fahad',
+    name: 'Фахад Р.',
+    age: 36,
+    placeId: 'kw',
+    regionId: 'mena',
+    role: 'CMO',
+    segment: 'Кувейт · services',
+    quote: 'Без сегмента и цифр по окупаемости бюджет не защитить.',
+    initials: 'ФР',
+  },
+  {
+    id: 'mena-layla',
+    name: 'Лейла С.',
+    age: 30,
+    placeId: 'bh',
+    regionId: 'mena',
+    role: 'Product marketer',
+    segment: 'Бахрейн · SaaS',
+    quote: 'Если ценность не ясна за 5 секунд — форму не заполняю.',
+    initials: 'ЛС',
+  },
+  {
+    id: 'mena-hassan',
+    name: 'Хассан Б.',
+    age: 38,
+    placeId: 'om',
+    regionId: 'mena',
+    role: 'Владелец агентства',
+    segment: 'Оман · agency',
+    quote: 'Сначала ЦА и сомнения, потом креатив. Иначе тест ничего не докажет.',
+    initials: 'ХБ',
+  },
+  {
+    id: 'mena-rana',
+    name: 'Рана Д.',
+    age: 32,
+    placeId: 'jo',
+    regionId: 'mena',
+    role: 'Head of Growth',
+    segment: 'Иордания · e-com',
+    quote: 'Цена без якоря и без доставки — сразу уход. Нужен ясный CTA.',
+    initials: 'РД',
+  },
+  {
+    id: 'mena-amine',
+    name: 'Амин Т.',
+    age: 35,
+    placeId: 'ma',
+    regionId: 'mena',
+    role: 'Основатель e-com',
+    segment: 'Марокко · retail',
+    quote: 'Читаю лендинг как покупатель: где спотыкаюсь — там уйдёт клиент.',
+    initials: 'АТ',
+  },
+]
+
 export function placesForRegion(regionId: MapRegionId): MapPlace[] {
   if (regionId === 'cis') return CIS_PLACES
   if (regionId === 'mena') return MENA_PLACES
@@ -308,6 +432,7 @@ export function placesForRegion(regionId: MapRegionId): MapPlace[] {
 
 export function peopleForRegion(regionId: MapRegionId): MapPerson[] {
   if (regionId === 'cis') return CIS_PEOPLE
+  if (regionId === 'mena') return MENA_PEOPLE
   return []
 }
 

@@ -13,6 +13,10 @@ import {
   CIS_DRAW_ORDER,
   CIS_MAP_VIEWBOX,
   CIS_MUTED_COUNTRIES,
+  MENA_COUNTRY_PATHS,
+  MENA_DRAW_ORDER,
+  MENA_MAP_VIEWBOX,
+  MENA_MUTED_COUNTRIES,
 } from '../data/audienceMapPaths'
 import { track } from '../lib/analytics'
 import { FadeUp, LineReveal } from './MotionText'
@@ -89,8 +93,12 @@ export function AudienceMapSection() {
     selectPerson(next, source)
   }
 
-  const [vbW, vbH] = CIS_MAP_VIEWBOX.split(' ').slice(2).map(Number)
-  const muted = new Set<string>(CIS_MUTED_COUNTRIES)
+  const mapViewBox = regionId === 'mena' ? MENA_MAP_VIEWBOX : CIS_MAP_VIEWBOX
+  const countryPaths = regionId === 'mena' ? MENA_COUNTRY_PATHS : CIS_COUNTRY_PATHS
+  const drawOrder = regionId === 'mena' ? MENA_DRAW_ORDER : CIS_DRAW_ORDER
+  const muted = new Set<string>(regionId === 'mena' ? MENA_MUTED_COUNTRIES : CIS_MUTED_COUNTRIES)
+  const [vbW, vbH] = mapViewBox.split(' ').slice(2).map(Number)
+  const mutedTitle = regionId === 'cis' ? 'Грузия' : ''
 
   return (
     <section id="audience-map" className="section-shell relative">
@@ -109,7 +117,7 @@ export function AudienceMapSection() {
           </h2>
           <FadeUp delay={0.12}>
             <p className="mx-auto mt-5 max-w-[38rem] font-sans text-[13px] leading-[1.65] text-[#111111]/75 md:text-[15px]">
-              <Brandify text="Сейчас — СНГ. Далее — MENA, APAC, США и Европа, LATAM." />
+              <Brandify text="Сейчас — СНГ и MENA. Далее — APAC, США и Европа, LATAM." />
             </p>
           </FadeUp>
         </header>
@@ -118,7 +126,7 @@ export function AudienceMapSection() {
           <div
             role="tablist"
             aria-label="Регион аудитории"
-            className="mx-auto mb-6 flex max-w-[1100px] flex-wrap justify-center gap-2 px-5 md:mb-8 md:px-8"
+            className="mx-auto mb-6 flex max-w-[1100px] flex-wrap justify-center gap-2.5 px-5 pt-3 md:mb-8 md:px-8"
           >
             {MAP_REGIONS.map((r) => {
               const on = r.id === regionId
@@ -130,7 +138,7 @@ export function AudienceMapSection() {
                   role="tab"
                   aria-selected={on}
                   onClick={() => selectRegion(r.id)}
-                  className={`relative inline-flex items-center border px-3 py-2 pr-4 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] transition-colors md:px-4 md:pr-5 ${
+                  className={`relative inline-flex items-center border px-3 py-2 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] transition-colors md:px-4 ${
                     on
                       ? 'border-[#111111] bg-[#111111] text-[#f2f2f2]'
                       : 'border-[#111111]/30 bg-transparent text-[#111111] hover:border-[#111111]'
@@ -139,7 +147,7 @@ export function AudienceMapSection() {
                   {r.label}
                   {!live ? (
                     <span
-                      className={`absolute -right-px -top-px px-1.5 py-px text-[8px] tracking-[0.1em] ${
+                      className={`absolute right-0 top-0 z-10 -translate-y-[55%] translate-x-[35%] px-1.5 py-px text-[8px] tracking-[0.1em] ${
                         on ? 'bg-[#f2f2f2] text-[#111111]' : 'bg-[#111111] text-[#f2f2f2]'
                       }`}
                     >
@@ -172,19 +180,19 @@ export function AudienceMapSection() {
                 <>
                   <div className="relative w-full" style={{ aspectRatio: `${vbW}/${vbH}` }}>
                     <svg
-                      viewBox={CIS_MAP_VIEWBOX}
+                      viewBox={mapViewBox}
                       className="absolute inset-0 h-full w-full"
                       role="img"
-                      aria-label="Карта стран СНГ"
+                      aria-label={`Карта стран ${region.label}`}
                     >
                       <defs>
-                        <clipPath id="cis-map-clip">
+                        <clipPath id={`${regionId}-map-clip`}>
                           <rect x="0" y="0" width={vbW} height={vbH} />
                         </clipPath>
                       </defs>
-                      <g clipPath="url(#cis-map-clip)">
-                      {CIS_DRAW_ORDER.map((code) => {
-                        const paths = CIS_COUNTRY_PATHS[code] ?? []
+                      <g clipPath={`url(#${regionId}-map-clip)`}>
+                      {drawOrder.map((code) => {
+                        const paths = countryPaths[code] ?? []
                         const isMuted = muted.has(code)
                         const selectable = !isMuted && places.some((p) => p.countryCode === code)
                         const highlight = !isMuted && activeCountry === code
@@ -202,7 +210,7 @@ export function AudienceMapSection() {
                           >
                             <title>
                               {isMuted
-                                ? 'Грузия'
+                                ? mutedTitle || code
                                 : (places.find((p) => p.id === code)?.name ?? code)}
                             </title>
                           </path>
@@ -417,7 +425,7 @@ export function AudienceMapSection() {
 
         <FadeUp delay={0.16}>
           <p className="mx-auto mt-8 max-w-[48rem] px-5 text-center font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.16em] text-[#6b6b6b] md:mt-10">
-            СНГ live · MENA / APAC / США и Европа / LATAM — скоро
+            СНГ и MENA live · APAC / США и Европа / LATAM — скоро
           </p>
         </FadeUp>
       </div>
