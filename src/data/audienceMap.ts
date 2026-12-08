@@ -1,8 +1,8 @@
-/** Marketing audience maps: regions, cities, synthetic people. */
+/** Marketing audience maps: CIS countries + upcoming regions. */
 
-import { CIS_MAP_VIEWBOX, KZ_MAP_VIEWBOX } from './audienceMapPaths'
+import { CIS_MAP_VIEWBOX } from './audienceMapPaths'
 
-export type MapRegionId = 'kz' | 'cis' | 'us' | 'eu' | 'uk'
+export type MapRegionId = 'cis' | 'us' | 'eu' | 'uk'
 
 export type MapRegion = {
   id: MapRegionId
@@ -15,20 +15,12 @@ export type MapRegion = {
 
 export const MAP_REGIONS: MapRegion[] = [
   {
-    id: 'kz',
-    label: 'Казахстан',
-    short: 'KZ',
-    status: 'live',
-    viewBox: KZ_MAP_VIEWBOX,
-    agentCount: 412,
-  },
-  {
     id: 'cis',
     label: 'СНГ',
     short: 'CIS',
     status: 'live',
     viewBox: CIS_MAP_VIEWBOX,
-    agentCount: 980,
+    agentCount: 1024,
   },
   {
     id: 'us',
@@ -56,50 +48,37 @@ export const MAP_REGIONS: MapRegion[] = [
   },
 ]
 
-export type MapCity = {
+export type MapPlace = {
   id: string
   name: string
   regionId: MapRegionId
-  /** Country code for CIS fill highlight (optional). */
-  country?: string
+  /** Key in CIS_COUNTRY_PATHS. */
+  countryCode: string
   x: number
   y: number
   agents: number
 }
 
-/** Kazakhstan cities — coords in KZ_MAP_VIEWBOX. */
-export const KZ_CITIES: MapCity[] = [
-  { id: 'astana', name: 'Астана', regionId: 'kz', country: 'kz', x: 604.8, y: 169.8, agents: 86 },
-  { id: 'almaty', name: 'Алматы', regionId: 'kz', country: 'kz', x: 733.4, y: 444.9, agents: 142 },
-  { id: 'shymkent', name: 'Шымкент', regionId: 'kz', country: 'kz', x: 561.4, y: 476.0, agents: 48 },
-  { id: 'karaganda', name: 'Караганда', regionId: 'kz', country: 'kz', x: 643.4, y: 217.6, agents: 34 },
-  { id: 'aktobe', name: 'Актобе', regionId: 'kz', country: 'kz', x: 271.0, y: 201.0, agents: 28 },
-  { id: 'atyrau', name: 'Атырау', regionId: 'kz', country: 'kz', x: 148.2, y: 310.5, agents: 22 },
-  { id: 'pavlodar', name: 'Павлодар', regionId: 'kz', country: 'kz', x: 733.4, y: 131.4, agents: 26 },
-  { id: 'kostanay', name: 'Костанай', regionId: 'kz', country: 'kz', x: 421.8, y: 99.5, agents: 26 },
-]
-
-/** СНГ hubs — coords in CIS_MAP_VIEWBOX. */
-export const CIS_CITIES: MapCity[] = [
-  { id: 'cis-almaty', name: 'Алматы', regionId: 'cis', country: 'kz', x: 801.0, y: 388.1, agents: 142 },
-  { id: 'cis-astana', name: 'Астана', regionId: 'cis', country: 'kz', x: 714.7, y: 182.0, agents: 86 },
-  { id: 'cis-tashkent', name: 'Ташкент', regionId: 'cis', country: 'uz', x: 680.1, y: 438.5, agents: 110 },
-  { id: 'cis-bishkek', name: 'Бишкек', regionId: 'cis', country: 'kg', x: 764.0, y: 397.7, agents: 48 },
-  { id: 'cis-baku', name: 'Баку', regionId: 'cis', country: 'az', x: 376.5, y: 461.6, agents: 64 },
-  { id: 'cis-moscow', name: 'Москва', regionId: 'cis', country: 'ru', x: 184.5, y: 63.2, agents: 220 },
-  { id: 'cis-minsk', name: 'Минск', regionId: 'cis', country: 'by', x: 26.8, y: 111.4, agents: 72 },
-  { id: 'cis-yerevan', name: 'Ереван', regionId: 'cis', country: 'am', x: 292.5, y: 467.6, agents: 36 },
-  { id: 'cis-dushanbe', name: 'Душанбе', regionId: 'cis', country: 'tj', x: 672.7, y: 509.6, agents: 32 },
-  { id: 'cis-ashgabat', name: 'Ашхабад', regionId: 'cis', country: 'tm', x: 509.9, y: 525.2, agents: 28 },
-  { id: 'cis-shymkent', name: 'Шымкент', regionId: 'cis', country: 'kz', x: 685.6, y: 411.5, agents: 48 },
-  { id: 'cis-kyiv', name: 'Киев', regionId: 'cis', country: 'ua', x: 73.2, y: 201.0, agents: 94 },
+/** Все страны СНГ (+ Туркменистан как ассоциированный). Координаты — CIS_MAP_VIEWBOX. */
+export const CIS_PLACES: MapPlace[] = [
+  { id: 'kz', name: 'Казахстан', regionId: 'cis', countryCode: 'kz', x: 720, y: 300, agents: 276 },
+  { id: 'ru', name: 'Россия', regionId: 'cis', countryCode: 'ru', x: 280, y: 90, agents: 220 },
+  { id: 'uz', name: 'Узбекистан', regionId: 'cis', countryCode: 'uz', x: 640, y: 455, agents: 110 },
+  { id: 'ua', name: 'Украина', regionId: 'cis', countryCode: 'ua', x: 90, y: 210, agents: 94 },
+  { id: 'by', name: 'Беларусь', regionId: 'cis', countryCode: 'by', x: 55, y: 130, agents: 72 },
+  { id: 'az', name: 'Азербайджан', regionId: 'cis', countryCode: 'az', x: 370, y: 455, agents: 64 },
+  { id: 'kg', name: 'Кыргызстан', regionId: 'cis', countryCode: 'kg', x: 780, y: 410, agents: 48 },
+  { id: 'md', name: 'Молдова', regionId: 'cis', countryCode: 'md', x: 47, y: 290, agents: 44 },
+  { id: 'am', name: 'Армения', regionId: 'cis', countryCode: 'am', x: 295, y: 470, agents: 36 },
+  { id: 'tj', name: 'Таджикистан', regionId: 'cis', countryCode: 'tj', x: 680, y: 510, agents: 32 },
+  { id: 'tm', name: 'Туркменистан', regionId: 'cis', countryCode: 'tm', x: 520, y: 505, agents: 28 },
 ]
 
 export type MapPerson = {
   id: string
   name: string
   age: number
-  cityId: string
+  placeId: string
   regionId: MapRegionId
   role: string
   segment: string
@@ -107,81 +86,13 @@ export type MapPerson = {
   initials: string
 }
 
-export const KZ_PEOPLE: MapPerson[] = [
-  {
-    id: 'aigerim',
-    name: 'Айгерим С.',
-    age: 29,
-    cityId: 'almaty',
-    regionId: 'kz',
-    role: 'Performance-маркетолог',
-    segment: 'E-commerce · бюджет 800k+',
-    quote: 'Смотрю на оффер глазами покупателя: если цена без якоря — скроллю дальше.',
-    initials: 'АС',
-  },
-  {
-    id: 'nurlan',
-    name: 'Нурлан К.',
-    age: 34,
-    cityId: 'astana',
-    regionId: 'kz',
-    role: 'Основатель SaaS',
-    segment: 'B2B · штат 12',
-    quote: 'Нужна ясная выгода за 5 секунд. Длинные обещания без цифр — стоп-сигнал.',
-    initials: 'НК',
-  },
-  {
-    id: 'elena',
-    name: 'Елена П.',
-    age: 38,
-    cityId: 'almaty',
-    regionId: 'kz',
-    role: 'CMO агентства',
-    segment: 'Leadgen · команда 20+',
-    quote: 'Проверяю креативы до кабинета. Один слабый макет сжигает половину теста.',
-    initials: 'ЕП',
-  },
-  {
-    id: 'erlan',
-    name: 'Ерлан Т.',
-    age: 41,
-    cityId: 'shymkent',
-    regionId: 'kz',
-    role: 'Владелец ритейла',
-    segment: 'Офлайн + доставка',
-    quote: 'Если не вижу, для кого это и сколько стоит — не оставляю заявку.',
-    initials: 'ЕТ',
-  },
-  {
-    id: 'madina',
-    name: 'Мадина А.',
-    age: 27,
-    cityId: 'karaganda',
-    regionId: 'kz',
-    role: 'Product manager',
-    segment: 'Fintech · mid-market',
-    quote: 'Читаю лендинг как сценарий: где спотыкаюсь — там и отвалится пользователь.',
-    initials: 'МА',
-  },
-  {
-    id: 'timur',
-    name: 'Тимур Б.',
-    age: 31,
-    cityId: 'aktobe',
-    regionId: 'kz',
-    role: 'Media buyer',
-    segment: 'Таргет · 2M+/мес',
-    quote: 'Сначала сегмент и возражения, потом бюджет. Иначе оптимизировать нечего.',
-    initials: 'ТБ',
-  },
-]
-
+/** По одному агенту на страну СНГ. */
 export const CIS_PEOPLE: MapPerson[] = [
   {
     id: 'cis-aigerim',
     name: 'Айгерим С.',
     age: 29,
-    cityId: 'cis-almaty',
+    placeId: 'kz',
     regionId: 'cis',
     role: 'Performance-маркетолог',
     segment: 'Казахстан · e-com',
@@ -192,7 +103,7 @@ export const CIS_PEOPLE: MapPerson[] = [
     id: 'cis-dmitry',
     name: 'Дмитрий В.',
     age: 36,
-    cityId: 'cis-moscow',
+    placeId: 'ru',
     regionId: 'cis',
     role: 'CMO',
     segment: 'Россия · SaaS B2B',
@@ -203,7 +114,7 @@ export const CIS_PEOPLE: MapPerson[] = [
     id: 'cis-zarina',
     name: 'Зарина М.',
     age: 32,
-    cityId: 'cis-tashkent',
+    placeId: 'uz',
     regionId: 'cis',
     role: 'Основатель e-com',
     segment: 'Узбекистан · retail',
@@ -211,21 +122,21 @@ export const CIS_PEOPLE: MapPerson[] = [
     initials: 'ЗМ',
   },
   {
-    id: 'cis-ani',
-    name: 'Ани К.',
-    age: 30,
-    cityId: 'cis-yerevan',
+    id: 'cis-oksana',
+    name: 'Оксана Л.',
+    age: 34,
+    placeId: 'ua',
     regionId: 'cis',
-    role: 'Agency lead',
-    segment: 'Армения · performance',
-    quote: 'Сначала креатив глазами ЦА, потом кабинет. Иначе сливаем тест.',
-    initials: 'АК',
+    role: 'Head of Growth',
+    segment: 'Украина · digital',
+    quote: 'Смотрю, где человек спотыкается в оффере — там и падает конверсия.',
+    initials: 'ОЛ',
   },
   {
     id: 'cis-sergey',
     name: 'Сергей Н.',
     age: 40,
-    cityId: 'cis-minsk',
+    placeId: 'by',
     regionId: 'cis',
     role: 'Основатель SaaS',
     segment: 'Беларусь · B2B',
@@ -236,27 +147,80 @@ export const CIS_PEOPLE: MapPerson[] = [
     id: 'cis-leyla',
     name: 'Лейла Г.',
     age: 28,
-    cityId: 'cis-baku',
+    placeId: 'az',
     regionId: 'cis',
     role: 'Media buyer',
     segment: 'Азербайджан · таргет',
     quote: 'Смотрю на оффер как на объявление: непонятно за 3 секунды — не кликаю.',
     initials: 'ЛГ',
   },
+  {
+    id: 'cis-aibek',
+    name: 'Айбек Т.',
+    age: 31,
+    placeId: 'kg',
+    regionId: 'cis',
+    role: 'Владелец агентства',
+    segment: 'Кыргызстан · performance',
+    quote: 'Сначала ЦА и возражения, потом креатив. Иначе тест ничего не докажет.',
+    initials: 'АТ',
+  },
+  {
+    id: 'cis-irina',
+    name: 'Ирина М.',
+    age: 33,
+    placeId: 'md',
+    regionId: 'cis',
+    role: 'Маркетолог',
+    segment: 'Молдова · SMB',
+    quote: 'Если не ясно, сколько стоит и что входит — форму не заполняю.',
+    initials: 'ИМ',
+  },
+  {
+    id: 'cis-ani',
+    name: 'Ани К.',
+    age: 30,
+    placeId: 'am',
+    regionId: 'cis',
+    role: 'Agency lead',
+    segment: 'Армения · performance',
+    quote: 'Сначала креатив глазами ЦА, потом кабинет. Иначе сливаем тест.',
+    initials: 'АК',
+  },
+  {
+    id: 'cis-farrukh',
+    name: 'Фаррух С.',
+    age: 35,
+    placeId: 'tj',
+    regionId: 'cis',
+    role: 'Владелец ритейла',
+    segment: 'Таджикистан · trade',
+    quote: 'Нужны цена, сроки и кто отвечает. Без этого — не доверяю.',
+    initials: 'ФС',
+  },
+  {
+    id: 'cis-merdan',
+    name: 'Мердан А.',
+    age: 29,
+    placeId: 'tm',
+    regionId: 'cis',
+    role: 'Product manager',
+    segment: 'Туркменистан · services',
+    quote: 'Читаю лендинг как сценарий: где путаюсь — там уйдёт клиент.',
+    initials: 'МА',
+  },
 ]
 
-export function citiesForRegion(regionId: MapRegionId): MapCity[] {
-  if (regionId === 'kz') return KZ_CITIES
-  if (regionId === 'cis') return CIS_CITIES
+export function placesForRegion(regionId: MapRegionId): MapPlace[] {
+  if (regionId === 'cis') return CIS_PLACES
   return []
 }
 
 export function peopleForRegion(regionId: MapRegionId): MapPerson[] {
-  if (regionId === 'kz') return KZ_PEOPLE
   if (regionId === 'cis') return CIS_PEOPLE
   return []
 }
 
-export function cityById(regionId: MapRegionId, cityId: string): MapCity | undefined {
-  return citiesForRegion(regionId).find((c) => c.id === cityId)
+export function placeById(regionId: MapRegionId, placeId: string): MapPlace | undefined {
+  return placesForRegion(regionId).find((p) => p.id === placeId)
 }
