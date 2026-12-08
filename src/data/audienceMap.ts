@@ -1,6 +1,6 @@
 /** Marketing audience maps: CIS countries + upcoming regions. */
 
-import { CIS_MAP_VIEWBOX } from './audienceMapPaths'
+import { CIS_COUNTRY_PINS, CIS_MAP_VIEWBOX } from './audienceMapPaths'
 
 export type MapRegionId = 'cis' | 'us' | 'eu' | 'uk'
 
@@ -10,7 +10,8 @@ export type MapRegion = {
   short: string
   status: 'live' | 'soon'
   viewBox: string
-  agentCount: number
+  /** Display string, e.g. "1M+". */
+  agentsLabel: string
 }
 
 export const MAP_REGIONS: MapRegion[] = [
@@ -20,7 +21,7 @@ export const MAP_REGIONS: MapRegion[] = [
     short: 'CIS',
     status: 'live',
     viewBox: CIS_MAP_VIEWBOX,
-    agentCount: 1024,
+    agentsLabel: '1M+',
   },
   {
     id: 'us',
@@ -28,7 +29,7 @@ export const MAP_REGIONS: MapRegion[] = [
     short: 'US',
     status: 'soon',
     viewBox: '0 0 1000 620',
-    agentCount: 0,
+    agentsLabel: 'скоро',
   },
   {
     id: 'eu',
@@ -36,7 +37,7 @@ export const MAP_REGIONS: MapRegion[] = [
     short: 'EU',
     status: 'soon',
     viewBox: '0 0 1000 620',
-    agentCount: 0,
+    agentsLabel: 'скоро',
   },
   {
     id: 'uk',
@@ -44,7 +45,7 @@ export const MAP_REGIONS: MapRegion[] = [
     short: 'UK',
     status: 'soon',
     viewBox: '0 0 1000 620',
-    agentCount: 0,
+    agentsLabel: 'скоро',
   },
 ]
 
@@ -52,26 +53,29 @@ export type MapPlace = {
   id: string
   name: string
   regionId: MapRegionId
-  /** Key in CIS_COUNTRY_PATHS. */
   countryCode: string
   x: number
   y: number
-  agents: number
 }
 
-/** Все страны СНГ (+ Туркменистан как ассоциированный). Координаты — CIS_MAP_VIEWBOX. */
+function pin(code: string) {
+  const p = CIS_COUNTRY_PINS[code]
+  return { x: p.x, y: p.y }
+}
+
+/** Все страны СНГ (+ Туркменистан). Пины — из clipped representative points. */
 export const CIS_PLACES: MapPlace[] = [
-  { id: 'kz', name: 'Казахстан', regionId: 'cis', countryCode: 'kz', x: 720, y: 300, agents: 276 },
-  { id: 'ru', name: 'Россия', regionId: 'cis', countryCode: 'ru', x: 280, y: 90, agents: 220 },
-  { id: 'uz', name: 'Узбекистан', regionId: 'cis', countryCode: 'uz', x: 640, y: 455, agents: 110 },
-  { id: 'ua', name: 'Украина', regionId: 'cis', countryCode: 'ua', x: 90, y: 210, agents: 94 },
-  { id: 'by', name: 'Беларусь', regionId: 'cis', countryCode: 'by', x: 55, y: 130, agents: 72 },
-  { id: 'az', name: 'Азербайджан', regionId: 'cis', countryCode: 'az', x: 370, y: 455, agents: 64 },
-  { id: 'kg', name: 'Кыргызстан', regionId: 'cis', countryCode: 'kg', x: 780, y: 410, agents: 48 },
-  { id: 'md', name: 'Молдова', regionId: 'cis', countryCode: 'md', x: 47, y: 290, agents: 44 },
-  { id: 'am', name: 'Армения', regionId: 'cis', countryCode: 'am', x: 295, y: 470, agents: 36 },
-  { id: 'tj', name: 'Таджикистан', regionId: 'cis', countryCode: 'tj', x: 680, y: 510, agents: 32 },
-  { id: 'tm', name: 'Туркменистан', regionId: 'cis', countryCode: 'tm', x: 520, y: 505, agents: 28 },
+  { id: 'kz', name: 'Казахстан', regionId: 'cis', countryCode: 'kz', ...pin('kz') },
+  { id: 'ru', name: 'Россия', regionId: 'cis', countryCode: 'ru', ...pin('ru') },
+  { id: 'uz', name: 'Узбекистан', regionId: 'cis', countryCode: 'uz', ...pin('uz') },
+  { id: 'ua', name: 'Украина', regionId: 'cis', countryCode: 'ua', ...pin('ua') },
+  { id: 'by', name: 'Беларусь', regionId: 'cis', countryCode: 'by', ...pin('by') },
+  { id: 'az', name: 'Азербайджан', regionId: 'cis', countryCode: 'az', ...pin('az') },
+  { id: 'kg', name: 'Кыргызстан', regionId: 'cis', countryCode: 'kg', ...pin('kg') },
+  { id: 'md', name: 'Молдова', regionId: 'cis', countryCode: 'md', ...pin('md') },
+  { id: 'am', name: 'Армения', regionId: 'cis', countryCode: 'am', ...pin('am') },
+  { id: 'tj', name: 'Таджикистан', regionId: 'cis', countryCode: 'tj', ...pin('tj') },
+  { id: 'tm', name: 'Туркменистан', regionId: 'cis', countryCode: 'tm', ...pin('tm') },
 ]
 
 export type MapPerson = {
