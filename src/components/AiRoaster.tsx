@@ -65,6 +65,8 @@ const CLIENT_TIMEOUT_MS = 90_000
 
 const CONNECTION_ERROR =
   'error // connection_refused: убедитесь, что локальный бэкенд запущен на порту 8000'
+const UPSTREAM_ERROR =
+  'error // upstream_unavailable: сервис временно недоступен, попробуйте ещё раз через минуту'
 
 const SCAN_URL = [
   '> mimora_roast_engine // initializing...',
@@ -156,7 +158,7 @@ async function roastOffer(
 
   if (!res.ok) {
     if (res.status === 502 || res.status === 503 || res.status === 504) {
-      throw new RoastRequestError(CONNECTION_ERROR)
+      throw new RoastRequestError(UPSTREAM_ERROR)
     }
     let detail = `error // http_${res.status}: roast request failed`
     try {
