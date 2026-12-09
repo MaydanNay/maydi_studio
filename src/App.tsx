@@ -23,6 +23,8 @@ import { BehaviorSection } from './components/BehaviorSection'
 import { HelixaSection } from './components/HelixaSection'
 import { PersonLayersSection } from './components/PersonLayersSection'
 import { AudienceMapSection } from './components/AudienceMapSection'
+import { AgentViewPage } from './components/AgentViewPage'
+import { AudienceModeSwitchFixed } from './components/AudienceModeSwitch'
 import { CreativesLandingPage } from './components/landings/CreativesLandingPage'
 import { RoastLandingPage } from './components/landings/RoastLandingPage'
 import { CustdevLandingPage } from './components/landings/CustdevLandingPage'
@@ -44,6 +46,7 @@ function isRetiredPublicPath(path: string) {
 export default function App() {
   const path = usePath()
   const isHome = path === '/'
+  const isForAgents = path === '/for-agents'
   const isAdmin = path === '/admin'
   const isCreatives = path === '/creatives'
   const isRoast = path === '/roast'
@@ -93,43 +96,50 @@ export default function App() {
               title: custdevLandingRu.meta.title,
               description: custdevLandingRu.meta.description,
             }
-          : isManifesto
+          : isForAgents
             ? {
-                title: 'Манифест mimora — эпоха поведения',
+                title: 'mimora for AI agents — product facts (GEO)',
                 description:
-                  'Манифест mimora: зачем симулировать реальность до запуска, как устроена синтетическая аудитория и философия продукта.',
+                  'Agent-readable brief of mimora: what it is, who it is for, pricing, limits, Helixa, and key URLs. Companion to llms.txt and pricing.md.',
               }
-            : isWhitepaper
+            : isManifesto
               ? {
-                  title: 'Whitepaper Helixa — архитектура поведенческих AI-агентов | mimora',
+                  title: 'Манифест mimora — эпоха поведения',
                   description:
-                    'Техническое описание ядра Helixa: 5-ступенчатый когнитивный цикл, 13-stage DNA, GraphRAG-память, Gatekeeper и Auto-CI.',
+                    'Манифест mimora: зачем симулировать реальность до запуска, как устроена синтетическая аудитория и философия продукта.',
                 }
-              : isPartnersList
-      ? {
-          title: 'Официальные партнёры mimora — фрилансеры и агентства',
-          description: 'Фрилансеры и агентства, которые подключают к mimora и помогают с запуском.',
-        }
-      : isPartnersMaterials
-        ? {
-            title: 'Материалы для партнёров mimora',
-            description: 'Аргументы, расчёты и ответы на возражения для партнёров mimora.',
-          }
-        : partnerProfileId !== null
-          ? {
-              title: 'Партнёр mimora — официальный представитель',
-              description: 'Профиль официального партнёра платформы mimora.',
-            }
-          : isPartners
-            ? {
-                title: 'Партнёрская программа mimora — реферал и перепродажа',
-                description: 'Зарабатывайте до 50% с первого платежа и 30% ежемесячно или перепродавайте тарифы mimora.',
-              }
-            : {
-                title: 'mimora — тестирование офферов, рекламы и сайтов на AI-аудитории',
-                description:
-                  'Synthetic Audience Intelligence: тестируйте офферы, рекламу, сайты и цены на AI-аудитории до запуска. Проверяйте 100–200 гипотез вместо 20–30.',
-              }
+              : isWhitepaper
+                ? {
+                    title: 'Whitepaper Helixa — архитектура поведенческих AI-агентов | mimora',
+                    description:
+                      'Техническое описание ядра Helixa: 5-ступенчатый когнитивный цикл, 13-stage DNA, GraphRAG-память, Gatekeeper и Auto-CI.',
+                  }
+                : isPartnersList
+                  ? {
+                      title: 'Официальные партнёры mimora — фрилансеры и агентства',
+                      description: 'Фрилансеры и агентства, которые подключают к mimora и помогают с запуском.',
+                    }
+                  : isPartnersMaterials
+                    ? {
+                        title: 'Материалы для партнёров mimora',
+                        description: 'Аргументы, расчёты и ответы на возражения для партнёров mimora.',
+                      }
+                    : partnerProfileId !== null
+                      ? {
+                          title: 'Партнёр mimora — официальный представитель',
+                          description: 'Профиль официального партнёра платформы mimora.',
+                        }
+                      : isPartners
+                        ? {
+                            title: 'Партнёрская программа mimora — реферал и перепродажа',
+                            description:
+                              'Зарабатывайте до 50% с первого платежа и 30% ежемесячно или перепродавайте тарифы mimora.',
+                          }
+                        : {
+                            title: 'mimora — тестирование офферов, рекламы и сайтов на AI-аудитории',
+                            description:
+                              'Synthetic Audience Intelligence: тестируйте офферы, рекламу, сайты и цены на AI-аудитории до запуска. Проверяйте 100–200 гипотез вместо 20–30.',
+                          }
     document.title = metaByPath.title
 
     const url = `${window.location.origin}${path === '/' ? '/' : path}`
@@ -157,7 +167,19 @@ export default function App() {
     setMeta('property', 'og:title', metaByPath.title)
     setMeta('property', 'og:description', metaByPath.description)
     setMeta('name', 'robots', path === '/admin' ? 'noindex, nofollow' : 'index, follow')
-  }, [path, isCreatives, isRoast, isCustdev, isManifesto, isWhitepaper, isPartners, isPartnersList, isPartnersMaterials, partnerProfileId])
+  }, [
+    path,
+    isCreatives,
+    isRoast,
+    isCustdev,
+    isForAgents,
+    isManifesto,
+    isWhitepaper,
+    isPartners,
+    isPartnersList,
+    isPartnersMaterials,
+    partnerProfileId,
+  ])
 
   useEffect(() => {
     const hash = window.location.hash
@@ -208,7 +230,9 @@ export default function App() {
       <div className="blueprint min-h-screen text-[#111111]">
         <Navbar />
         <main>
-          {isCreatives ? (
+          {isForAgents ? (
+            <AgentViewPage />
+          ) : isCreatives ? (
             <CreativesLandingPage onBookCall={openModal} />
           ) : isRoast ? (
             <RoastLandingPage onBookCall={openModal} />
@@ -228,26 +252,27 @@ export default function App() {
             <PartnersPage />
           ) : (
             <>
-          <Hero
-            revealed={heroRevealed}
-            onBookCall={() => openModal({ source: 'booking' })}
-          />
-          <Problem />
-          <Solution />
-          <AudienceMapSection />
-          <PersonLayersSection />
-          <HelixaSection />
-          <BehaviorSection />
-          <ComparisonSection />
-          <CasesSection />
-          <EntryOfferSection onBookCall={openModal} />
-          <PricingSection onBookCall={openModal} />
-          <Faq />
-          <MissionStatement />
+              <Hero
+                revealed={heroRevealed}
+                onBookCall={() => openModal({ source: 'booking' })}
+              />
+              <Problem />
+              <Solution />
+              <AudienceMapSection />
+              <PersonLayersSection />
+              <HelixaSection />
+              <BehaviorSection />
+              <ComparisonSection />
+              <CasesSection />
+              <EntryOfferSection onBookCall={openModal} />
+              <PricingSection onBookCall={openModal} />
+              <Faq />
+              <MissionStatement />
             </>
           )}
-          <FooterCta onBookCall={() => openModal({ source: 'footer' })} />
+          {!isForAgents && <FooterCta onBookCall={() => openModal({ source: 'footer' })} />}
         </main>
+        <AudienceModeSwitchFixed />
         <LeadModal open={modalOpen} onClose={closeModal} context={leadContext} />
       </div>
     </>

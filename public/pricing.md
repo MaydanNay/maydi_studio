@@ -1,0 +1,30 @@
+# mimora pricing
+
+Public retail prices on https://mimora.io/#pricing (KZT, per month).
+Annual billing: −20% on monthly equivalent.
+Credit top-up outside plan: 5 ₸ per credit.
+Free plan opens https://labs.mimora.io (self-serve).
+Paid plans: book a strategic review call or discuss via partners.
+Source of truth for agents: this file + https://mimora.io/for-agents + https://mimora.io/llms.txt
+
+## People (частные лица)
+
+| Plan | Price / mo | Credits / mo | Max people / test |
+|------|------------|--------------|-------------------|
+| Free | 0 ₸ | 1 000 | 5 |
+| Solo | 19 400 ₸ | 15 000 | 15 |
+| Pro | 36 300 ₸ | 30 000 | 20 |
+
+## Business (бизнес)
+
+| Plan | Price / mo | Credits / mo | Max people / test |
+|------|------------|--------------|-------------------|
+| Team | 58 400 ₸ | 50 000 | 30 |
+| Agency | 103 900 ₸ | 100 000 | 50 |
+| Custom | from 650 000 ₸ | from 600 000 | contract |
+
+## Notes
+
+- Prices include public markup vs partner grid.
+- Strategic review (entry offer): 15 minutes — material review, test format in mimora, next step. No conversion guarantee.
+- Partners: https://mimora.io/partners

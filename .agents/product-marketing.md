@@ -1,8 +1,9 @@
 # Product Marketing Context
 
-**Document version:** v1.2  
+**Document version:** v1.3  
 **Last updated:** 2026-12-09  
-**Source:** auto-draft from maydi_studio / mimora.io — needs founder review
+
+> Внутренний бриф позиционирования mimora для AI-агентов и маркетинговых правок. Не страница сайта и не публичный документ.
 
 ## Product Overview
 **One-liner:** Synthetic Audience Intelligence — проверка офферов, креативов и сайтов на AI-аудитории до запуска трафика.  
@@ -145,8 +146,10 @@
 - 2026-12-09: Finish home: уплотнён mid (layers/helixa/behavior/cases/entry), nav → Кейсы+Тарифы, убран CTA с #cases (дальше entry+pricing).
 - 2026-12-09: Хвосты хаба: карта без «Не в промпте»; footer Кейсы / Стратегический разбор; soft copy без contrast-хвостов. Реальные кейсы / pixels / checkout — вне scope `/`.
 - 2026-12-09: Landing CRO (/roast|/creatives|/custdev): primary CTA solid, secondary text-link; roaster перед тарифами; mid CTA; custdev CTA «Проверить гипотезу». Hero главной не трогали.
+- 2026-12-09: GEO: /for-agents + переключатель Люди/AI-агенты; llms.txt + pricing.md.
 
 ## Changelog
+- **v1.3 (2026-12-09):** Убраны служебные ссылки на репозиторий; уточнено назначение файла.
 - **v1.2 (2026-12-09):** Хвосты хаба (карта/footer/copy); кейсы остаются типовыми по решению.
 - **v1.1 (2026-12-09):** Home finish как хаб; learnings про site vs landings.
-- **v1 (2026-12-09):** Первый авточерновик из сайта и аудита marketingskills.
+- **v1 (2026-12-09):** Первый черновик по сайту mimora.io и аудиту marketingskills.

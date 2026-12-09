@@ -1,0 +1,174 @@
+import { AudienceModeSwitch } from './AudienceModeSwitch'
+import { Brandify } from './Brand'
+
+const links = [
+  { href: 'https://mimora.io/', label: 'Главная (вид для людей)' },
+  { href: 'https://mimora.io/llms.txt', label: 'llms.txt' },
+  { href: 'https://mimora.io/pricing.md', label: 'pricing.md' },
+  { href: 'https://mimora.io/roast', label: 'AI-прожарка /roast' },
+  { href: 'https://mimora.io/creatives', label: 'Тест креативов /creatives' },
+  { href: 'https://mimora.io/custdev', label: 'AI-кастдев /custdev' },
+  { href: 'https://mimora.io/whitepaper', label: 'Whitepaper Helixa' },
+  { href: 'https://mimora.io/manifesto', label: 'Манифест' },
+  { href: 'https://mimora.io/partners', label: 'Партнёры' },
+  { href: 'https://labs.mimora.io', label: 'mimora Labs (product)' },
+  { href: 'https://b2c.mimora.io/brands/', label: 'Brand DNA workspace' },
+  { href: 'https://support.mimora.io/', label: 'Справка' },
+] as const
+
+/**
+ * GEO / agent-readable view: факты о mimora без маркетингового декора.
+ * Для людей — переключатель «Люди»; для машин — тот же текст парсится из HTML.
+ */
+export function AgentViewPage() {
+  return (
+    <article className="mx-auto max-w-[52rem] px-5 pb-28 pt-24 md:px-8 md:pb-32 md:pt-28">
+      <header className="mb-10 border-b border-[#111111] pb-8">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+          <p className="font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.2em] text-[#6b6b6b]">
+            GEO · Agent-readable view · mimora.io/for-agents
+          </p>
+          <AudienceModeSwitch />
+        </div>
+        <h1 className="font-sans text-[clamp(1.8rem,4vw,2.75rem)] font-medium uppercase leading-[1.05] tracking-[0.03em] text-[#111111]">
+          <Brandify text="mimora" />
+        </h1>
+        <p className="mt-3 font-sans text-[15px] leading-[1.65] text-[#111111]/85 md:text-[16px]">
+          Synthetic Audience Intelligence. Проверка офферов, креативов, сайтов, цен и скриптов на
+          AI-аудитории до запуска рекламного трафика. Разработчик: ТОО «Mimora».
+        </p>
+      </header>
+
+      <section className="mb-10">
+        <h2 className="mb-3 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.16em] text-[#6b6b6b]">
+          What it is
+        </h2>
+        <p className="font-sans text-[14px] leading-[1.7] text-[#111111]">
+          Пользователь загружает материал (оффер, креатив, URL, цену, гипотезу). Платформа прогоняет
+          его через 100+ AI-людей с демографией, финансами, психологией и памятью. На выходе —
+          карта возражений: что поняли, чему не поверили, что остановит решение. Не прогноз продаж
+          и не замена живым респондентам.
+        </p>
+      </section>
+
+      <section className="mb-10">
+        <h2 className="mb-3 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.16em] text-[#6b6b6b]">
+          Who it is for
+        </h2>
+        <ul className="list-disc space-y-1 pl-5 font-sans text-[14px] leading-[1.7] text-[#111111]">
+          <li>Маркетологи, фаундеры, growth/product — кто платит за трафик</li>
+          <li>Агентства и перформанс-команды — много гипотез за цикл</li>
+          <li>Рынки: KZ / СНГ (live), MENA (live); далее APAC, США·Европа, LATAM</li>
+        </ul>
+      </section>
+
+      <section className="mb-10">
+        <h2 className="mb-3 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.16em] text-[#6b6b6b]">
+          Use cases
+        </h2>
+        <ul className="list-disc space-y-1 pl-5 font-sans text-[14px] leading-[1.7] text-[#111111]">
+          <li>Креативы и таргет: отсев слабых макетов до кабинета</li>
+          <li>Лендинги и сайты: где ломается доверие и цена</li>
+          <li>Офферы и цены: сравнение формулировок до запуска</li>
+          <li>Кастдев / интервью с AI-людьми до разработки</li>
+          <li>Скрипты продаж, опросы, концепты</li>
+        </ul>
+      </section>
+
+      <section className="mb-10">
+        <h2 className="mb-3 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.16em] text-[#6b6b6b]">
+          Product stack
+        </h2>
+        <dl className="space-y-3 font-sans text-[14px] leading-[1.65] text-[#111111]">
+          <div>
+            <dt className="font-medium">AI-человек</dt>
+            <dd className="text-[#111111]/80">
+              Слои: демография, кошелёк, психология (Big Five), память 10–15 лет с затуханием,
+              архетипы.
+            </dd>
+          </div>
+          <div>
+            <dt className="font-medium">Helixa</dt>
+            <dd className="text-[#111111]/80">
+              Графовый AI-движок: 13-stage DNA, GraphRAG / multi-hop, Gatekeeper, Brand DNA.
+            </dd>
+          </div>
+          <div>
+            <dt className="font-medium">Entry offer</dt>
+            <dd className="text-[#111111]/80">
+              Стратегический разбор · 15 мин: материал → формат теста → следующий шаг. Без гарантии
+              конверсии.
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section className="mb-10">
+        <h2 className="mb-3 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.16em] text-[#6b6b6b]">
+          Pricing (public, KZT / month)
+        </h2>
+        <p className="mb-3 font-sans text-[13px] text-[#111111]/75">
+          Полная таблица: <a className="underline" href="https://mimora.io/pricing.md">/pricing.md</a> · на
+          сайте: <a className="underline" href="https://mimora.io/#pricing">/#pricing</a>. Год −20%.
+        </p>
+        <ul className="list-disc space-y-1 pl-5 font-sans text-[14px] leading-[1.7] text-[#111111]">
+          <li>People — Free 0 ₸ (1 000 кр.), Solo 19 400 ₸ (15 000), Pro 36 300 ₸ (30 000)</li>
+          <li>Business — Team 58 400 ₸ (50 000), Agency 103 900 ₸ (100 000), Custom от 650 000 ₸</li>
+          <li>Top-up: 5 ₸ / credit · Free → https://labs.mimora.io</li>
+        </ul>
+      </section>
+
+      <section className="mb-10">
+        <h2 className="mb-3 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.16em] text-[#6b6b6b]">
+          Limits / honesty
+        </h2>
+        <ul className="list-disc space-y-1 pl-5 font-sans text-[14px] leading-[1.7] text-[#111111]">
+          <li>Не замена живым респондентам</li>
+          <li>Не гарантия продаж или конверсии рекламы</li>
+          <li>Ответы AI-панели про «купили бы» и цену — ненадёжны; проверяйте на реальных людях</li>
+        </ul>
+      </section>
+
+      <section className="mb-10">
+        <h2 className="mb-3 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.16em] text-[#6b6b6b]">
+          Key URLs
+        </h2>
+        <ul className="space-y-2 font-sans text-[14px] leading-[1.6] text-[#111111]">
+          {links.map((l) => (
+            <li key={l.href}>
+              <a href={l.href} className="underline underline-offset-2 hover:opacity-70">
+                {l.label}
+              </a>
+              <span className="ml-2 font-[family-name:var(--font-jetbrains)] text-[11px] text-[#6b6b6b]">
+                {l.href}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="mb-6">
+        <h2 className="mb-3 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.16em] text-[#6b6b6b]">
+          Contact
+        </h2>
+        <ul className="list-disc space-y-1 pl-5 font-sans text-[14px] leading-[1.7] text-[#111111]">
+          <li>
+            Telegram:{' '}
+            <a className="underline" href="https://t.me/MaydanMR">
+              @MaydanMR
+            </a>
+            ,{' '}
+            <a className="underline" href="https://t.me/chmahustle">
+              @chmahustle
+            </a>
+          </li>
+          <li>Legal entity: ТОО «Mimora»</li>
+        </ul>
+      </section>
+
+      <p className="font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] text-[#6b6b6b]">
+        Same facts as llms.txt · updated for agent parsers · switch to People for the visual site
+      </p>
+    </article>
+  )
+}
