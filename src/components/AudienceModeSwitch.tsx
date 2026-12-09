@@ -50,37 +50,36 @@ export function AudienceModeSwitch({ className = '' }: { className?: string }) {
   )
 }
 
+/** На главной прячем только у самого верха hero; чуть проскроллили — сразу показываем. */
+const HERO_TOP_HIDE_PX = 48
+
 /**
  * Фиксированный переключатель снизу.
- * На главной скрыт, пока в кадре #hero — не перекрывает hero.
+ * На главной скрыт лишь на первом экране hero; после небольшого скролла вниз — виден.
  * На /for-agents и остальных публичных страницах всегда виден.
  */
 export function AudienceModeSwitchFixed() {
   const path = usePath()
   const isHome = path === '/'
-  const [heroInView, setHeroInView] = useState(isHome)
+  const [hideOnHeroTop, setHideOnHeroTop] = useState(isHome)
 
   useEffect(() => {
     if (!isHome) {
-      setHeroInView(false)
+      setHideOnHeroTop(false)
       return
     }
 
-    const hero = document.getElementById('hero')
-    if (!hero) {
-      setHeroInView(false)
-      return
+    const sync = () => setHideOnHeroTop(window.scrollY < HERO_TOP_HIDE_PX)
+    sync()
+    window.addEventListener('scroll', sync, { passive: true })
+    window.addEventListener('app:nav', sync)
+    return () => {
+      window.removeEventListener('scroll', sync)
+      window.removeEventListener('app:nav', sync)
     }
-
-    const io = new IntersectionObserver(
-      ([entry]) => setHeroInView(entry.isIntersecting),
-      { threshold: 0.15 },
-    )
-    io.observe(hero)
-    return () => io.disconnect()
   }, [isHome])
 
-  if (isHome && heroInView) return null
+  if (isHome && hideOnHeroTop) return null
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-4 z-[45] flex justify-center px-4 md:bottom-6">
