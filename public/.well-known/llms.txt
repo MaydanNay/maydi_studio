@@ -1,0 +1,4 @@
+# Canonical agent brief
+
+See https://mimora.io/llms.txt
+Also: https://mimora.io/for-agents · https://mimora.io/pricing.md

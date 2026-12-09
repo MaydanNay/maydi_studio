@@ -6,6 +6,7 @@ Credit top-up outside plan: 5 ₸ per credit.
 Free plan opens https://labs.mimora.io (self-serve).
 Paid plans: book a strategic review call or discuss via partners.
 Source of truth for agents: this file + https://mimora.io/for-agents + https://mimora.io/llms.txt
+Generated from partnerPricing (do not edit numbers by hand).
 
 ## People (частные лица)
 

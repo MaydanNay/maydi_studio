@@ -23,9 +23,9 @@ mimora симулирует реакцию целевой аудитории (10
 
 ## Тарифы (публичные, ₸/мес; год −20%)
 См. https://mimora.io/pricing.md
-- People: Free 0 (1 000 кр.), Solo 19 400 (15 000), Pro 36 300 (30 000)
-- Business: Team 58 400 (50 000), Agency 103 900 (100 000), Custom от 650 000
-- Top-up: 5 ₸/credit · Free → https://labs.mimora.io
+- People — Free 0 ₸ (1 000 кр., ≤5 people/test), Solo 19 400 ₸ (15 000 кр., ≤15 people/test), Pro 36 300 ₸ (30 000 кр., ≤20 people/test)
+- Business — Team 58 400 ₸ (50 000 кр., ≤30 people/test), Agency 103 900 ₸ (100 000 кр., ≤50 people/test), Custom от 650 000 ₸ (от 600 000 кр., contract people/test)
+- Top-up: 5 ₸ / credit · Free → https://labs.mimora.io
 
 ## Технология
 - AI-человек: демография, кошелёк, психология, память 10–15 лет с затуханием, архетипы.
