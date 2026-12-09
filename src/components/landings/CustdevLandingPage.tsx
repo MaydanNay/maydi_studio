@@ -1,22 +1,30 @@
-import { lazy, Suspense, useState } from 'react'
+import { useState } from 'react'
 import { custdevLandingRu as T } from '../../i18n/custdev.ru'
 import { track } from '../../lib/analytics'
 import type { LeadContext } from '../../lib/leads'
 import { FadeUp, LineReveal } from '../MotionText'
 import { PricingSection } from '../PricingSection'
-import { landingPrimaryCtaClass, landingSecondaryCtaClass, scrollToRoaster } from './landingCta'
+import { landingPrimaryCtaClass, landingSecondaryCtaClass } from './landingCta'
 
-const AiRoaster = lazy(() =>
-  import('../AiRoaster').then((m) => ({ default: m.AiRoaster })),
-)
+const LABS_URL = 'https://labs.mimora.io'
 
 type CustdevLandingPageProps = {
   onBookCall: (ctx?: LeadContext) => void
 }
 
+function openLabs(placement: string) {
+  track('custdev_cta_clicked', { action: 'labs', placement })
+  window.open(LABS_URL, '_blank', 'noopener,noreferrer')
+}
+
 /** Целевой лендинг /custdev: проверка идеи и гипотез на AI-людях до разработки. */
 export function CustdevLandingPage({ onBookCall }: CustdevLandingPageProps) {
   const [openFaq, setOpenFaq] = useState<number | null>(0)
+
+  const book = (placement: string) => {
+    track('custdev_cta_clicked', { action: 'booking', placement })
+    onBookCall({ source: 'booking', niche: 'Фаундеры и кастдев' })
+  }
 
   return (
     <div className="pt-20 md:pt-24">
@@ -42,26 +50,21 @@ export function CustdevLandingPage({ onBookCall }: CustdevLandingPageProps) {
           <FadeUp delay={0.2}>
             <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-6">
               <a
-                href="#ai-roaster-slot"
-                onClick={(e) => {
-                  e.preventDefault()
-                  scrollToRoaster('custdev_cta_clicked')
-                }}
+                href={LABS_URL}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => track('custdev_cta_clicked', { action: 'labs', placement: 'hero' })}
                 className={landingPrimaryCtaClass}
               >
                 {T.hero.ctaPrimary}
               </a>
-              <button
-                type="button"
-                onClick={() => {
-                  track('custdev_cta_clicked', { action: 'booking' })
-                  onBookCall({ source: 'booking', niche: 'Фаундеры и кастдев' })
-                }}
-                className={landingSecondaryCtaClass}
-              >
+              <button type="button" onClick={() => book('hero')} className={landingSecondaryCtaClass}>
                 {T.hero.ctaSecondary}
               </button>
             </div>
+            <p className="mx-auto mt-4 max-w-[32rem] font-sans text-[12px] leading-[1.55] text-[#6b6b6b]">
+              {T.hero.trust}
+            </p>
           </FadeUp>
         </div>
       </section>
@@ -80,7 +83,10 @@ export function CustdevLandingPage({ onBookCall }: CustdevLandingPageProps) {
 
           <div className="grid gap-3 md:grid-cols-3 md:gap-4">
             {T.pain.cards.map((c) => (
-              <article key={c.num} className="flex min-h-[200px] flex-col justify-between border border-[#111111] bg-[#f3f3f3] p-5 md:p-6">
+              <article
+                key={c.num}
+                className="flex min-h-[200px] flex-col justify-between border border-[#111111] bg-[#f3f3f3] p-5 md:p-6"
+              >
                 <p className="font-[family-name:var(--font-jetbrains)] text-[10px] tracking-[0.2em] text-[#6b6b6b]">
                   {c.num}
                 </p>
@@ -104,7 +110,10 @@ export function CustdevLandingPage({ onBookCall }: CustdevLandingPageProps) {
           </h2>
           <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-4 md:gap-4">
             {T.steps.items.map((step) => (
-              <article key={step.title} className="flex min-h-[190px] flex-col justify-between border border-[#111111] bg-[#f3f3f3] p-5 md:p-6">
+              <article
+                key={step.title}
+                className="flex min-h-[190px] flex-col justify-between border border-[#111111] bg-[#f3f3f3] p-5 md:p-6"
+              >
                 <h3 className="font-sans text-[14px] font-medium uppercase tracking-[0.04em] text-[#111111] md:text-[15px]">
                   {step.title}
                 </h3>
@@ -113,32 +122,45 @@ export function CustdevLandingPage({ onBookCall }: CustdevLandingPageProps) {
             ))}
           </div>
 
-          <div className="mt-10 flex justify-center">
-            <a
-              href="#ai-roaster-slot"
-              onClick={(e) => {
-                e.preventDefault()
-                scrollToRoaster('custdev_cta_clicked', 'mid')
-              }}
-              className={landingPrimaryCtaClass}
-            >
+          <div className="mt-10 flex flex-col items-center gap-4">
+            <button type="button" onClick={() => openLabs('mid')} className={landingPrimaryCtaClass}>
               {T.hero.midCta}
-            </a>
+            </button>
+            <p className="max-w-[36rem] text-center font-sans text-[12px] leading-[1.55] text-[#6b6b6b]">
+              {T.hero.trust}
+            </p>
           </div>
         </div>
       </section>
 
-      <div id="ai-roaster-slot" className="scroll-mt-24">
-        <Suspense
-          fallback={
-            <div className="section-shell px-5 py-16 text-center font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.16em] text-[#6b6b6b] md:py-24">
-              Загрузка прожарки…
-            </div>
-          }
-        >
-          <AiRoaster onBookCall={onBookCall} />
-        </Suspense>
-      </div>
+      <section id="custdev-start" className="section-shell relative scroll-mt-24">
+        <div className="page-columns" aria-hidden />
+        <div className="relative z-10 mx-auto max-w-[40rem] px-5 py-16 text-center md:px-8 md:py-24">
+          <p className="mb-3 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.2em] text-[#6b6b6b]">
+            {T.start.eyebrow}
+          </p>
+          <h2 className="font-sans text-[clamp(1.5rem,3.6vw,2.4rem)] font-medium uppercase leading-[1.08] tracking-[0.04em] text-[#111111]">
+            {T.start.title}
+          </h2>
+          <p className="mx-auto mt-5 max-w-[34rem] font-sans text-[14px] leading-[1.65] text-[#111111]/80">
+            {T.start.body}
+          </p>
+          <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-6">
+            <a
+              href={LABS_URL}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => track('custdev_cta_clicked', { action: 'labs', placement: 'start' })}
+              className={landingPrimaryCtaClass}
+            >
+              {T.start.ctaPrimary}
+            </a>
+            <button type="button" onClick={() => book('start')} className={landingSecondaryCtaClass}>
+              {T.start.ctaSecondary}
+            </button>
+          </div>
+        </div>
+      </section>
 
       <PricingSection onBookCall={onBookCall} />
 

@@ -45,6 +45,9 @@ export function Navbar() {
   const [open, setOpen] = useState(false)
   const isHome = path === '/'
   const isHeroPage = isHome
+  /** CRO: на целевых лендингах — только лого + Labs, без полной навигации хаба. */
+  const isLanding = path === '/roast' || path === '/creatives' || path === '/custdev'
+  const navLinks = isLanding ? [] : links
 
   useEffect(() => {
     const onScroll = () => {
@@ -67,7 +70,7 @@ export function Navbar() {
     if (!scrolled) setOpen(false)
   }, [scrolled])
 
-  const showNav = scrolled || open || !isHeroPage
+  const showNav = scrolled || open || !isHeroPage || isLanding
 
   const hrefFor = (href: string) => {
     if (href.startsWith('#') && !isHome) return appHref(`/${href}`)
@@ -92,99 +95,122 @@ export function Navbar() {
 
       <header className="site-header-invert pointer-events-none fixed inset-x-0 top-0 z-50">
         <nav className="relative mx-auto flex h-16 w-full items-center px-5 md:h-[4.5rem] md:px-8">
-          <div
-            className={`flex flex-1 items-center transition-opacity duration-300 lg:hidden ${showNav ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
-              }`}
-          >
-            <button
-              type="button"
-              className="inline-flex text-white"
-              onClick={() => setOpen((v) => !v)}
-              aria-label={open ? 'Закрыть меню' : 'Открыть меню'}
-              tabIndex={showNav ? 0 : -1}
-            >
-              {open ? <X size={20} /> : <Menu size={20} />}
-            </button>
-          </div>
-
-          <div
-            className={`hidden w-full grid-cols-4 items-center lg:grid ${showNav ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
-              } transition-opacity duration-300`}
-          >
-            <div className="col-span-2 grid grid-cols-2">
-              <div className="flex items-center justify-between pr-5 md:pr-6">
-                {links.slice(0, 2).map((l) => (
-                  <SiteLink
-                    key={l.href}
-                    hit="nav"
-                    href={hrefFor(l.href)}
-                    label={l.label}
-                    onClick={(e) => onNavClick(e, l.href)}
-                    className={navLinkClass}
-                    tabIndex={showNav ? 0 : -1}
-                  />
-                ))}
-              </div>
-              <div className="flex items-center justify-between pr-10 md:pr-14">
-                {links.slice(2, 3).map((l) => (
-                  <SiteLink
-                    key={l.href}
-                    hit="nav"
-                    href={hrefFor(l.href)}
-                    label={l.label}
-                    onClick={(e) => onNavClick(e, l.href)}
-                    className={navLinkClass}
-                    tabIndex={showNav ? 0 : -1}
-                  />
-                ))}
-              </div>
-            </div>
-
-            <div className="col-span-2 grid grid-cols-2">
-              <div className="flex items-center justify-end pr-5 md:pr-6">
-                <SiteLink
-                  hit="nav"
-                  href={hrefFor(links[3].href)}
-                  label={links[3].label}
-                  onClick={(e) => onNavClick(e, links[3].href)}
-                  className={navLinkClass}
-                  tabIndex={showNav ? 0 : -1}
-                />
-              </div>
-              <div className="flex items-center justify-between gap-5 md:gap-6">
-                <SiteLink
-                  hit="nav"
-                  href={hrefFor(links[4].href)}
-                  label={links[4].label}
-                  onClick={(e) => onNavClick(e, links[4].href)}
-                  className={navLinkClass}
-                  tabIndex={showNav ? 0 : -1}
-                />
+          {isLanding ? (
+            <>
+              <div className="flex flex-1" aria-hidden />
+              <SiteLogo label="mimora" onNavigate={() => setOpen(false)} />
+              <div className="pointer-events-auto flex flex-1 justify-end">
                 <a
                   href={LOGIN_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className={`${navBtnClass} ml-1 hidden items-center justify-center transition-opacity hover:opacity-75 sm:inline-flex md:ml-2`}
-                  tabIndex={showNav ? 0 : -1}
+                  className={`${navBtnClass} inline-flex items-center justify-center px-3 py-2 transition-opacity hover:opacity-75`}
                 >
-                  Войти
+                  Labs
                 </a>
               </div>
-            </div>
-          </div>
+            </>
+          ) : (
+            <>
+              <div
+                className={`flex flex-1 items-center transition-opacity duration-300 lg:hidden ${showNav ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
+                  }`}
+              >
+                <button
+                  type="button"
+                  className="inline-flex text-white"
+                  onClick={() => setOpen((v) => !v)}
+                  aria-label={open ? 'Закрыть меню' : 'Открыть меню'}
+                  tabIndex={showNav ? 0 : -1}
+                >
+                  {open ? <X size={20} /> : <Menu size={20} />}
+                </button>
+              </div>
 
-          <SiteLogo
-            label={isHeroPage && !pastHero && !open ? 'AI-люди' : 'mimora'}
-            onNavigate={() => setOpen(false)}
-          />
+              <div
+                className={`hidden w-full grid-cols-4 items-center lg:grid ${showNav ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
+                  } transition-opacity duration-300`}
+              >
+                <div className="col-span-2 grid grid-cols-2">
+                  <div className="flex items-center justify-between pr-5 md:pr-6">
+                    {navLinks.slice(0, 2).map((l) => (
+                      <SiteLink
+                        key={l.href}
+                        hit="nav"
+                        href={hrefFor(l.href)}
+                        label={l.label}
+                        onClick={(e) => onNavClick(e, l.href)}
+                        className={navLinkClass}
+                        tabIndex={showNav ? 0 : -1}
+                      />
+                    ))}
+                  </div>
+                  <div className="flex items-center justify-between pr-10 md:pr-14">
+                    {navLinks.slice(2, 3).map((l) => (
+                      <SiteLink
+                        key={l.href}
+                        hit="nav"
+                        href={hrefFor(l.href)}
+                        label={l.label}
+                        onClick={(e) => onNavClick(e, l.href)}
+                        className={navLinkClass}
+                        tabIndex={showNav ? 0 : -1}
+                      />
+                    ))}
+                  </div>
+                </div>
 
-          <div className="flex flex-1 justify-end lg:hidden" aria-hidden />
+                <div className="col-span-2 grid grid-cols-2">
+                  <div className="flex items-center justify-end pr-5 md:pr-6">
+                    {navLinks[3] && (
+                      <SiteLink
+                        hit="nav"
+                        href={hrefFor(navLinks[3].href)}
+                        label={navLinks[3].label}
+                        onClick={(e) => onNavClick(e, navLinks[3].href)}
+                        className={navLinkClass}
+                        tabIndex={showNav ? 0 : -1}
+                      />
+                    )}
+                  </div>
+                  <div className="flex items-center justify-between gap-5 md:gap-6">
+                    {navLinks[4] && (
+                      <SiteLink
+                        hit="nav"
+                        href={hrefFor(navLinks[4].href)}
+                        label={navLinks[4].label}
+                        onClick={(e) => onNavClick(e, navLinks[4].href)}
+                        className={navLinkClass}
+                        tabIndex={showNav ? 0 : -1}
+                      />
+                    )}
+                    <a
+                      href={LOGIN_URL}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={`${navBtnClass} ml-1 hidden items-center justify-center transition-opacity hover:opacity-75 sm:inline-flex md:ml-2`}
+                      tabIndex={showNav ? 0 : -1}
+                    >
+                      Войти
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <SiteLogo
+                label={isHeroPage && !pastHero && !open ? 'AI-люди' : 'mimora'}
+                onNavigate={() => setOpen(false)}
+              />
+
+              <div className="flex flex-1 justify-end lg:hidden" aria-hidden />
+            </>
+          )}
         </nav>
 
-        {open && (
+        {open && !isLanding && (
           <div className="pointer-events-auto border-t border-white/30 lg:hidden">
             <ul className="flex flex-col px-4 py-3">
-              {links.map((l) => (
+              {navLinks.map((l) => (
                 <li key={l.href} className="py-2">
                   <SiteLink
                     hit="nav"
