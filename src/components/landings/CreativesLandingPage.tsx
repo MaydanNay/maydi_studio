@@ -14,7 +14,7 @@ type CreativesLandingPageProps = {
   onBookCall: (ctx?: LeadContext) => void
 }
 
-/** Целевой лендинг /creatives: тест 100–200 креативов и рекламы до открутки бюджета. */
+/** Целевой лендинг /creatives: тест 200–300 креативов и рекламы до открутки бюджета. */
 export function CreativesLandingPage({ onBookCall }: CreativesLandingPageProps) {
   const [openFaq, setOpenFaq] = useState<number | null>(0)
 
