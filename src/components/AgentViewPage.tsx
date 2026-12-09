@@ -1,3 +1,7 @@
+import {
+  formatAudiencePricingLine,
+  formatTopupLine,
+} from '../lib/agentFacts'
 import { Brandify } from './Brand'
 
 const links = [
@@ -108,9 +112,9 @@ export function AgentViewPage() {
           сайте: <a className="underline" href="https://mimora.io/#pricing">/#pricing</a>. Год −20%.
         </p>
         <ul className="list-disc space-y-1 pl-5 font-sans text-[14px] leading-[1.7] text-[#111111]">
-          <li>People — Free 0 ₸ (1 000 кр.), Solo 19 400 ₸ (15 000), Pro 36 300 ₸ (30 000)</li>
-          <li>Business — Team 58 400 ₸ (50 000), Agency 103 900 ₸ (100 000), Custom от 650 000 ₸</li>
-          <li>Top-up: 5 ₸ / credit · Free → https://labs.mimora.io</li>
+          <li>{formatAudiencePricingLine('people')}</li>
+          <li>{formatAudiencePricingLine('business')}</li>
+          <li>{formatTopupLine()}</li>
         </ul>
       </section>
 

@@ -89,12 +89,28 @@ function escapeAttr(str) {
   return str.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
 
+function agentWebPageJsonLd(route) {
+  const url = `${ORIGIN}${route.path}`
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': `${url}#webpage`,
+    name: route.title,
+    url,
+    description: route.description,
+    inLanguage: 'en',
+    isPartOf: { '@id': `${ORIGIN}/#website` },
+    about: { '@id': `${ORIGIN}/#software` },
+    relatedLink: [`${ORIGIN}/llms.txt`, `${ORIGIN}/pricing.md`, `${ORIGIN}/`],
+  }
+}
+
 function applyRouteMeta(template, route) {
   const url = `${ORIGIN}${route.path}`
   const title = escapeAttr(route.title)
   const desc = escapeAttr(route.description)
 
-  return template
+  let html = template
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`)
     .replace(
       /<meta\s+name="description"\s+content="[\s\S]*?"\s*\/>/,
@@ -116,6 +132,17 @@ function applyRouteMeta(template, route) {
       /<link\s+rel="canonical"\s+href="[^"]*"\s*\/>/,
       `<link rel="canonical" href="${url}" />`,
     )
+
+  // GEO: не тащить home FAQ/Software JSON-LD на /for-agents
+  if (route.path === '/for-agents') {
+    const ld = JSON.stringify(agentWebPageJsonLd(route))
+    html = html.replace(
+      /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
+      `<script type="application/ld+json">${ld}</script>`,
+    )
+  }
+
+  return html
 }
 
 async function main() {

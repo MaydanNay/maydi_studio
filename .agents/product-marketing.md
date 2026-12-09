@@ -146,7 +146,7 @@
 - 2026-12-09: Finish home: уплотнён mid (layers/helixa/behavior/cases/entry), nav → Кейсы+Тарифы, убран CTA с #cases (дальше entry+pricing).
 - 2026-12-09: Хвосты хаба: карта без «Не в промпте»; footer Кейсы / Стратегический разбор; soft copy без contrast-хвостов. Реальные кейсы / pixels / checkout — вне scope `/`.
 - 2026-12-09: Landing CRO (/roast|/creatives|/custdev): primary CTA solid, secondary text-link; roaster перед тарифами; mid CTA; custdev CTA «Проверить гипотезу». Hero главной не трогали.
-- 2026-12-09: GEO: /for-agents + переключатель Люди/AI-агенты; llms.txt + pricing.md.
+- 2026-12-09: GEO: /for-agents + переключатель «Для людей / Для AI-агентов»; llms.txt + pricing.md; цены из partnerPricing.
 
 ## Changelog
 - **v1.3 (2026-12-09):** Убраны служебные ссылки на репозиторий; уточнено назначение файла.
