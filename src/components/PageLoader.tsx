@@ -207,7 +207,7 @@ export function PageLoader({ onReveal, onComplete }: PageLoaderProps) {
               <div className="relative md:col-span-3 md:col-start-1 overflow-visible">
                 <p
                   ref={rowRef}
-                  className="inline-block font-[family-name:var(--font-brand)] text-[clamp(2rem,10vw,5.25rem)] font-medium leading-[0.94] tracking-[0.04em] text-[#111111] will-change-transform"
+                  className="inline-block font-[family-name:var(--font-wordmark)] text-[clamp(2rem,10vw,5.25rem)] font-medium leading-[0.94] tracking-[0.04em] text-[#111111] will-change-transform"
                   style={{ textRendering: 'geometricPrecision' }}
                 >
                   <span>{body}</span>
