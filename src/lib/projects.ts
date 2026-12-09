@@ -29,7 +29,7 @@ export const SEED_PROJECTS: Project[] = [
     role: 'Product · Тест до рекламы',
     note: 'Платформа synthetic audience intelligence: оффер и креатив через AI-аудиторию до трафика.',
     galleryText: [
-      'mimora читает материал как ЛПР — зона за зоной. 100+ AI-респондентов под ЦА, score ≥ 0.75 до рекламы.',
+      'mimora читает материал как клиент — зона за зоной. 100+ AI-респондентов под ЦА, score ≥ 0.75 до рекламы.',
       'На выходе — возражения, слабые места и версия для трафика. Ядро метода mimora.',
     ],
     hero: '/projects/mimora.webp',

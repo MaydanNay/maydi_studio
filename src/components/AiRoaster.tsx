@@ -63,10 +63,15 @@ const ROAST_URL = API_BASE
   : '/api/v1/tools/roast'
 const CLIENT_TIMEOUT_MS = 90_000
 
-const CONNECTION_ERROR =
-  'error // connection_refused: убедитесь, что локальный бэкенд запущен на порту 8000'
-const UPSTREAM_ERROR =
-  'error // upstream_unavailable: сервис временно недоступен, попробуйте ещё раз через минуту'
+const CONNECTION_ERROR = 'Нет соединения с сервером. Проверьте интернет и попробуйте ещё раз.'
+const UPSTREAM_ERROR = 'Не получилось запустить прожарку. Попробуйте ещё раз через минуту.'
+const GENERIC_ERROR = 'Не получилось запустить прожарку. Попробуйте ещё раз.'
+const ABORTED_ERROR = 'Запрос отменён.'
+const TOO_LARGE_ERROR = 'Файл слишком большой. Загрузите картинку до 20 МБ.'
+const RATE_LIMIT_ERROR = 'Слишком много запусков за короткое время. Попробуйте позже.'
+
+const ROAST_IMAGE_MAX_SIDE = 2000
+const ROAST_IMAGE_MAX_UPLOAD_BYTES = 20 * 1024 * 1024
 
 const SCAN_URL = [
   '> mimora_roast_engine // initializing...',
@@ -151,28 +156,22 @@ async function roastOffer(
     })
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') {
-      throw new RoastRequestError('error // aborted: запрос отменён')
+      throw new RoastRequestError(ABORTED_ERROR)
     }
     throw new RoastRequestError(CONNECTION_ERROR)
   }
 
   if (!res.ok) {
+    if (res.status === 413) {
+      throw new RoastRequestError(TOO_LARGE_ERROR)
+    }
+    if (res.status === 429) {
+      throw new RoastRequestError(RATE_LIMIT_ERROR)
+    }
     if (res.status === 502 || res.status === 503 || res.status === 504) {
       throw new RoastRequestError(UPSTREAM_ERROR)
     }
-    let detail = `error // http_${res.status}: roast request failed`
-    try {
-      const payload = (await res.json()) as { detail?: unknown }
-      if (typeof payload.detail === 'string' && payload.detail.trim()) {
-        detail = `error // ${payload.detail}`
-      } else if (Array.isArray(payload.detail)) {
-        const first = payload.detail[0] as { msg?: string } | undefined
-        if (first?.msg) detail = `error // ${first.msg}`
-      }
-    } catch {
-      // keep default
-    }
-    throw new RoastRequestError(detail)
+    throw new RoastRequestError(GENERIC_ERROR)
   }
 
   const data = (await res.json()) as Partial<RoastResponse>
@@ -181,11 +180,11 @@ async function roastOffer(
     .filter((obj): obj is RoastObjection => obj !== null)
 
   if (!objections.length) {
-    throw new RoastRequestError('error // empty_response: backend returned no objections')
+    throw new RoastRequestError('Прожарка не вернула возражения. Попробуйте ещё раз.')
   }
 
   return {
-    source: String(data.source ?? (input || 'Attached Creative')),
+    source: String(data.source ?? (input || 'Прикреплённый креатив')),
     objections,
     mode: data.mode === 'wow' ? 'wow' : 'standard',
     engine: data.engine ? String(data.engine) : undefined,
@@ -199,6 +198,37 @@ function readFileAsDataUrl(file: File): Promise<string> {
     reader.onerror = () => reject(reader.error ?? new Error('Не удалось прочитать файл'))
     reader.readAsDataURL(file)
   })
+}
+
+/**
+ * Уменьшает картинку перед отправкой: длинная сторона до 2000 px, WebP (или JPEG),
+ * белая подложка вместо прозрачности. Если браузер не умеет декодировать файл,
+ * отправляем оригинал.
+ */
+async function prepareCreativeForRoast(file: File): Promise<string> {
+  if (typeof createImageBitmap !== 'function') return readFileAsDataUrl(file)
+  let bitmap: ImageBitmap
+  try {
+    bitmap = await createImageBitmap(file)
+  } catch {
+    return readFileAsDataUrl(file)
+  }
+  try {
+    const scale = Math.min(1, ROAST_IMAGE_MAX_SIDE / Math.max(bitmap.width, bitmap.height))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale))
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale))
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return readFileAsDataUrl(file)
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+    const webp = canvas.toDataURL('image/webp', 0.85)
+    if (webp.startsWith('data:image/webp')) return webp
+    return canvas.toDataURL('image/jpeg', 0.88)
+  } finally {
+    bitmap.close()
+  }
 }
 
 function slugFromSource(source: string): string {
@@ -251,7 +281,7 @@ function buildMarkdownReport(
     lines.push('')
   }
 
-  lines.push('## Критические возражения ЛПР', '')
+  lines.push('## Критические возражения клиента', '')
 
   for (const obj of result.objections) {
     lines.push(`### ${obj.id}. [${obj.severity}] ${obj.title}`)
@@ -309,7 +339,7 @@ function BuyerRoleSelect({
     return () => document.removeEventListener('mousedown', handleOutside)
   }, [open])
 
-  const label = value || 'ЛПР (buyer)'
+  const label = value || 'Клиент (buyer)'
 
   return (
     <div ref={containerRef} className="relative">
@@ -350,7 +380,7 @@ function BuyerRoleSelect({
               onClick={() => { onChange(''); setOpen(false) }}
               className="cursor-pointer px-3.5 py-2 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.1em] text-[#6b6b6b] transition-colors hover:bg-[#111111] hover:text-[#f2f2f2]"
             >
-              ЛПР (buyer)
+              Клиент (buyer)
             </li>
             {BUYER_ROLES.filter(Boolean).map((role) => (
               <li
@@ -623,17 +653,17 @@ export function AiRoaster({ onBookCall, modal = false, onClose }: AiRoasterProps
     const file = attachedFile
 
     if (!trimmed && !file) {
-      setError('error // empty_input: введите URL / оффер или прикрепите фото')
+      setError('Введите ссылку или оффер, либо прикрепите картинку.')
       return
     }
 
     if (file && !file.type.startsWith('image/')) {
-      setError('error // creative_mode: сейчас поддерживаются изображения (jpg/png/webp)')
+      setError('Сейчас поддерживаются картинки JPG, PNG и WebP.')
       return
     }
 
-    if (file && file.size > 5.5 * 1024 * 1024) {
-      setError('error // file_too_large: изображение больше 5.5MB')
+    if (file && file.size > ROAST_IMAGE_MAX_UPLOAD_BYTES) {
+      setError(TOO_LARGE_ERROR)
       return
     }
 
@@ -657,9 +687,9 @@ export function AiRoaster({ onBookCall, modal = false, onClose }: AiRoasterProps
     try {
       let imageDataUrl: string | null = null
       if (file) {
-        imageDataUrl = await readFileAsDataUrl(file)
+        imageDataUrl = await prepareCreativeForRoast(file)
         if (!imageDataUrl.startsWith('data:image/')) {
-          throw new RoastRequestError('error // creative_mode: не удалось прочитать изображение')
+          throw new RoastRequestError('Не получилось прочитать картинку. Попробуйте другой файл.')
         }
       }
 
@@ -684,15 +714,12 @@ export function AiRoaster({ onBookCall, modal = false, onClose }: AiRoasterProps
     } catch (err) {
       if (controller.signal.aborted) {
         setError(
-          err instanceof RoastRequestError && err.message.includes('aborted')
-            ? err.message
-            : 'error // timeout_or_aborted: запрос отменён или превысил лимит времени',
+          err instanceof RoastRequestError && err.message === ABORTED_ERROR
+            ? ABORTED_ERROR
+            : 'Прожарка заняла слишком много времени. Попробуйте ещё раз.',
         )
       } else {
-        const message =
-          err instanceof RoastRequestError
-            ? err.message
-            : 'error // roast_failed: не удалось запустить прожарку'
+        const message = err instanceof RoastRequestError ? err.message : GENERIC_ERROR
         setError(message)
       }
     } finally {
@@ -706,7 +733,7 @@ export function AiRoaster({ onBookCall, modal = false, onClose }: AiRoasterProps
   const handleRoast = async () => {
     const trimmed = input.trim()
     if (!trimmed && !attachedFile) {
-      setError('error // empty_input: введите URL / оффер или прикрепите фото')
+      setError('Введите ссылку или оффер, либо прикрепите картинку.')
       return
     }
     track('roast_started', {
@@ -730,7 +757,7 @@ export function AiRoaster({ onBookCall, modal = false, onClose }: AiRoasterProps
       )
       setCopySaved(true)
     } catch {
-      setError('error // clipboard: не удалось скопировать отчёт')
+      setError('Не получилось скопировать отчёт.')
     }
   }
 
@@ -928,7 +955,7 @@ export function AiRoaster({ onBookCall, modal = false, onClose }: AiRoasterProps
 
           <Reveal delay={0.12} y={22} className="mt-8 px-5 font-sans text-[13px] font-normal leading-[1.75] tracking-[0.01em] text-[#111111] md:col-start-3 md:row-start-2 md:mt-10 md:px-6 md:text-[14px] md:leading-[1.8]">
             <p>
-              Ссылка, оффер или креатив — за ~15 секунд три причины, почему ЛПР уходит без заявки.
+              Ссылка, оффер или креатив — за ~15 секунд три причины, почему клиент уходит без заявки.
             </p>
             <p className="mt-6">
               Тот же движок mimora, что гоняет офферы и креативы через AI-аудиторию до трафика.

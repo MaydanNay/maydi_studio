@@ -34,7 +34,7 @@ const AI_INSIGHTS: Record<
   'button.cta': {
     label: 'cta',
     verdict:
-      '«Start simulating» - низкий порог. Холодному ЛПР не хватает результата у кнопки: 3 min, $1.5 или From $89/mo.',
+      '«Start simulating» - низкий порог. Холодному клиенту не хватает результата у кнопки: 3 min, $1.5 или From $89/mo.',
     status: 'warn',
   },
   'button.ghost': {
