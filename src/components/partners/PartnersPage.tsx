@@ -192,23 +192,21 @@ function ProofStrip() {
         {tpl(T.proof.earnings)}
       </p>
       {names.length > 0 ? (
-        <div className="mt-5 flex flex-col items-center gap-4">
-          <div className="flex flex-col items-center gap-2">
-            <p className="font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] text-[#6b6b6b]">
-              {T.proof.directoryLead}
-            </p>
-            <a
-              href={appHref(PARTNERS_LIST_PATH)}
-              onClick={(e) => {
-                e.preventDefault()
-                navigate(PARTNERS_LIST_PATH)
-              }}
-              className="font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.12em] text-[#111111] underline underline-offset-4"
-            >
-              {T.proof.directoryCta}
-            </a>
-          </div>
+        <div className="mt-5 flex flex-col items-center gap-2">
+          <p className="font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] text-[#6b6b6b]">
+            {T.proof.directoryLead}
+          </p>
           <p className="font-sans text-[14px] text-[#111111]">{names.join(' · ')}</p>
+          <a
+            href={appHref(PARTNERS_LIST_PATH)}
+            onClick={(e) => {
+              e.preventDefault()
+              navigate(PARTNERS_LIST_PATH)
+            }}
+            className="font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.12em] text-[#111111] underline underline-offset-4"
+          >
+            {T.proof.directoryCta}
+          </a>
         </div>
       ) : null}
     </div>
