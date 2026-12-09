@@ -42,7 +42,7 @@ export function CreativesLandingPage({ onBookCall }: CreativesLandingPageProps) 
           <FadeUp delay={0.22}>
             <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-6 md:mt-10">
               <a
-                href="#ai-roaster"
+                href="#ai-roaster-slot"
                 onClick={(e) => {
                   e.preventDefault()
                   scrollToRoaster('creatives_cta_clicked')
@@ -128,7 +128,7 @@ export function CreativesLandingPage({ onBookCall }: CreativesLandingPageProps) 
 
           <div className="mt-10 flex justify-center">
             <a
-              href="#ai-roaster"
+              href="#ai-roaster-slot"
               onClick={(e) => {
                 e.preventDefault()
                 scrollToRoaster('creatives_cta_clicked', 'mid')
@@ -141,9 +141,17 @@ export function CreativesLandingPage({ onBookCall }: CreativesLandingPageProps) 
         </div>
       </section>
 
-      <Suspense fallback={null}>
-        <AiRoaster onBookCall={onBookCall} />
-      </Suspense>
+      <div id="ai-roaster-slot" className="scroll-mt-24">
+        <Suspense
+          fallback={
+            <div className="section-shell px-5 py-16 text-center font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.16em] text-[#6b6b6b] md:py-24">
+              Загрузка прожарки…
+            </div>
+          }
+        >
+          <AiRoaster onBookCall={onBookCall} />
+        </Suspense>
+      </div>
 
       <PricingSection onBookCall={onBookCall} />
 

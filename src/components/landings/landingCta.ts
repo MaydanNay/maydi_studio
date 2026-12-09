@@ -1,9 +1,25 @@
 import { track } from '../../lib/analytics'
 
-/** Скролл к встроенному AI-roaster на лендинге. */
+const ROASTER_SELECTOR = '#ai-roaster-slot, #ai-roaster'
+
+function scrollToRoasterEl(): boolean {
+  const el = document.querySelector(ROASTER_SELECTOR)
+  if (!el) return false
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  return true
+}
+
+/**
+ * Скролл к AI-roaster на лендинге.
+ * Слот `#ai-roaster-slot` всегда в DOM; сам roaster — lazy, поэтому при раннем клике ждём монтирования.
+ */
 export function scrollToRoaster(eventName: string, action = 'roast') {
   track(eventName, { action })
-  document.querySelector('#ai-roaster')?.scrollIntoView({ behavior: 'smooth' })
+  if (scrollToRoasterEl()) return
+  let tries = 0
+  const timer = window.setInterval(() => {
+    if (scrollToRoasterEl() || ++tries > 40) window.clearInterval(timer)
+  }, 50)
 }
 
 export const landingPrimaryCtaClass =
