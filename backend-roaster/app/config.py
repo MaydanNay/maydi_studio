@@ -28,14 +28,17 @@ class Settings(BaseSettings):
         "http://localhost:3000"
     )
 
-    # LLM (OpenAI) — optional so admin/DB can run without roast keys
+    # LLM via OpenRouter (OpenAI-compatible). Key = OpenRouter API key.
     openai_api_key: str = ""
-    openai_base_url: str = "https://api.openai.com/v1"
-    openai_model: str = "gpt-4o-mini"
-    openai_model_wow: str = "gpt-4o"
+    openai_base_url: str = "https://openrouter.ai/api/v1"
+    openai_model: str = "anthropic/claude-haiku-5.5"
+    openai_model_wow: str = "anthropic/claude-sonnet-5.5"
     openai_timeout_seconds: float = 60.0
     max_completion_tokens: int = 2500
     temperature: float = 0.4
+    # OpenRouter ranking headers (optional but recommended)
+    openrouter_http_referer: str = "https://mimora.io"
+    openrouter_app_title: str = "mimora roast"
 
     # Jina Reader
     jina_reader_base_url: str = "https://r.jina.ai"
