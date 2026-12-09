@@ -5,6 +5,7 @@ import { SiteLink } from './SiteLink'
 import { Brandify } from './Brand'
 import { partnersRu } from '../i18n/partners.ru'
 import { navigate, appHref } from '../lib/nav'
+import { track } from '../lib/analytics'
 import { MediaReveal, Reveal, motionViewport, staggerContainer, staggerItem } from './MotionText'
 
 type FooterCtaProps = {
@@ -36,7 +37,7 @@ function FooterLink({
   )
 }
 
-export function FooterCta({ onBookCall: _onBookCall }: FooterCtaProps) {
+export function FooterCta({ onBookCall }: FooterCtaProps) {
   const sections: {
     title: string
     links: { href: string; label: string; external?: boolean }[]
@@ -110,6 +111,18 @@ export function FooterCta({ onBookCall: _onBookCall }: FooterCtaProps) {
                 Связь
               </p>
               <ContactsHover variant="footer" placement="bottom" />
+              {onBookCall ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    track('footer_cta_clicked', { action: 'booking' })
+                    onBookCall()
+                  }}
+                  className="mt-4 border border-[#111111] bg-[#111111] px-4 py-3 font-sans text-[12px] font-medium uppercase tracking-[0.08em] text-[#f2f2f2] transition-opacity hover:opacity-85"
+                >
+                  Забронировать разбор
+                </button>
+              ) : null}
             </div>
             <p className="font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] text-[#6b6b6b]">
               © 2026 <Brandify text="mimora" />
