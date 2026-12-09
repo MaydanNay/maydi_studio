@@ -39,6 +39,10 @@ const AdminPanel = lazy(() =>
   import('./components/admin/AdminPanel').then((m) => ({ default: m.AdminPanel })),
 )
 
+const AiRoaster = lazy(() =>
+  import('./components/AiRoaster').then((m) => ({ default: m.AiRoaster })),
+)
+
 function isRetiredPublicPath(path: string) {
   return path === '/founders' || path === '/projects' || path.startsWith('/projects/')
 }
@@ -266,6 +270,11 @@ export default function App() {
               <CasesSection />
               <EntryOfferSection onBookCall={openModal} />
               <PricingSection onBookCall={openModal} />
+              <div id="ai-roaster-slot" className="scroll-mt-24">
+                <Suspense fallback={null}>
+                  <AiRoaster onBookCall={openModal} />
+                </Suspense>
+              </div>
               <Faq />
               <MissionStatement />
             </>

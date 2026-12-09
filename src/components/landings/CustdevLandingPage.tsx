@@ -1,10 +1,14 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { custdevLandingRu as T } from '../../i18n/custdev.ru'
 import { track } from '../../lib/analytics'
 import type { LeadContext } from '../../lib/leads'
 import { FadeUp, LineReveal } from '../MotionText'
 import { PricingSection } from '../PricingSection'
 import { landingPrimaryCtaClass, landingSecondaryCtaClass } from './landingCta'
+
+const AiRoaster = lazy(() =>
+  import('../AiRoaster').then((m) => ({ default: m.AiRoaster })),
+)
 
 const LABS_URL = 'https://labs.mimora.io'
 
@@ -163,6 +167,18 @@ export function CustdevLandingPage({ onBookCall }: CustdevLandingPageProps) {
       </section>
 
       <PricingSection onBookCall={onBookCall} />
+
+      <div id="ai-roaster-slot" className="scroll-mt-24">
+        <Suspense
+          fallback={
+            <div className="section-shell px-5 py-16 text-center font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.16em] text-[#6b6b6b] md:py-24">
+              Загрузка прожарки…
+            </div>
+          }
+        >
+          <AiRoaster onBookCall={onBookCall} />
+        </Suspense>
+      </div>
 
       <section className="section-shell relative">
         <div className="page-columns" aria-hidden />
