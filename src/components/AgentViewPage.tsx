@@ -1,4 +1,3 @@
-import { AudienceModeSwitch } from './AudienceModeSwitch'
 import { Brandify } from './Brand'
 
 const links = [
@@ -18,18 +17,15 @@ const links = [
 
 /**
  * GEO / agent-readable view: факты о mimora без маркетингового декора.
- * Для людей — переключатель «Люди»; для машин — тот же текст парсится из HTML.
+ * Визуальный переключатель «Для людей / Для AI-агентов» — fixed снизу (App).
  */
 export function AgentViewPage() {
   return (
     <article className="mx-auto max-w-[52rem] px-5 pb-28 pt-24 md:px-8 md:pb-32 md:pt-28">
       <header className="mb-10 border-b border-[#111111] pb-8">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <p className="font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.2em] text-[#6b6b6b]">
-            GEO · Agent-readable view · mimora.io/for-agents
-          </p>
-          <AudienceModeSwitch />
-        </div>
+        <p className="mb-6 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.2em] text-[#6b6b6b]">
+          GEO · Agent-readable view · mimora.io/for-agents
+        </p>
         <h1 className="font-sans text-[clamp(1.8rem,4vw,2.75rem)] font-medium uppercase leading-[1.05] tracking-[0.03em] text-[#111111]">
           <Brandify text="mimora" />
         </h1>
@@ -167,7 +163,7 @@ export function AgentViewPage() {
       </section>
 
       <p className="font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] text-[#6b6b6b]">
-        Same facts as llms.txt · updated for agent parsers · switch to People for the visual site
+        Same facts as llms.txt · updated for agent parsers · switch to «Для людей» for the visual site
       </p>
     </article>
   )
