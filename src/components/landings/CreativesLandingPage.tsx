@@ -141,6 +141,8 @@ export function CreativesLandingPage({ onBookCall }: CreativesLandingPageProps) 
         </div>
       </section>
 
+      <PricingSection onBookCall={onBookCall} />
+
       <div id="ai-roaster-slot" className="scroll-mt-24">
         <Suspense
           fallback={
@@ -152,8 +154,6 @@ export function CreativesLandingPage({ onBookCall }: CreativesLandingPageProps) 
           <AiRoaster onBookCall={onBookCall} />
         </Suspense>
       </div>
-
-      <PricingSection onBookCall={onBookCall} />
 
       <section className="section-shell relative">
         <div className="page-columns" aria-hidden />
