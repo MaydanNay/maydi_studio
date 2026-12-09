@@ -24,8 +24,16 @@ Generated from partnerPricing (do not edit numbers by hand).
 | Agency | 103 900 ₸ | 100 000 | 50 |
 | Custom | from 650 000 ₸ | from 600 000 | contract |
 
+## Credit examples (from plan credits)
+
+- Offer check (~5 people): ~15 credits
+- Ad creative test: 10 credits/person, min 100 people = 1000 credits
+- Top-up: 5 ₸ per credit
+
 ## Notes
 
 - Prices include public markup vs partner grid.
 - Strategic review (entry offer): 15 minutes — material review, test format in mimora, next step. No conversion guarantee.
+- Creatives volume (typical): businesses usually ship 20–30 creatives/month in the ad cabinet; with mimora they can test 200–300 and launch only the strongest.
 - Partners: https://mimora.io/partners
+- Legal: https://b2c.mimora.io/terms · https://b2c.mimora.io/privacy · https://b2c.mimora.io/payment

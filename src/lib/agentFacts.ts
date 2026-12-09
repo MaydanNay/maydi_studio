@@ -97,6 +97,34 @@ export function formatTopupLine(): string {
   return `Top-up: ${PARTNER_PRICING.creditPrice.retail} ₸ / credit · Free → https://labs.mimora.io`
 }
 
+/** Ориентиры стоимости запусков в кредитах (из partnerPricing.examples). */
+export function getCreditExampleFacts() {
+  const e = PARTNER_PRICING.examples
+  return {
+    offerCheck5: e.offerCheck5,
+    adCostPerPerson: e.adCostPerPerson,
+    adTestMinPeople: e.adTestMinPeople,
+    adTest100: e.adTest100,
+    topup: PARTNER_PRICING.creditPrice.retail,
+  }
+}
+
+export function formatCreditExampleLines(): string[] {
+  const e = getCreditExampleFacts()
+  return [
+    `Проверка оффера (~5 людей): ~${e.offerCheck5} кредитов`,
+    `Рекламный тест креатива: ${e.adCostPerPerson} кр./человек, минимум ${formatAgentNumber(e.adTestMinPeople)} людей → ${formatAgentNumber(e.adTest100)} кредитов`,
+    formatTopupLine(),
+  ]
+}
+
+/** Секция кредитов для llms.txt. */
+export function renderLlmsCreditsSection(): string {
+  return `## Ориентиры по кредитам
+- ${formatCreditExampleLines().join('\n- ')}
+`
+}
+
 /** Полный pricing.md из единого источника. */
 export function renderPricingMarkdown(): string {
   const people = getPublicPlanFacts().filter((f) => f.audience === 'people')
@@ -132,11 +160,19 @@ ${table(people)}
 
 ${table(business)}
 
+## Credit examples (from plan credits)
+
+- Offer check (~5 people): ~${PARTNER_PRICING.examples.offerCheck5} credits
+- Ad creative test: ${PARTNER_PRICING.examples.adCostPerPerson} credits/person, min ${PARTNER_PRICING.examples.adTestMinPeople} people = ${PARTNER_PRICING.examples.adTest100} credits
+- Top-up: ${topup} ₸ per credit
+
 ## Notes
 
 - Prices include public markup vs partner grid.
 - Strategic review (entry offer): 15 minutes — material review, test format in mimora, next step. No conversion guarantee.
+- Creatives volume (typical): businesses usually ship 20–30 creatives/month in the ad cabinet; with mimora they can test 200–300 and launch only the strongest.
 - Partners: https://mimora.io/partners
+- Legal: https://b2c.mimora.io/terms · https://b2c.mimora.io/privacy · https://b2c.mimora.io/payment
 `
 }
 
