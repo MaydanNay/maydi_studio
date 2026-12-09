@@ -8,7 +8,8 @@ const LOGIN_URL = 'https://labs.mimora.io'
 
 const links: { href: string; label: string; external?: boolean }[] = [
   { href: '#problem', label: 'Проблема' },
-  { href: '#how-it-works', label: 'Примеры' },
+  { href: '#cases', label: 'Разборы' },
+  { href: '#pricing', label: 'Тарифы' },
   { href: '/manifesto', label: 'Манифест' },
   { href: '/partners', label: partnersRu.nav.label },
   { href: '#faq', label: 'FAQ' },

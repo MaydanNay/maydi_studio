@@ -46,9 +46,9 @@ export function FooterCta({ onBookCall }: FooterCtaProps) {
       title: 'Разделы',
       links: [
         { href: '#problem', label: 'Проблема' },
-        { href: '/manifesto', label: 'Манифест' },
-        { href: '#how-it-works', label: 'Примеры' },
-        { href: '/partners', label: partnersRu.nav.label },
+        { href: '#cases', label: 'Разборы' },
+        { href: '#strategic-review', label: 'Разбор' },
+        { href: '#pricing', label: 'Тарифы' },
         { href: '#faq', label: 'FAQ' },
       ],
     },
@@ -56,7 +56,8 @@ export function FooterCta({ onBookCall }: FooterCtaProps) {
       title: 'mimora',
       links: [
         { href: 'https://labs.mimora.io', label: 'mimora Labs', external: true },
-        { href: '/#pricing', label: 'Тарифы' },
+        { href: '/manifesto', label: 'Манифест' },
+        { href: '/partners', label: partnersRu.nav.label },
         { href: 'https://zero.age.mimora.io', label: 'Zero Age', external: true },
       ],
     },

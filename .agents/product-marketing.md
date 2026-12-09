@@ -1,6 +1,6 @@
 # Product Marketing Context
 
-**Document version:** v1  
+**Document version:** v1.1  
 **Last updated:** 2026-12-09  
 **Source:** auto-draft from maydi_studio / mimora.io — needs founder review
 
@@ -141,6 +141,9 @@
 - 2026-12-09: Hero не трогаем по решению основателя (dual CTA Labs + разбор оставляем).
 - 2026-12-09: CRO quick wins: Free→Labs, footer booking, AI-tells убраны, Team «Рекомендуем», блок #cases (типовые), −20% как corner badge.
 - 2026-12-09: Likelihood — главный рычаг value equation; реальные кейсы приоритетнее новых mid-page tech блоков.
+- 2026-12-09: `/` = хаб, не лендинг. Жёсткий CRO — на `/roast|/creatives|/custdev`. На home не наращивать persuasion-слои.
+- 2026-12-09: Finish home: уплотнён mid (layers/helixa/behavior/cases/entry), nav → Разборы+Тарифы, убран CTA с #cases (дальше entry+pricing).
 
 ## Changelog
+- **v1.1 (2026-12-09):** Home finish как хаб; learnings про site vs landings.
 - **v1 (2026-12-09):** Первый авточерновик из сайта и аудита marketingskills.

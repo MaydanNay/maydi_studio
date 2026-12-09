@@ -18,14 +18,14 @@ export function HelixaSection() {
     <section id="helixa" className="section-shell relative">
       <div className="page-columns" aria-hidden />
 
-      <div className="relative z-10 mx-auto flex max-w-[58rem] flex-col items-center px-5 py-20 text-center md:px-8 md:py-28">
+      <div className="relative z-10 mx-auto flex max-w-[58rem] flex-col items-center px-5 py-14 text-center md:px-8 md:py-20">
         <FadeUp delay={0.04}>
-          <p className="mb-6 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.26em] text-[#6b6b6b]">
+          <p className="mb-4 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.26em] text-[#6b6b6b]">
             [ AI-движок ]
           </p>
         </FadeUp>
 
-        <h2 className="mb-6 font-sans text-[clamp(1.6rem,4.2vw,3.15rem)] font-medium leading-[1.05] tracking-[0.02em] text-[#111111]">
+        <h2 className="mb-5 font-sans text-[clamp(1.5rem,3.8vw,2.85rem)] font-medium leading-[1.05] tracking-[0.02em] text-[#111111]">
           <LineReveal delay={0.06}>
             <span className="block">Helixa.</span>
             <span className="block">Графовый движок симуляции.</span>
@@ -42,7 +42,7 @@ export function HelixaSection() {
         </FadeUp>
 
         <FadeUp delay={0.18}>
-          <div className="mt-8 flex flex-wrap justify-center gap-2">
+              <div className="mt-6 flex flex-wrap justify-center gap-2">
             {tags.map((tag) => (
               <span
                 key={tag}
