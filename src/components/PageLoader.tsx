@@ -10,8 +10,10 @@ const SPLIT_MS = 980
 const BG_LIGHT = '#f2f2f2'
 /**
  * Focus pin on the lower black stroke of "a" (not above the glyph).
+ * OX_NUDGE_PX shifts zoom origin slightly right so the scale feels centered on the glyph.
  */
 const A_PIN = { left: '28%', top: '58%' }
+const OX_NUDGE_PX = 2.5
 
 type Phase = 'typing' | 'pause' | 'zoom' | 'textOut' | 'split' | 'done'
 
@@ -85,7 +87,7 @@ export function PageLoader({ onReveal, onComplete }: PageLoaderProps) {
       const charRect = charEl.getBoundingClientRect()
 
       // Origin in the element's local (untransformed) space — pin stays glued to screen
-      const ox = focusRect.left - rowRect.left
+      const ox = focusRect.left - rowRect.left + OX_NUDGE_PX
       const oy = focusRect.top - rowRect.top
 
       // Zoom into a patch of black ink until it covers the viewport
