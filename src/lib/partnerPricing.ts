@@ -51,7 +51,7 @@ export const PARTNER_PRICING = {
   /** Ориентиры стоимости запусков, кредиты. */
   examples: { offerCheck5: 15, autopilot: 262, autopilotReasoning: 512, adTest100: 1000, adTestMinPeople: 100, adCostPerPerson: 10, reasoningCreditsPerAnswer: 2 },
   /** Ступени «соберите N клиентов» (клиенты на Pro). Главная (в заголовке и выделенная) — последняя. */
-  ladder: [3, 10, 30] as const,
+  ladder: [15, 30, 50] as const,
   /** Калькулятор. */
   clientsMin: 0,
   clientsMax: 99,
