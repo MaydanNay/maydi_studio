@@ -19,6 +19,7 @@ import { PricingSection } from './components/PricingSection'
 import { ComparisonSection } from './components/ComparisonSection'
 import { BehaviorSection } from './components/BehaviorSection'
 import { HelixaSection } from './components/HelixaSection'
+import { PersonLayersSection } from './components/PersonLayersSection'
 import { AudienceMapSection } from './components/AudienceMapSection'
 import { CreativesLandingPage } from './components/landings/CreativesLandingPage'
 import { RoastLandingPage } from './components/landings/RoastLandingPage'
@@ -232,6 +233,7 @@ export default function App() {
           <Problem />
           <Solution />
           <AudienceMapSection />
+          <PersonLayersSection />
           <HelixaSection />
           <BehaviorSection />
           <ComparisonSection />

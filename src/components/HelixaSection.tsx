@@ -4,14 +4,15 @@ import { appHref, navigate } from '../lib/nav'
 
 const tags = [
   '13-stage DNA',
+  'Графовый движок',
   'GraphRAG-память',
+  'Multi-hop связи',
   'Gatekeeper',
-  'Социальный контекст',
   'Brand DNA',
   'Не обёртка ChatGPT',
 ] as const
 
-/** Секция «Не ChatGPT. Helixa.» над блоком BehaviorSection. */
+/** Секция «Не ChatGPT. Helixa.» — AI-движок над BehaviorSection. */
 export function HelixaSection() {
   return (
     <section id="helixa" className="section-shell relative">
@@ -20,7 +21,7 @@ export function HelixaSection() {
       <div className="relative z-10 mx-auto flex max-w-[58rem] flex-col items-center px-5 py-20 text-center md:px-8 md:py-28">
         <FadeUp delay={0.04}>
           <p className="mb-6 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.26em] text-[#6b6b6b]">
-            [ под капотом ]
+            [ AI-движок ]
           </p>
         </FadeUp>
 
@@ -33,9 +34,11 @@ export function HelixaSection() {
 
         <FadeUp delay={0.12}>
           <p className="mx-auto max-w-[42rem] font-sans text-[13px] font-normal leading-[1.7] text-[#111111]/80 md:text-[15px]">
-            На ядре Helixa. Личность агента собирается 13-ступенчатым DNA-пайплайном — биография,
-            Big Five, социальный контекст. В симуляции они помнят прошлое (GraphRAG), видят реакции
-            других и могут промолчать, если стимул неинтересен — Gatekeeper. Не обёртка над ChatGPT.
+            Helixa — графовый AI-движок симуляции. Личность собирается 13-ступенчатым DNA-пайплайном
+            (биография, финансы, Big Five, архетипы, социальный контекст). Данные ходят по графу
+            связей — GraphRAG и multi-hop: агент достаёт нужную память и контекст, а не «угадывает»
+            из одного промпта. В симуляции видят реакции других и могут промолчать, если стимул
+            неинтересен — Gatekeeper. Не обёртка над ChatGPT.
           </p>
         </FadeUp>
 
