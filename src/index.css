@@ -24,6 +24,8 @@
   --font-jetbrains: "Medeo Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Medeo Sans", ui-sans-serif, system-ui, sans-serif;
   --font-brand: "Medeo Sans", ui-sans-serif, system-ui, sans-serif;
+  /* Wordmark «mimora» in hero + page loader only. */
+  --font-wordmark: "Unbounded", "Medeo Sans", ui-sans-serif, system-ui, sans-serif;
   --font-pixel: "Medeo Sans", ui-sans-serif, system-ui, sans-serif;
   --text-lg: 1.125rem;
 }

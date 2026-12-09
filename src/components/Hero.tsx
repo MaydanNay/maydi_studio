@@ -34,7 +34,7 @@ export function Hero({ onBookCall, revealed = true }: HeroProps) {
           aria-hidden
         />
 
-        <h1 className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex w-full items-end justify-between font-[family-name:var(--font-brand)] text-[16.5vw] font-extrabold leading-[0.72] text-[#F3F3F3]">
+        <h1 className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex w-full items-end justify-between font-[family-name:var(--font-wordmark)] text-[16.5vw] font-extrabold leading-[0.72] text-[#F3F3F3]">
           <LetterReveal text="mimora" className="flex w-full items-end justify-between" delay={0.35} />
         </h1>
 
