@@ -38,9 +38,9 @@ export function ComparisonSection() {
               </tr>
               <tr>
                 <td className="px-4 py-3 font-medium">Гипотез за цикл</td>
-                <td className="px-4 py-3 font-medium">100–200 вариантов</td>
+                <td className="px-4 py-3 font-medium">200–300 креативов</td>
                 <td className="px-4 py-3 text-[#111111]/75">3–5 концепций</td>
-                <td className="px-4 py-3 text-[#111111]/75">20–30 связок</td>
+                <td className="px-4 py-3 text-[#111111]/75">20–30 крео в месяц</td>
               </tr>
               <tr>
                 <td className="px-4 py-3 font-medium">Риск слива бюджета</td>
