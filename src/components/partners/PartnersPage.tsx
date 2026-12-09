@@ -10,6 +10,7 @@ import {
   type PartnerPlanId,
   type PartnerPlanRow,
 } from '../../lib/partnerPricing'
+import { DIRECTORY_PARTNERS } from '../../data/partnersDirectory'
 import { appHref, navigate } from '../../lib/nav'
 import { track } from '../../lib/analytics'
 import { Brandify } from '../Brand'
@@ -19,6 +20,7 @@ import { usePartnerMode, type PartnerMode } from './usePartnerMode'
 import './partners.css'
 
 export const MATERIALS_PATH = '/partners/materials'
+export const PARTNERS_LIST_PATH = '/partners/list'
 
 export function ObjectionList({ items }: { items: ReadonlyArray<{ q: string; a: string }> }) {
   return (
@@ -167,8 +169,36 @@ function Hero({ mode }: { mode: PartnerMode }) {
             </li>
           ))}
         </ul>
+        <ProofStrip />
       </div>
     </section>
+  )
+}
+
+function ProofStrip() {
+  const names = DIRECTORY_PARTNERS.map((p) => p.name)
+  return (
+    <div className="mt-10 border border-[#111111]/15 bg-[#f7f7f6] px-5 py-6 text-center md:px-8">
+      <p className="partners-body mx-auto max-w-[64ch] text-[14px]">{tpl(T.proof.earnings)}</p>
+      {names.length > 0 ? (
+        <div className="mt-5 flex flex-col items-center gap-3 sm:flex-row sm:justify-center sm:gap-6">
+          <p className="font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] text-[#6b6b6b]">
+            {T.proof.directoryLead}
+          </p>
+          <p className="font-sans text-[14px] text-[#111111]">{names.join(' · ')}</p>
+          <a
+            href={appHref(PARTNERS_LIST_PATH)}
+            onClick={(e) => {
+              e.preventDefault()
+              navigate(PARTNERS_LIST_PATH)
+            }}
+            className="font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.12em] text-[#111111] underline underline-offset-4"
+          >
+            {T.proof.directoryCta}
+          </a>
+        </div>
+      ) : null}
+    </div>
   )
 }
 
@@ -420,6 +450,12 @@ export function PartnersPage() {
 
       <Section id="partner-calc" title={T.calc.title} tone="alt">
         <PartnerCalculator mode={mode} />
+        <div className="mt-10 flex flex-col items-center gap-3">
+          <button type="button" className="partners-cta partners-cta--solid" onClick={openPartnerApply}>
+            {T.calcCta.button}
+          </button>
+          <p className="partners-body max-w-[48ch] text-center text-[14px]">{T.calcCta.lead}</p>
+        </div>
         <p className="partners-body mx-auto mt-8 max-w-[72ch] text-center text-[12px]">{T.calc.fine}</p>
       </Section>
 

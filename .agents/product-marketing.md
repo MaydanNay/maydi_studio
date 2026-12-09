@@ -120,8 +120,8 @@
 
 ## Goals
 **Business goal:** Рост платящих (кредиты/пакеты) + квалифицированные разборы → Team/Agency.  
-**Conversion action:** Labs signup (Free) + «Забронировать стратегический разбор» (lead → Telegram).  
-**Current metrics:** [NEED: CR home→Labs, CR→modal, lead→paid]
+**Conversion action:** Labs signup (Free) + «Забронировать стратегический разбор» (lead → Telegram); на `/partners` — `partners_lead_submit` (заявка партнёра).  
+**Current metrics:** [NEED: CR home→Labs, CR→modal, lead→paid, CR /partners→lead]
 
 ## Paid Ads (optional)
 **Target CPA / ROAS:** [NEED]  
@@ -150,8 +150,10 @@
 - 2026-12-09: Кейс креативов: обычно 20–30 крео/мес в кабинете → с mimora 200–300 в тесте, в запуск только эффективные.
 - 2026-12-09: GEO-тексты: креативы 20–30→200–300, рынки, кредиты, legal URLs, Last-updated в llms.txt /for-agents /pricing.md.
 - 2026-12-09: Landing CRO follow-up: /custdev → Labs (без AiRoaster); /creatives CTA/FAQ; compact nav + без GEO-switch на лендингах.
+- 2026-12-09: /partners CRO QW: meta title, hero outcome, proof strip (ориентир 3×Pro + directory), CTA под калькулятором. Conversion: partners_lead_submit.
 
 ## Changelog
+- **v1.4 (2026-12-09):** Learnings /partners marketingskills QW.
 - **v1.3 (2026-12-09):** Убраны служебные ссылки на репозиторий; уточнено назначение файла.
 - **v1.2 (2026-12-09):** Хвосты хаба (карта/footer/copy); кейсы остаются типовыми по решению.
 - **v1.1 (2026-12-09):** Home finish как хаб; learnings про site vs landings.
