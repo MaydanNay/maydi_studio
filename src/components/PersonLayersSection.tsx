@@ -41,8 +41,8 @@ export function PersonLayersSection() {
     <section id="person-layers" className="section-shell relative">
       <div className="page-columns" aria-hidden />
 
-      <div className="relative z-10 w-full py-20 md:py-28">
-        <header className="mx-auto mb-10 max-w-[48rem] px-5 text-center md:mb-12 md:px-8">
+      <div className="relative z-10 w-full py-14 md:py-20">
+        <header className="mx-auto mb-8 max-w-[48rem] px-5 text-center md:mb-10 md:px-8">
           <FadeUp delay={0.04}>
             <p className="mb-3 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.2em] text-[#6b6b6b]">
               AI-человек · слои личности
@@ -72,23 +72,23 @@ export function PersonLayersSection() {
             <motion.article
               key={layer.num}
               variants={staggerItem}
-              className="mx-5 flex min-h-[200px] flex-col justify-between border border-[#111111] bg-[#f3f3f3] p-5 md:mx-3 md:min-h-[220px] md:p-6"
+              className="mx-5 flex flex-col border border-[#111111] bg-[#f3f3f3] p-4 md:mx-3 md:p-5"
             >
               <div>
-                <p className="mb-3 font-[family-name:var(--font-jetbrains)] text-[10px] tracking-[0.2em] text-[#6b6b6b]">
+                <p className="mb-2 font-[family-name:var(--font-jetbrains)] text-[10px] tracking-[0.2em] text-[#6b6b6b]">
                   {layer.num}
                 </p>
-                <h3 className="mb-3 font-sans text-[clamp(0.95rem,1.4vw,1.1rem)] font-medium uppercase leading-[1.2] tracking-[0.04em] text-[#111111]">
+                <h3 className="mb-2 font-sans text-[clamp(0.9rem,1.3vw,1.05rem)] font-medium uppercase leading-[1.2] tracking-[0.04em] text-[#111111]">
                   {layer.title}
                 </h3>
               </div>
-              <p className="font-sans text-[13px] leading-[1.6] text-[#111111]/80">{layer.body}</p>
+              <p className="mt-3 font-sans text-[12px] leading-[1.55] text-[#111111]/80 md:text-[13px]">{layer.body}</p>
             </motion.article>
           ))}
         </motion.div>
 
         <FadeUp delay={0.08}>
-          <p className="mx-auto mt-10 max-w-[40rem] px-5 text-center font-sans text-[13px] leading-[1.65] text-[#111111]/75 md:mt-12">
+          <p className="mx-auto mt-8 max-w-[40rem] px-5 text-center font-sans text-[13px] leading-[1.65] text-[#111111]/75 md:mt-9">
             Связи между слоями и симуляцией ведёт графовый AI-движок Helixa.{' '}
             <a
               href="#helixa"

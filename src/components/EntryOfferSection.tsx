@@ -30,7 +30,7 @@ export function EntryOfferSection({
     <section id="strategic-review" className="section-shell relative">
       <div className="page-columns" aria-hidden />
 
-      <div className="relative z-10 mx-auto w-full max-w-[1100px] px-5 py-16 md:px-8 md:py-20">
+      <div className="relative z-10 mx-auto w-full max-w-[1100px] px-5 py-12 md:px-8 md:py-16">
         <div className="border border-[#111111] bg-[#f3f3f3] p-5 md:p-8">
           <header className="mx-auto mb-8 max-w-[40rem] text-center md:mb-10">
             <FadeUp delay={0.04}>

@@ -8,7 +8,7 @@ const cards = [
   {
     num: '01',
     title: 'У каждого агента — своя биография',
-    body: 'Не одинаковые AI-клоны. Демография, кошелёк, психология и память с затуханием — у каждого свои. Поэтому реакции на креатив разные: как у разных людей, а не у одного промпта.',
+    body: 'У каждого агента — своя демография, кошелёк, психология и память с затуханием. Поэтому реакции на креатив разные, как у разных людей.',
   },
   {
     num: '02',
@@ -33,8 +33,8 @@ export function BehaviorSection() {
     <section id="behavior" className="section-shell relative">
       <div className="page-columns" aria-hidden />
 
-      <div className="relative z-10 w-full py-20 md:py-28">
-        <header className="mx-auto mb-10 max-w-[54rem] px-5 text-center md:mb-14 md:px-8">
+      <div className="relative z-10 w-full py-14 md:py-20">
+        <header className="mx-auto mb-8 max-w-[54rem] px-5 text-center md:mb-10 md:px-8">
           <p className="mb-3 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.2em] text-[#6b6b6b]">
             Механика симуляции
           </p>
@@ -59,7 +59,7 @@ export function BehaviorSection() {
             <motion.article
               key={card.num}
               variants={staggerItem}
-              className="mx-5 flex min-h-[250px] flex-col justify-between border border-[#111111] bg-[#f3f3f3] p-5 md:mx-3 md:p-6"
+              className="mx-5 flex min-h-[210px] flex-col justify-between border border-[#111111] bg-[#f3f3f3] p-4 md:mx-3 md:p-5"
             >
               <div>
                 <p className="mb-4 font-[family-name:var(--font-jetbrains)] text-[10px] tracking-[0.2em] text-[#6b6b6b]">

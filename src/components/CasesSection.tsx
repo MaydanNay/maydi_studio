@@ -1,7 +1,5 @@
 import { FadeUp, LineReveal, motionViewport, staggerContainer, staggerItem } from './MotionText'
 import { motion } from 'framer-motion'
-import { track } from '../lib/analytics'
-import { appHref, navigate } from '../lib/nav'
 
 const cases = [
   {
@@ -36,8 +34,8 @@ export function CasesSection() {
     <section id="cases" className="section-shell relative">
       <div className="page-columns" aria-hidden />
 
-      <div className="relative z-10 w-full py-20 md:py-28">
-        <header className="mx-auto mb-10 max-w-[44rem] px-5 text-center md:mb-12 md:px-8">
+      <div className="relative z-10 w-full py-14 md:py-20">
+        <header className="mx-auto mb-8 max-w-[44rem] px-5 text-center md:mb-10 md:px-8">
           <FadeUp delay={0.04}>
             <p className="mb-3 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.2em] text-[#6b6b6b]">
               Типовые разборы · до трафика
@@ -84,22 +82,6 @@ export function CasesSection() {
             </motion.article>
           ))}
         </motion.div>
-
-        <FadeUp delay={0.08}>
-          <div className="mt-10 flex justify-center px-5 md:mt-12">
-            <a
-              href={appHref('/#pricing')}
-              onClick={(e) => {
-                e.preventDefault()
-                track('cases_cta_clicked', { action: 'pricing' })
-                navigate('/#pricing')
-              }}
-              className="inline-flex items-center justify-center border border-[#111111] bg-[#111111] px-6 py-4 font-sans text-[12px] font-medium uppercase tracking-[0.08em] text-[#f2f2f2] transition-opacity hover:opacity-85"
-            >
-              Смотреть тарифы
-            </a>
-          </div>
-        </FadeUp>
       </div>
     </section>
   )
