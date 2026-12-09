@@ -119,25 +119,22 @@ export function Numbered({ items }: { items: readonly string[] }) {
 
 function Ladder() {
   return (
-    <div>
-      <div className="grid gap-3 md:grid-cols-3 md:gap-4">
-        {PARTNER_PRICING.ladder.map((n, i) => {
-          const amount = calcReferral({ solo: 0, pro: n, team: 0, agency: 0 }).perMonth
-          const main = i === PARTNER_PRICING.ladder.length - 1
-          return (
-            <div
-              key={n}
-              className={`flex flex-col items-center border p-6 text-center ${main ? 'border-[#111111] bg-[#111111] text-[#f2f2f2]' : 'border-[#111111]/30 bg-[#f3f3f3] text-[#111111]'}`}
-            >
-              <p className="font-[family-name:var(--font-brand)] text-[2.5rem] leading-none tracking-[-0.03em]">{n}</p>
-              <p className={`mt-1 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] ${main ? 'text-[#f2f2f2]/70' : 'text-[#6b6b6b]'}`}>{T.ladder.clients}</p>
-              <p className="mt-5 font-[family-name:var(--font-brand)] text-[1.5rem] tracking-[-0.02em]">{formatTenge(amount)}</p>
-              <p className={`mt-1 text-[12px] ${main ? 'text-[#f2f2f2]/70' : 'text-[#6b6b6b]'}`}>{T.ladder.perMonth}</p>
-            </div>
-          )
-        })}
-      </div>
-      <p className="partners-body mx-auto mt-6 max-w-[72ch] text-center text-[12px]">{tpl(T.ladder.note)}</p>
+    <div className="grid gap-3 md:grid-cols-3 md:gap-4">
+      {PARTNER_PRICING.ladder.map((n, i) => {
+        const amount = calcReferral({ solo: 0, pro: n, team: 0, agency: 0 }).perMonth
+        const main = i === PARTNER_PRICING.ladder.length - 1
+        return (
+          <div
+            key={n}
+            className={`flex flex-col items-center border p-6 text-center ${main ? 'border-[#111111] bg-[#111111] text-[#f2f2f2]' : 'border-[#111111]/30 bg-[#f3f3f3] text-[#111111]'}`}
+          >
+            <p className="font-[family-name:var(--font-brand)] text-[2.5rem] leading-none tracking-[-0.03em]">{n}</p>
+            <p className={`mt-1 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] ${main ? 'text-[#f2f2f2]/70' : 'text-[#6b6b6b]'}`}>{T.ladder.clients}</p>
+            <p className="mt-5 font-[family-name:var(--font-brand)] text-[1.5rem] tracking-[-0.02em]">{formatTenge(amount)}</p>
+            <p className={`mt-1 text-[12px] ${main ? 'text-[#f2f2f2]/70' : 'text-[#6b6b6b]'}`}>{T.ladder.perMonth}</p>
+          </div>
+        )
+      })}
     </div>
   )
 }
@@ -149,8 +146,20 @@ function Hero({ mode }: { mode: PartnerMode }) {
       <div className="page-columns" aria-hidden />
       <div className="relative z-10 mx-auto w-full max-w-[1200px] px-5 pb-16 pt-32 text-center md:px-8 md:pb-24 md:pt-44">
         <p className="partners-eyebrow mb-6">{T.hero.eyebrow}</p>
-        <h1 className="partners-hero-title">{T.hero.title}</h1>
-        <p className="partners-body mx-auto mt-4 max-w-[1040px] text-[1.0625rem]">{tpl(T.hero.subtitle)}</p>
+        <h1 className="partners-hero-title">
+          {T.hero.titleLines.map((line) => (
+            <span key={line} className="block">
+              {line}
+            </span>
+          ))}
+        </h1>
+        <p className="partners-body mx-auto mt-4 max-w-[48rem] text-[1.0625rem]">
+          {T.hero.subtitleLines.map((line) => (
+            <span key={line} className="block">
+              {tpl(line)}
+            </span>
+          ))}
+        </p>
         <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
           <button type="button" className="partners-cta partners-cta--solid" onClick={openPartnerApply}>
             {T.hero.ctaApply}
@@ -179,23 +188,27 @@ function ProofStrip() {
   const names = DIRECTORY_PARTNERS.map((p) => p.name)
   return (
     <div className="mt-10 border border-[#111111]/15 bg-[#f7f7f6] px-5 py-6 text-center md:px-8">
-      <p className="partners-body mx-auto max-w-[64ch] text-[14px]">{tpl(T.proof.earnings)}</p>
+      <p className="partners-body mx-auto max-w-none text-[14px] md:whitespace-nowrap">
+        {tpl(T.proof.earnings)}
+      </p>
       {names.length > 0 ? (
-        <div className="mt-5 flex flex-col items-center gap-3 sm:flex-row sm:justify-center sm:gap-6">
-          <p className="font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] text-[#6b6b6b]">
-            {T.proof.directoryLead}
-          </p>
+        <div className="mt-5 flex flex-col items-center gap-4">
+          <div className="flex flex-col items-center gap-2">
+            <p className="font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] text-[#6b6b6b]">
+              {T.proof.directoryLead}
+            </p>
+            <a
+              href={appHref(PARTNERS_LIST_PATH)}
+              onClick={(e) => {
+                e.preventDefault()
+                navigate(PARTNERS_LIST_PATH)
+              }}
+              className="font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.12em] text-[#111111] underline underline-offset-4"
+            >
+              {T.proof.directoryCta}
+            </a>
+          </div>
           <p className="font-sans text-[14px] text-[#111111]">{names.join(' · ')}</p>
-          <a
-            href={appHref(PARTNERS_LIST_PATH)}
-            onClick={(e) => {
-              e.preventDefault()
-              navigate(PARTNERS_LIST_PATH)
-            }}
-            className="font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.12em] text-[#111111] underline underline-offset-4"
-          >
-            {T.proof.directoryCta}
-          </a>
         </div>
       ) : null}
     </div>
