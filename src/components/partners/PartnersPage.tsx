@@ -149,8 +149,20 @@ function Hero({ mode }: { mode: PartnerMode }) {
       <div className="page-columns" aria-hidden />
       <div className="relative z-10 mx-auto w-full max-w-[1200px] px-5 pb-16 pt-32 text-center md:px-8 md:pb-24 md:pt-44">
         <p className="partners-eyebrow mb-6">{T.hero.eyebrow}</p>
-        <h1 className="partners-hero-title">{T.hero.title}</h1>
-        <p className="partners-body mx-auto mt-4 max-w-[1040px] text-[1.0625rem]">{tpl(T.hero.subtitle)}</p>
+        <h1 className="partners-hero-title">
+          {T.hero.titleLines.map((line) => (
+            <span key={line} className="block">
+              {line}
+            </span>
+          ))}
+        </h1>
+        <p className="partners-body mx-auto mt-4 max-w-[48rem] text-[1.0625rem]">
+          {T.hero.subtitleLines.map((line) => (
+            <span key={line} className="block">
+              {tpl(line)}
+            </span>
+          ))}
+        </p>
         <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
           <button type="button" className="partners-cta partners-cta--solid" onClick={openPartnerApply}>
             {T.hero.ctaApply}
