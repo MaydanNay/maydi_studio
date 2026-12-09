@@ -6,7 +6,7 @@ const layers = [
   {
     num: '01',
     title: 'Демография',
-    body: 'Возраст, город, семья, профессия — не ярлыки в промпте, а параметры, от которых зависит восприятие оффера.',
+    body: 'Возраст, город, семья, профессия — параметры, от которых зависит восприятие оффера.',
   },
   {
     num: '02',
@@ -45,13 +45,13 @@ export function PersonLayersSection() {
         <header className="mx-auto mb-10 max-w-[48rem] px-5 text-center md:mb-12 md:px-8">
           <FadeUp delay={0.04}>
             <p className="mb-3 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.2em] text-[#6b6b6b]">
-              AI-человек · не промпт
+              AI-человек · слои личности
             </p>
           </FadeUp>
           <h2 className="font-sans text-[clamp(1.55rem,3.8vw,2.85rem)] font-medium uppercase leading-[1.06] tracking-[0.04em] text-[#111111]">
             <LineReveal delay={0.06}>
-              <span className="block">Не роль в чате.</span>
               <span className="block">Слои личности.</span>
+              <span className="block">Демография, деньги, память.</span>
             </LineReveal>
           </h2>
           <FadeUp delay={0.12}>
@@ -89,7 +89,7 @@ export function PersonLayersSection() {
 
         <FadeUp delay={0.08}>
           <p className="mx-auto mt-10 max-w-[40rem] px-5 text-center font-sans text-[13px] leading-[1.65] text-[#111111]/75 md:mt-12">
-            Связи между слоями и симуляцией ведёт графовый AI-движок Helixa — не обёртка над ChatGPT.{' '}
+            Связи между слоями и симуляцией ведёт графовый AI-движок Helixa.{' '}
             <a
               href="#helixa"
               className="border-b border-[#111111]/40 pb-0.5 text-[#111111] transition-opacity hover:opacity-65"

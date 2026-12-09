@@ -17,6 +17,7 @@ import { PartnersListPage } from './components/partners/PartnersListPage'
 import { PartnerProfilePage } from './components/partners/PartnerProfilePage'
 import { PricingSection } from './components/PricingSection'
 import { ComparisonSection } from './components/ComparisonSection'
+import { CasesSection } from './components/CasesSection'
 import { BehaviorSection } from './components/BehaviorSection'
 import { HelixaSection } from './components/HelixaSection'
 import { PersonLayersSection } from './components/PersonLayersSection'
@@ -237,6 +238,7 @@ export default function App() {
           <HelixaSection />
           <BehaviorSection />
           <ComparisonSection />
+          <CasesSection />
           <PricingSection onBookCall={openModal} />
           <Faq />
           <MissionStatement />

@@ -52,13 +52,19 @@ function PlanCard({
           <h3 className="font-sans text-[clamp(1rem,1.6vw,1.25rem)] font-medium uppercase leading-[1.15] tracking-[0.04em] text-[#111111]">
             {partnersRu.tariffs.planNames[row.id]}
           </h3>
-          {(row.id === 'agency' || row.id === 'pro') && (
+          {(row.id === 'agency' || row.id === 'pro' || row.id === 'team') && (
             <span
               className={`text-right font-[family-name:var(--font-jetbrains)] text-[10px] uppercase leading-snug tracking-[0.12em] ${
-                row.id === 'pro' ? 'bg-[#111111] px-2 py-1 text-[#f2f2f2]' : 'max-w-[11rem] text-[#6b6b6b]'
+                row.id === 'pro' || row.id === 'team'
+                  ? 'bg-[#111111] px-2 py-1 text-[#f2f2f2]'
+                  : 'max-w-[11rem] text-[#6b6b6b]'
               }`}
             >
-              {row.id === 'pro' ? T.card.popularBadge : T.card.agencyBadge}
+              {row.id === 'pro'
+                ? T.card.popularBadge
+                : row.id === 'team'
+                  ? T.card.recommendedBadge
+                  : T.card.agencyBadge}
             </span>
           )}
         </div>
@@ -88,7 +94,7 @@ function PlanCard({
         type="button"
         onClick={() => onSelect(row)}
         className={`mt-6 w-full border border-[#111111] px-4 py-3 font-sans text-[12px] font-medium uppercase tracking-[0.08em] transition-colors ${
-          row.id === 'pro'
+          row.id === 'pro' || row.id === 'team'
             ? 'bg-[#111111] text-[#f2f2f2] hover:opacity-85'
             : 'bg-transparent text-[#111111] hover:bg-[#111111] hover:text-[#f2f2f2]'
         }`}
@@ -105,9 +111,13 @@ export function PricingSection({ onBookCall }: { onBookCall?: (ctx?: LeadContext
   const rows = PARTNER_PRICING.plans.filter((p) => p.audience === audience)
 
   const handleSelectPlan = (row: PartnerPlanRow) => {
+    track('pricing_plan_clicked', { plan_id: row.id, audience, billing })
+    if (row.id === 'free') {
+      window.open('https://labs.mimora.io', '_blank', 'noopener,noreferrer')
+      return
+    }
     const billingLabel = billing === 'year' ? `${T.billing.year} ${T.billing.yearDiscount}` : T.billing.month
     const planLabel = `${partnersRu.tariffs.planNames[row.id]} (${T.audience[audience]} · ${billingLabel})`
-    track('pricing_plan_clicked', { plan_id: row.id, audience, billing })
     onBookCall?.({ source: 'booking', plan: planLabel })
   }
 

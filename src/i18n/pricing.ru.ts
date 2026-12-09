@@ -21,6 +21,7 @@ export const pricingRu = {
     contract: 'по договору',
     agencyBadge: 'Для тех, кто тестирует много',
     popularBadge: 'Часто берут',
+    recommendedBadge: 'Рекомендуем',
     cta: {
       free: 'Попробовать бесплатно',
       select: 'Выбрать тариф',
