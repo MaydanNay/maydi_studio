@@ -127,7 +127,7 @@ export function PricingSection({ onBookCall }: { onBookCall?: (ctx?: LeadContext
       <div className="relative z-10 mx-auto w-full max-w-[1200px] px-5 py-16 md:px-8 md:py-24">
         <h2 className="partners-title mx-auto mb-10 text-center">{T.title}</h2>
 
-        <div className="mb-8 flex flex-wrap items-center justify-center gap-3">
+        <div className="mb-8 flex flex-wrap items-center justify-center gap-3 pt-3">
           <div className="partners-switch" role="tablist" aria-label={T.switchLabel}>
             {(['people', 'business'] as const).map((id) => (
               <button
@@ -146,25 +146,33 @@ export function PricingSection({ onBookCall }: { onBookCall?: (ctx?: LeadContext
           </div>
 
           <div className="partners-switch" role="tablist" aria-label={T.billingLabel}>
-            {(['month', 'year'] as const).map((id) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={billing === id}
-                onClick={() => {
-                  setBilling(id)
-                  track('pricing_billing_switched', { billing: id })
-                }}
-              >
-                {T.billing[id]}
-                {id === 'year' && (
-                  <span className="ml-1.5 font-[family-name:var(--font-jetbrains)] text-[10px] opacity-80">
-                    {T.billing.yearDiscount}
-                  </span>
-                )}
-              </button>
-            ))}
+            {(['month', 'year'] as const).map((id) => {
+              const on = billing === id
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  className={id === 'year' ? 'relative' : undefined}
+                  onClick={() => {
+                    setBilling(id)
+                    track('pricing_billing_switched', { billing: id })
+                  }}
+                >
+                  {T.billing[id]}
+                  {id === 'year' ? (
+                    <span
+                      className={`absolute right-0 top-0 z-10 -translate-y-[55%] translate-x-[35%] px-1.5 py-px font-[family-name:var(--font-jetbrains)] text-[8px] tracking-[0.1em] ${
+                        on ? 'bg-[#f2f2f2] text-[#111111]' : 'bg-[#111111] text-[#f2f2f2]'
+                      }`}
+                    >
+                      {T.billing.yearDiscount}
+                    </span>
+                  ) : null}
+                </button>
+              )
+            })}
           </div>
         </div>
 
