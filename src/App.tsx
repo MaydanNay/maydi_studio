@@ -272,7 +272,8 @@ export default function App() {
           )}
           {!isForAgents && <FooterCta onBookCall={() => openModal({ source: 'footer' })} />}
         </main>
-        <AudienceModeSwitchFixed />
+        {/* На целевых лендингах GEO-switch отвлекают от одного conversion path */}
+        {!isCreatives && !isRoast && !isCustdev && <AudienceModeSwitchFixed />}
         <LeadModal open={modalOpen} onClose={closeModal} context={leadContext} />
       </div>
     </>

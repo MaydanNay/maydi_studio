@@ -149,6 +149,7 @@
 - 2026-12-09: GEO: /for-agents + переключатель «Для людей / Для AI-агентов»; llms.txt + pricing.md; цены из partnerPricing.
 - 2026-12-09: Кейс креативов: обычно 20–30 крео/мес в кабинете → с mimora 200–300 в тесте, в запуск только эффективные.
 - 2026-12-09: GEO-тексты: креативы 20–30→200–300, рынки, кредиты, legal URLs, Last-updated в llms.txt /for-agents /pricing.md.
+- 2026-12-09: Landing CRO follow-up: /custdev → Labs (без AiRoaster); /creatives CTA/FAQ; compact nav + без GEO-switch на лендингах.
 
 ## Changelog
 - **v1.3 (2026-12-09):** Убраны служебные ссылки на репозиторий; уточнено назначение файла.
