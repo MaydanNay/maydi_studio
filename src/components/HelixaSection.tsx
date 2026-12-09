@@ -3,13 +3,11 @@ import { track } from '../lib/analytics'
 import { appHref, navigate } from '../lib/nav'
 
 const tags = [
-  '13-stage DNA',
-  'Графовый движок',
-  'GraphRAG-память',
-  'Multi-hop связи',
-  'Gatekeeper',
-  'Brand DNA',
-  'Свой AI-стек',
+  'Биография и характер',
+  'Память',
+  'Может промолчать',
+  'Окружение',
+  'Под ваш бренд',
 ] as const
 
 /** Секция Helixa — AI-движок над BehaviorSection. */
@@ -21,23 +19,22 @@ export function HelixaSection() {
       <div className="relative z-10 mx-auto flex max-w-[58rem] flex-col items-center px-5 py-14 text-center md:px-8 md:py-20">
         <FadeUp delay={0.04}>
           <p className="mb-4 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.26em] text-[#6b6b6b]">
-            [ AI-движок ]
+            [ Под капотом ]
           </p>
         </FadeUp>
 
         <h2 className="mb-5 font-sans text-[clamp(1.5rem,3.8vw,2.85rem)] font-medium leading-[1.05] tracking-[0.02em] text-[#111111]">
           <LineReveal delay={0.06}>
-            <span className="block">Helixa.</span>
-            <span className="block">Графовый движок симуляции.</span>
+            <span className="block">Не обёртка над ChatGPT.</span>
+            <span className="block">Своё ядро — Helixa.</span>
           </LineReveal>
         </h2>
 
         <FadeUp delay={0.12}>
           <p className="mx-auto max-w-[42rem] font-sans text-[13px] font-normal leading-[1.7] text-[#111111]/80 md:text-[15px]">
-            Helixa собирает личность 13-ступенчатым DNA-пайплайном: биография, финансы, Big Five,
-            архетипы, социальный контекст. Данные идут по графу связей — GraphRAG и multi-hop:
-            агент достаёт нужную память и контекст из своей истории. В симуляции агенты видят
-            реакции других и могут промолчать, если стимул неинтересен — Gatekeeper.
+            Helixa — наша разработка. Она собирает каждому AI-человеку биографию, характер и
+            окружение. В тесте он помнит, что видел раньше, замечает реакции других и может
+            промолчать, если ему неинтересно.
           </p>
         </FadeUp>
 

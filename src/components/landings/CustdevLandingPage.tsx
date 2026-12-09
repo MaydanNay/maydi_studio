@@ -137,6 +137,32 @@ export function CustdevLandingPage({ onBookCall }: CustdevLandingPageProps) {
         </div>
       </section>
 
+      <section className="section-shell relative">
+        <div className="page-columns" aria-hidden />
+        <div className="relative z-10 mx-auto max-w-[1100px] px-5 py-14 md:px-8 md:py-20">
+          <header className="mx-auto mb-8 max-w-[44rem] text-center md:mb-10">
+            <p className="mb-3 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.2em] text-[#6b6b6b]">
+              {T.example.eyebrow}
+            </p>
+            <p className="font-sans text-[15px] font-medium leading-[1.5] text-[#111111] md:text-[18px]">
+              {T.example.hypothesis}
+            </p>
+          </header>
+
+          <div className="grid gap-3 md:grid-cols-3 md:gap-4">
+            {T.example.items.map((item) => (
+              <article key={item.author} className="flex flex-col justify-between border border-[#111111] bg-[#f3f3f3] p-5 md:p-6">
+                <p className="mb-4 font-sans text-[14px] leading-[1.65] text-[#111111]">{item.quote}</p>
+                <p className="mt-auto border-t border-[#d6d6d6] pt-3 font-sans text-[12px] text-[#6b6b6b]">
+                  — {item.author}
+                </p>
+              </article>
+            ))}
+          </div>
+          <p className="mt-5 text-center font-sans text-[12px] text-[#6b6b6b]">{T.example.note}</p>
+        </div>
+      </section>
+
       <section id="custdev-start" className="section-shell relative scroll-mt-24">
         <div className="page-columns" aria-hidden />
         <div className="relative z-10 mx-auto max-w-[40rem] px-5 py-16 text-center md:px-8 md:py-24">

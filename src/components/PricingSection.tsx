@@ -33,6 +33,16 @@ function priceText(row: PartnerPlanRow, billing: Billing): string {
   return formatTenge(calc(row.retail))
 }
 
+function ads100Label(value: number | 'contract' | 'custom'): string {
+  if (typeof value === 'number') {
+    const mod10 = value % 10
+    const mod100 = value % 100
+    if (mod10 === 1 && mod100 !== 11) return 'тест на 100 людей'
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'теста на 100 людей'
+  }
+  return T.card.ads100
+}
+
 function PlanCard({
   row,
   billing,
@@ -44,20 +54,39 @@ function PlanCard({
 }) {
   const custom = row.id === 'custom'
   const isPaid = row.retail === 'custom' || row.retail > 0
-  const ctaLabel = row.id === 'free' ? T.card.cta.free : custom ? T.card.cta.custom : T.card.cta.select
+  const isFree = row.id === 'free'
+  const isSolo = row.id === 'solo'
+  const isDark = row.id === 'pro' || row.id === 'team'
+  const ctaLabel = isFree ? T.card.cta.free : custom ? T.card.cta.custom : T.card.cta.select
+
+  const cardClass = isDark
+    ? 'border border-[#0A0A0A] bg-[#0A0A0A] text-[#EEEEEA]'
+    : isSolo
+      ? 'border border-transparent bg-[#E9E9E9] text-[#111111]'
+      : isFree
+        ? 'border border-[#111111]/30 bg-transparent text-[#111111]'
+        : 'border border-[#111111] bg-[#f3f3f3] text-[#111111]'
+
+  const titleClass = isDark ? 'text-[#EEEEEA]' : 'text-[#111111]'
+  const mutedClass = isDark ? 'text-[#A3A39E]' : 'text-[#6b6b6b]'
+  const labelClass = isDark ? 'text-[#A3A39E]' : 'text-[#111111]/65'
+  const dividerClass = isDark ? 'border-[#2A2A2A]' : 'border-[#d6d6d6]'
+
   return (
-    <article className="flex min-h-[300px] flex-col justify-between border border-[#111111] bg-[#f3f3f3] p-5 md:p-6" data-testid={`plan-${row.id}`}>
+    <article className={`flex min-h-[300px] flex-col justify-between p-5 md:p-6 ${cardClass}`} data-testid={`plan-${row.id}`}>
       <div>
         <div className="mb-6 flex items-start justify-between gap-3">
-          <h3 className="font-sans text-[clamp(1rem,1.6vw,1.25rem)] font-medium uppercase leading-[1.15] tracking-[0.04em] text-[#111111]">
+          <h3 className={`font-sans text-[clamp(1rem,1.6vw,1.25rem)] font-medium uppercase leading-[1.15] tracking-[0.04em] ${titleClass}`}>
             {partnersRu.tariffs.planNames[row.id]}
           </h3>
           {(row.id === 'agency' || row.id === 'pro' || row.id === 'team') && (
             <span
               className={`text-right font-[family-name:var(--font-jetbrains)] text-[10px] uppercase leading-snug tracking-[0.12em] ${
-                row.id === 'pro' || row.id === 'team'
-                  ? 'bg-[#111111] px-2 py-1 text-[#f2f2f2]'
-                  : 'max-w-[11rem] text-[#6b6b6b]'
+                row.id === 'pro'
+                  ? 'bg-[#B70408] px-2 py-1 text-white'
+                  : row.id === 'team'
+                    ? 'bg-[#FBFBFB] px-2 py-1 text-[#0A0A0A]'
+                    : 'max-w-[11rem] text-[#6b6b6b]'
               }`}
             >
               {row.id === 'pro'
@@ -68,35 +97,46 @@ function PlanCard({
             </span>
           )}
         </div>
-        <p className="font-[family-name:var(--font-brand)] text-[clamp(1.6rem,3vw,2.25rem)] leading-none tracking-[-0.03em] text-[#111111]">
+        <p className={`font-[family-name:var(--font-brand)] text-[clamp(1.6rem,3vw,2.25rem)] leading-none tracking-[-0.03em] ${titleClass}`}>
           {priceText(row, billing)}
           {!custom && (
-            <span className="ml-2 font-sans text-[12px] tracking-normal text-[#6b6b6b]">
+            <span className={`ml-2 font-sans text-[12px] tracking-normal ${mutedClass}`}>
               {billing === 'year' && isPaid ? T.card.perMonthYearly : T.card.perMonth}
             </span>
           )}
         </p>
       </div>
-      <dl className="mt-8 space-y-3 font-sans text-[13px] font-medium text-[#111111]">
+      <dl className={`mt-8 space-y-3 font-sans text-[13px] font-medium ${titleClass}`}>
         {[
-          [planText(row.credits), T.card.credits],
-          [typeof row.credits === 'number' ? formatNumber(adTestsFor(row.credits, 10)) : T.card.contract, T.card.ads10],
-          [planText(row.ads100), T.card.ads100],
-          [planText(row.maxPeople), T.card.maxPeople],
-        ].map(([value, label]) => (
-          <div key={label} className="flex items-baseline justify-between gap-4 border-t border-[#d6d6d6] pt-3">
-            <dd className="shrink-0">{value}</dd>
-            <dt className="text-right text-[#111111]/65">{label}</dt>
+          { key: 'credits', value: planText(row.credits), label: T.card.credits },
+          {
+            key: 'ads10',
+            value: typeof row.credits === 'number' ? formatNumber(adTestsFor(row.credits, 10)) : T.card.contract,
+            label: T.card.ads10,
+          },
+          { key: 'ads100', value: planText(row.ads100), label: ads100Label(row.ads100) },
+          { key: 'maxPeople', value: planText(row.maxPeople), label: T.card.maxPeople },
+        ].map(({ key, value, label }) => (
+          <div key={key} className={`border-t pt-3 ${dividerClass}`}>
+            <div className="flex items-baseline justify-between gap-4">
+              <dd className="shrink-0">{value}</dd>
+              <dt className={`text-right ${labelClass}`}>{label}</dt>
+            </div>
+            {isFree && key === 'ads100' && (
+              <p className="mt-1 text-right font-sans text-[11px] font-normal text-[#6b6b6b]">
+                Тест рекламы идёт отдельно, на 100 людей
+              </p>
+            )}
           </div>
         ))}
       </dl>
       <button
         type="button"
         onClick={() => onSelect(row)}
-        className={`mt-6 w-full border border-[#111111] px-4 py-3 font-sans text-[12px] font-medium uppercase tracking-[0.08em] transition-colors ${
-          row.id === 'pro' || row.id === 'team'
-            ? 'bg-[#111111] text-[#f2f2f2] hover:opacity-85'
-            : 'bg-transparent text-[#111111] hover:bg-[#111111] hover:text-[#f2f2f2]'
+        className={`mt-6 w-full border px-4 py-3 font-sans text-[12px] font-medium uppercase tracking-[0.08em] transition-colors ${
+          isDark
+            ? 'border-[#FBFBFB] bg-[#FBFBFB] text-[#0A0A0A] hover:opacity-85'
+            : 'border-[#111111] bg-transparent text-[#111111] hover:bg-[#111111] hover:text-[#f2f2f2]'
         }`}
       >
         {ctaLabel}
@@ -162,11 +202,7 @@ export function PricingSection({ onBookCall }: { onBookCall?: (ctx?: LeadContext
                 >
                   {T.billing[id]}
                   {id === 'year' ? (
-                    <span
-                      className={`absolute right-0 top-0 z-10 -translate-y-[55%] translate-x-[35%] px-1.5 py-px font-[family-name:var(--font-jetbrains)] text-[8px] tracking-[0.1em] ${
-                        on ? 'bg-[#f2f2f2] text-[#111111]' : 'bg-[#111111] text-[#f2f2f2]'
-                      }`}
-                    >
+                    <span className="absolute right-0 top-0 z-10 -translate-y-[55%] translate-x-[35%] bg-[#f2f2f2] px-1.5 py-px font-[family-name:var(--font-jetbrains)] text-[8px] font-semibold tracking-[0.1em] text-[#A33C1A]">
                       {T.billing.yearDiscount}
                     </span>
                   ) : null}
