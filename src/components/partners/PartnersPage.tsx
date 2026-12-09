@@ -191,23 +191,27 @@ function ProofStrip() {
   const names = DIRECTORY_PARTNERS.map((p) => p.name)
   return (
     <div className="mt-10 border border-[#111111]/15 bg-[#f7f7f6] px-5 py-6 text-center md:px-8">
-      <p className="partners-body mx-auto max-w-[64ch] text-[14px]">{tpl(T.proof.earnings)}</p>
+      <p className="partners-body mx-auto max-w-none text-[14px] md:whitespace-nowrap">
+        {tpl(T.proof.earnings)}
+      </p>
       {names.length > 0 ? (
-        <div className="mt-5 flex flex-col items-center gap-3 sm:flex-row sm:justify-center sm:gap-6">
-          <p className="font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] text-[#6b6b6b]">
-            {T.proof.directoryLead}
-          </p>
+        <div className="mt-5 flex flex-col items-center gap-4">
+          <div className="flex flex-col items-center gap-2">
+            <p className="font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] text-[#6b6b6b]">
+              {T.proof.directoryLead}
+            </p>
+            <a
+              href={appHref(PARTNERS_LIST_PATH)}
+              onClick={(e) => {
+                e.preventDefault()
+                navigate(PARTNERS_LIST_PATH)
+              }}
+              className="font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.12em] text-[#111111] underline underline-offset-4"
+            >
+              {T.proof.directoryCta}
+            </a>
+          </div>
           <p className="font-sans text-[14px] text-[#111111]">{names.join(' · ')}</p>
-          <a
-            href={appHref(PARTNERS_LIST_PATH)}
-            onClick={(e) => {
-              e.preventDefault()
-              navigate(PARTNERS_LIST_PATH)
-            }}
-            className="font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.12em] text-[#111111] underline underline-offset-4"
-          >
-            {T.proof.directoryCta}
-          </a>
         </div>
       ) : null}
     </div>
