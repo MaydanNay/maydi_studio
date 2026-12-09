@@ -148,6 +148,7 @@
 - 2026-12-09: Landing CRO (/roast|/creatives|/custdev): primary CTA solid, secondary text-link; roaster перед тарифами; mid CTA; custdev CTA «Проверить гипотезу». Hero главной не трогали.
 - 2026-12-09: GEO: /for-agents + переключатель «Для людей / Для AI-агентов»; llms.txt + pricing.md; цены из partnerPricing.
 - 2026-12-09: Кейс креативов: обычно 20–30 крео/мес в кабинете → с mimora 200–300 в тесте, в запуск только эффективные.
+- 2026-12-09: GEO-тексты: креативы 20–30→200–300, рынки, кредиты, legal URLs, Last-updated в llms.txt /for-agents /pricing.md.
 
 ## Changelog
 - **v1.3 (2026-12-09):** Убраны служебные ссылки на репозиторий; уточнено назначение файла.

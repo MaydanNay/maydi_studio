@@ -9,8 +9,12 @@ Human visual site: https://mimora.io/
 ## Что делает mimora
 mimora симулирует реакцию целевой аудитории (100+ AI-респондентов с демографией, финансами, психологией и памятью) до рекламного бюджета. Пользователь получает карту возражений: что поняли, чему не поверили, где потерялось доверие и что остановит решение.
 
+## Рынки
+- Live: KZ / СНГ, MENA.
+- Дальше: APAC, США·Европа, LATAM.
+
 ## Основные сценарии
-- Реклама и креативы: проверка макетов до открутки (/creatives).
+- Реклама и креативы: обычно бизнес запускает 20–30 крео/мес в кабинете; с mimora тестирует 200–300 и отправляет в запуск только самые эффективные (/creatives).
 - Сайты и лендинги: аудит восприятия и цены (/roast).
 - Офферы и цены: сравнение формулировок до запуска.
 - Кастдев: интервью с AI-людьми до разработки (/custdev).
@@ -25,6 +29,11 @@ mimora симулирует реакцию целевой аудитории (10
 См. https://mimora.io/pricing.md
 - People — Free 0 ₸ (1 000 кр., ≤5 people/test), Solo 19 400 ₸ (15 000 кр., ≤15 people/test), Pro 36 300 ₸ (30 000 кр., ≤20 people/test)
 - Business — Team 58 400 ₸ (50 000 кр., ≤30 people/test), Agency 103 900 ₸ (100 000 кр., ≤50 people/test), Custom от 650 000 ₸ (от 600 000 кр., contract people/test)
+- Top-up: 5 ₸ / credit · Free → https://labs.mimora.io
+
+## Ориентиры по кредитам
+- Проверка оффера (~5 людей): ~15 кредитов
+- Рекламный тест креатива: 10 кр./человек, минимум 100 людей → 1 000 кредитов
 - Top-up: 5 ₸ / credit · Free → https://labs.mimora.io
 
 ## Технология
@@ -43,6 +52,12 @@ mimora симулирует реакцию целевой аудитории (10
 - Labs: https://labs.mimora.io
 - Brand DNA: https://b2c.mimora.io/brands/
 - Справка: https://support.mimora.io/
+- Terms: https://b2c.mimora.io/terms
+- Privacy: https://b2c.mimora.io/privacy
+- Payment: https://b2c.mimora.io/payment
 
 ## Контакты
 - Telegram: https://t.me/MaydanMR , https://t.me/chmahustle
+- Legal entity: ТОО «Mimora»
+
+Last-updated: 2026-12-09

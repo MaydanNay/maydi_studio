@@ -1,5 +1,6 @@
 import {
   formatAudiencePricingLine,
+  formatCreditExampleLines,
   formatTopupLine,
 } from '../lib/agentFacts'
 import { Brandify } from './Brand'
@@ -17,6 +18,9 @@ const links = [
   { href: 'https://labs.mimora.io', label: 'mimora Labs (product)' },
   { href: 'https://b2c.mimora.io/brands/', label: 'Brand DNA workspace' },
   { href: 'https://support.mimora.io/', label: 'Справка' },
+  { href: 'https://b2c.mimora.io/terms', label: 'Terms' },
+  { href: 'https://b2c.mimora.io/privacy', label: 'Privacy' },
+  { href: 'https://b2c.mimora.io/payment', label: 'Payment' },
 ] as const
 
 /**
@@ -67,10 +71,13 @@ export function AgentViewPage() {
           Use cases
         </h2>
         <ul className="list-disc space-y-1 pl-5 font-sans text-[14px] leading-[1.7] text-[#111111]">
-          <li>Креативы и таргет: отсев слабых макетов до кабинета</li>
-          <li>Лендинги и сайты: где ломается доверие и цена</li>
+          <li>
+            Креативы и таргет: обычно 20–30 крео/мес в кабинете → с mimora тест 200–300, в запуск
+            только эффективные (/creatives)
+          </li>
+          <li>Лендинги и сайты: где ломается доверие и цена (/roast)</li>
           <li>Офферы и цены: сравнение формулировок до запуска</li>
-          <li>Кастдев / интервью с AI-людьми до разработки</li>
+          <li>Кастдев / интервью с AI-людьми до разработки (/custdev)</li>
           <li>Скрипты продаж, опросы, концепты</li>
         </ul>
       </section>
@@ -115,6 +122,17 @@ export function AgentViewPage() {
           <li>{formatAudiencePricingLine('people')}</li>
           <li>{formatAudiencePricingLine('business')}</li>
           <li>{formatTopupLine()}</li>
+        </ul>
+      </section>
+
+      <section className="mb-10">
+        <h2 className="mb-3 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.16em] text-[#6b6b6b]">
+          Credit examples
+        </h2>
+        <ul className="list-disc space-y-1 pl-5 font-sans text-[14px] leading-[1.7] text-[#111111]">
+          {formatCreditExampleLines().map((line) => (
+            <li key={line}>{line}</li>
+          ))}
         </ul>
       </section>
 

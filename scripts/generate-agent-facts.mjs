@@ -20,10 +20,11 @@ function loadAgentFacts() {
       '--input-type=module',
       '-e',
       `
-      import { renderPricingMarkdown, renderLlmsPricingSection } from ${JSON.stringify(pathToFileURL(tsPath).href)};
+      import { renderPricingMarkdown, renderLlmsPricingSection, renderLlmsCreditsSection } from ${JSON.stringify(pathToFileURL(tsPath).href)};
       process.stdout.write(JSON.stringify({
         pricingMd: renderPricingMarkdown(),
-        llmsSection: renderLlmsPricingSection(),
+        llmsPricing: renderLlmsPricingSection(),
+        llmsCredits: renderLlmsCreditsSection(),
       }));
     `,
     ],
@@ -36,21 +37,36 @@ function loadAgentFacts() {
   return JSON.parse(result.stdout)
 }
 
+function replaceSection(src, startHeading, nextHeading, replacement) {
+  const re = new RegExp(
+    `## ${startHeading}[\\s\\S]*?(?=\\n## ${nextHeading}\\n)`,
+  )
+  if (!re.test(src)) {
+    throw new Error(`[generate-agent-facts] llms.txt section «${startHeading}» not found`)
+  }
+  return src.replace(re, replacement)
+}
+
 function main() {
-  const { pricingMd, llmsSection } = loadAgentFacts()
+  const { pricingMd, llmsPricing, llmsCredits } = loadAgentFacts()
 
   const pricingPath = path.join(publicDir, 'pricing.md')
   fs.writeFileSync(pricingPath, pricingMd, 'utf-8')
   console.log(`[generate-agent-facts] ${path.relative(rootDir, pricingPath)}`)
 
   const llmsPath = path.join(publicDir, 'llms.txt')
-  const llms = fs.readFileSync(llmsPath, 'utf-8')
-  const pricingRe = /## Тарифы[\s\S]*?(?=\n## Технология\n)/
-  if (!pricingRe.test(llms)) {
-    throw new Error('[generate-agent-facts] llms.txt pricing section not found')
+  let llms = fs.readFileSync(llmsPath, 'utf-8')
+  llms = replaceSection(llms, 'Тарифы', 'Ориентиры по кредитам', llmsPricing)
+  llms = replaceSection(llms, 'Ориентиры по кредитам', 'Технология', llmsCredits)
+  // bump last-updated line if present
+  const today = new Date().toISOString().slice(0, 10)
+  if (/^Last-updated: .+$/m.test(llms)) {
+    llms = llms.replace(/^Last-updated: .+$/m, `Last-updated: ${today}`)
+  } else {
+    llms = `${llms.trimEnd()}\n\nLast-updated: ${today}\n`
   }
-  fs.writeFileSync(llmsPath, llms.replace(pricingRe, llmsSection), 'utf-8')
-  console.log(`[generate-agent-facts] ${path.relative(rootDir, llmsPath)} (pricing block)`)
+  fs.writeFileSync(llmsPath, llms, 'utf-8')
+  console.log(`[generate-agent-facts] ${path.relative(rootDir, llmsPath)} (pricing + credits)`)
 
   const wellKnownDir = path.join(publicDir, '.well-known')
   fs.mkdirSync(wellKnownDir, { recursive: true })
