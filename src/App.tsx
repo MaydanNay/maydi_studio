@@ -272,7 +272,7 @@ export default function App() {
           )}
           {!isForAgents && <FooterCta onBookCall={() => openModal({ source: 'footer' })} />}
         </main>
-        <AudienceModeSwitchFixed />
+        {!isForAgents && <AudienceModeSwitchFixed />}
         <LeadModal open={modalOpen} onClose={closeModal} context={leadContext} />
       </div>
     </>
