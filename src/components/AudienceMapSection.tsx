@@ -112,7 +112,7 @@ export function AudienceMapSection() {
           <h2 className="font-sans text-[clamp(1.6rem,4vw,3rem)] font-medium uppercase leading-[1.06] tracking-[0.04em] text-[#111111]">
             <LineReveal delay={0.05}>
               <span className="block">AI-люди на карте.</span>
-              <span className="block">Не в промпте.</span>
+              <span className="block">География аудитории.</span>
             </LineReveal>
           </h2>
           <FadeUp delay={0.12}>
