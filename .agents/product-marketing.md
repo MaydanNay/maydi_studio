@@ -144,6 +144,7 @@
 - 2026-12-09: `/` = хаб, не лендинг. Жёсткий CRO — на `/roast|/creatives|/custdev`. На home не наращивать persuasion-слои.
 - 2026-12-09: Finish home: уплотнён mid (layers/helixa/behavior/cases/entry), nav → Кейсы+Тарифы, убран CTA с #cases (дальше entry+pricing).
 - 2026-12-09: Хвосты хаба: карта без «Не в промпте»; footer Кейсы / Стратегический разбор; soft copy без contrast-хвостов. Реальные кейсы / pixels / checkout — вне scope `/`.
+- 2026-12-09: Landing CRO (/roast|/creatives|/custdev): primary CTA solid, secondary text-link; roaster перед тарифами; mid CTA; custdev CTA «Проверить гипотезу». Hero главной не трогали.
 
 ## Changelog
 - **v1.2 (2026-12-09):** Хвосты хаба (карта/footer/copy); кейсы остаются типовыми по решению.

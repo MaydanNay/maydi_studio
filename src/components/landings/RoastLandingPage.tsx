@@ -4,6 +4,7 @@ import { track } from '../../lib/analytics'
 import type { LeadContext } from '../../lib/leads'
 import { FadeUp, LineReveal } from '../MotionText'
 import { PricingSection } from '../PricingSection'
+import { landingPrimaryCtaClass, landingSecondaryCtaClass, scrollToRoaster } from './landingCta'
 
 const AiRoaster = lazy(() =>
   import('../AiRoaster').then((m) => ({ default: m.AiRoaster })),
@@ -39,15 +40,14 @@ export function RoastLandingPage({ onBookCall }: RoastLandingPageProps) {
           </FadeUp>
 
           <FadeUp delay={0.2}>
-            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-6">
               <a
                 href="#ai-roaster"
                 onClick={(e) => {
                   e.preventDefault()
-                  track('roast_landing_cta_clicked', { action: 'roast' })
-                  document.querySelector('#ai-roaster')?.scrollIntoView({ behavior: 'smooth' })
+                  scrollToRoaster('roast_landing_cta_clicked')
                 }}
-                className="inline-flex items-center justify-center border border-[#111111] bg-[#111111] px-6 py-4 font-sans text-[12px] font-medium uppercase tracking-[0.08em] text-[#f2f2f2] transition-opacity hover:opacity-85"
+                className={landingPrimaryCtaClass}
               >
                 {T.hero.ctaPrimary}
               </a>
@@ -57,7 +57,7 @@ export function RoastLandingPage({ onBookCall }: RoastLandingPageProps) {
                   track('roast_landing_cta_clicked', { action: 'booking' })
                   onBookCall({ source: 'booking', niche: 'Аудит сайта и оффера' })
                 }}
-                className="inline-flex items-center justify-center border border-[#111111] bg-transparent px-6 py-4 font-sans text-[12px] font-medium uppercase tracking-[0.08em] text-[#111111] transition-colors hover:bg-[#111111] hover:text-[#f2f2f2]"
+                className={landingSecondaryCtaClass}
               >
                 {T.hero.ctaSecondary}
               </button>
@@ -68,8 +68,8 @@ export function RoastLandingPage({ onBookCall }: RoastLandingPageProps) {
 
       <section className="section-shell relative">
         <div className="page-columns" aria-hidden />
-        <div className="relative z-10 mx-auto max-w-[1100px] px-5 py-16 md:px-8 md:py-24">
-          <header className="mx-auto mb-10 max-w-[44rem] text-center md:mb-14">
+        <div className="relative z-10 mx-auto max-w-[1100px] px-5 py-14 md:px-8 md:py-20">
+          <header className="mx-auto mb-10 max-w-[44rem] text-center md:mb-12">
             <p className="mb-3 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.2em] text-[#6b6b6b]">
               {T.findings.eyebrow}
             </p>
@@ -80,7 +80,7 @@ export function RoastLandingPage({ onBookCall }: RoastLandingPageProps) {
 
           <div className="grid gap-3 md:grid-cols-3 md:gap-4">
             {T.findings.cards.map((c) => (
-              <article key={c.num} className="flex min-h-[210px] flex-col justify-between border border-[#111111] bg-[#f3f3f3] p-5 md:p-6">
+              <article key={c.num} className="flex min-h-[200px] flex-col justify-between border border-[#111111] bg-[#f3f3f3] p-5 md:p-6">
                 <p className="font-[family-name:var(--font-jetbrains)] text-[10px] tracking-[0.2em] text-[#6b6b6b]">
                   {c.num}
                 </p>
@@ -98,8 +98,8 @@ export function RoastLandingPage({ onBookCall }: RoastLandingPageProps) {
 
       <section className="section-shell relative">
         <div className="page-columns" aria-hidden />
-        <div className="relative z-10 mx-auto max-w-[1100px] px-5 py-16 md:px-8 md:py-24">
-          <header className="mx-auto mb-8 max-w-[44rem] text-center md:mb-12">
+        <div className="relative z-10 mx-auto max-w-[1100px] px-5 py-14 md:px-8 md:py-20">
+          <header className="mx-auto mb-8 max-w-[44rem] text-center md:mb-10">
             <p className="mb-3 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.2em] text-[#6b6b6b]">
               {T.example.eyebrow}
             </p>
@@ -134,18 +134,31 @@ export function RoastLandingPage({ onBookCall }: RoastLandingPageProps) {
             ))}
           </div>
           <p className="mt-5 text-center font-sans text-[12px] text-[#6b6b6b]">{T.example.note}</p>
+
+          <div className="mt-10 flex justify-center">
+            <a
+              href="#ai-roaster"
+              onClick={(e) => {
+                e.preventDefault()
+                scrollToRoaster('roast_landing_cta_clicked', 'mid')
+              }}
+              className={landingPrimaryCtaClass}
+            >
+              {T.hero.midCta}
+            </a>
+          </div>
         </div>
       </section>
-
-      <PricingSection onBookCall={onBookCall} />
 
       <Suspense fallback={null}>
         <AiRoaster onBookCall={onBookCall} />
       </Suspense>
 
+      <PricingSection onBookCall={onBookCall} />
+
       <section className="section-shell relative">
         <div className="page-columns" aria-hidden />
-        <div className="page-grid relative z-10 py-16 md:py-24">
+        <div className="page-grid relative z-10 py-14 md:py-20">
           <h2 className="mb-8 px-5 font-sans text-[clamp(1.5rem,3.6vw,2.5rem)] font-medium uppercase leading-[1.05] tracking-[0.04em] text-[#111111] md:col-span-2 md:mb-0 md:px-8">
             {T.faq.title}
           </h2>
