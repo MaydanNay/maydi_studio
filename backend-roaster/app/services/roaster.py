@@ -219,10 +219,17 @@ def _normalize_objections(payload: dict[str, Any], count: int) -> list[RoastObje
 class RoasterService:
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
+        default_headers: dict[str, str] = {}
+        if "openrouter.ai" in (settings.openai_base_url or ""):
+            if settings.openrouter_http_referer.strip():
+                default_headers["HTTP-Referer"] = settings.openrouter_http_referer.strip()
+            if settings.openrouter_app_title.strip():
+                default_headers["X-Title"] = settings.openrouter_app_title.strip()
         self.client = AsyncOpenAI(
             api_key=settings.openai_api_key,
             base_url=settings.openai_base_url,
             timeout=settings.openai_timeout_seconds,
+            default_headers=default_headers or None,
         )
 
     def _model_for(self, mode: RoastMode, *, stage: Literal["facts", "roast"]) -> str:
