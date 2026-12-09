@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { track } from '../lib/analytics'
 import { appHref, navigate, usePath } from '../lib/nav'
 
@@ -18,12 +19,12 @@ export function AudienceModeSwitch({ className = '' }: { className?: string }) {
     <div
       role="tablist"
       aria-label="Режим просмотра сайта"
-      className={`inline-flex border border-[#111111] bg-[#f2f2f2] p-0.5 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.12em] ${className}`}
+      className={`inline-flex border border-[#111111] bg-[#f2f2f2] p-0.5 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.1em] ${className}`}
     >
       {(
         [
-          { id: 'people' as const, label: 'Люди', href: '/' },
-          { id: 'agents' as const, label: 'AI-агенты', href: '/for-agents' },
+          { id: 'people' as const, label: 'Для людей', href: '/' },
+          { id: 'agents' as const, label: 'Для AI-агентов', href: '/for-agents' },
         ] as const
       ).map((tab) => {
         const on = mode === tab.id
@@ -49,8 +50,38 @@ export function AudienceModeSwitch({ className = '' }: { className?: string }) {
   )
 }
 
-/** Фиксированный переключатель — доступен с любой публичной страницы. */
+/**
+ * Фиксированный переключатель снизу.
+ * На главной скрыт, пока в кадре #hero — не перекрывает hero.
+ * На /for-agents и остальных публичных страницах всегда виден.
+ */
 export function AudienceModeSwitchFixed() {
+  const path = usePath()
+  const isHome = path === '/'
+  const [heroInView, setHeroInView] = useState(isHome)
+
+  useEffect(() => {
+    if (!isHome) {
+      setHeroInView(false)
+      return
+    }
+
+    const hero = document.getElementById('hero')
+    if (!hero) {
+      setHeroInView(false)
+      return
+    }
+
+    const io = new IntersectionObserver(
+      ([entry]) => setHeroInView(entry.isIntersecting),
+      { threshold: 0.15 },
+    )
+    io.observe(hero)
+    return () => io.disconnect()
+  }, [isHome])
+
+  if (isHome && heroInView) return null
+
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-4 z-[45] flex justify-center px-4 md:bottom-6">
       <div className="pointer-events-auto">
