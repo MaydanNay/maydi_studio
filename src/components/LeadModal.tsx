@@ -89,10 +89,38 @@ export function LeadModal({ open, onClose, context }: LeadModalProps) {
                     : 'Забронировать стратегический разбор'}
               </h2>
               <p className="mb-8 max-w-[34rem] font-sans text-[12px] font-medium uppercase leading-[1.7] tracking-[0.06em] text-[#111111] md:text-[13px]">
-                <Brandify text={fromRoast
-                  ? '15 мин. Разберём дыры из AI-прожарки и что править в оффере до запуска трафика.'
-                  : '15 мин. Оффер, креатив, точки слива — как проверить решение в mimora до рекламы.'} />
+                <Brandify
+                  text={
+                    fromRoast
+                      ? '15 мин. Разберём дыры из AI-прожарки и что править в оффере до запуска трафика.'
+                      : selectedPlan
+                        ? '15 мин. Подключим тариф и соберём первый тест под ваш объём.'
+                        : 'Стратегический разбор · 15 мин. Разбор материала, формат теста в mimora и следующий шаг до рекламы.'
+                  }
+                />
               </p>
+              {!fromRoast && !selectedPlan ? (
+                <ul className="mb-8 grid gap-2 border border-[#111111] bg-[#f2f2f2] p-4 font-sans text-[12px] uppercase leading-[1.5] tracking-[0.04em] text-[#111111] md:grid-cols-3 md:gap-3 md:p-5 md:text-[11px]">
+                  <li>
+                    <span className="mb-1 block font-[family-name:var(--font-jetbrains)] text-[9px] tracking-[0.14em] text-[#6b6b6b]">
+                      01
+                    </span>
+                    Разбор материала
+                  </li>
+                  <li>
+                    <span className="mb-1 block font-[family-name:var(--font-jetbrains)] text-[9px] tracking-[0.14em] text-[#6b6b6b]">
+                      02
+                    </span>
+                    Формат теста
+                  </li>
+                  <li>
+                    <span className="mb-1 block font-[family-name:var(--font-jetbrains)] text-[9px] tracking-[0.14em] text-[#6b6b6b]">
+                      03
+                    </span>
+                    Следующий шаг
+                  </li>
+                </ul>
+              ) : null}
 
               {fromRoast && context?.objectionTitles && context.objectionTitles.length > 0 && (
                 <div className="mb-8 border border-[#111111] bg-[#f2f2f2] p-4 md:p-5">
