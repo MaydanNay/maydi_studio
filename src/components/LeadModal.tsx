@@ -35,6 +35,7 @@ export function LeadModal({ open, onClose, context }: LeadModalProps) {
   }, [open])
 
   const fromRoast = context?.source === 'ai_roaster'
+  const fromPartner = context?.source === 'partner'
   const selectedPlan = context?.plan
 
   return (
@@ -66,7 +67,7 @@ export function LeadModal({ open, onClose, context }: LeadModalProps) {
             <div className="relative z-10 px-5 py-7 md:px-8 md:py-9">
               <div className="mb-8 flex items-start justify-between gap-6">
                 <p className="font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.2em] text-[#6b6b6b]">
-                  {fromRoast ? 'Post-Roast · Strategic Call' : selectedPlan ? `Тариф · ${selectedPlan}` : 'Strategic Call'}
+                  {fromRoast ? 'Post-Roast · Strategic Call' : fromPartner ? 'Партнёрам · mimora' : selectedPlan ? `Тариф · ${selectedPlan}` : 'Strategic Call'}
                 </p>
                 <button
                   type="button"
@@ -84,22 +85,26 @@ export function LeadModal({ open, onClose, context }: LeadModalProps) {
               >
                 {fromRoast
                   ? 'Разберём эти возражения на созвоне'
-                  : selectedPlan
-                    ? `Подключить тариф ${selectedPlan}`
-                    : 'Забронировать стратегический разбор'}
+                  : fromPartner
+                    ? 'Обсудить партнёрство'
+                    : selectedPlan
+                      ? `Подключить тариф ${selectedPlan}`
+                      : 'Забронировать стратегический разбор'}
               </h2>
               <p className="mb-8 max-w-[34rem] font-sans text-[12px] font-medium uppercase leading-[1.7] tracking-[0.06em] text-[#111111] md:text-[13px]">
                 <Brandify
                   text={
                     fromRoast
                       ? '15 мин. Разберём дыры из AI-прожарки и что править в оффере до запуска трафика.'
+                      : fromPartner
+                        ? '15 мин. Расскажем о долях с подписок, условиях для агентств и поддержке. Оставьте контакт — ответим в Telegram.'
                       : selectedPlan
                         ? '15 мин. Подключим тариф и соберём первый тест под ваш объём.'
                         : 'Стратегический разбор · 15 мин. Разбор материала, формат теста в mimora и следующий шаг до рекламы.'
                   }
                 />
               </p>
-              {!fromRoast && !selectedPlan ? (
+              {!fromRoast && !fromPartner && !selectedPlan ? (
                 <ul className="mb-8 grid gap-2 border border-[#111111] bg-[#f2f2f2] p-4 font-sans text-[12px] uppercase leading-[1.5] tracking-[0.04em] text-[#111111] md:grid-cols-3 md:gap-3 md:p-5 md:text-[11px]">
                   <li>
                     <span className="mb-1 block font-[family-name:var(--font-jetbrains)] text-[9px] tracking-[0.14em] text-[#6b6b6b]">
