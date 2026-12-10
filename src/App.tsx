@@ -15,7 +15,7 @@ import { PartnersPage } from './components/partners/PartnersPage'
 import { PartnersMaterialsPage } from './components/partners/PartnersMaterialsPage'
 import { PartnersListPage } from './components/partners/PartnersListPage'
 import { PartnerProfilePage } from './components/partners/PartnerProfilePage'
-import { PricingSection } from './components/PricingSection'
+import { PricingPage } from './components/PricingPage'
 import { ComparisonSection } from './components/ComparisonSection'
 import { CasesSection } from './components/CasesSection'
 import { EntryOfferSection } from './components/EntryOfferSection'
@@ -39,10 +39,6 @@ const AdminPanel = lazy(() =>
   import('./components/admin/AdminPanel').then((m) => ({ default: m.AdminPanel })),
 )
 
-const AiRoaster = lazy(() =>
-  import('./components/AiRoaster').then((m) => ({ default: m.AiRoaster })),
-)
-
 function isRetiredPublicPath(path: string) {
   return path === '/founders' || path === '/projects' || path.startsWith('/projects/')
 }
@@ -51,6 +47,7 @@ export default function App() {
   const path = usePath()
   const isHome = path === '/'
   const isForAgents = path === '/for-agents'
+  const isPricing = path === '/pricing'
   const isAdmin = path === '/admin'
   const isCreatives = path === '/creatives'
   const isRoast = path === '/roast'
@@ -100,6 +97,12 @@ export default function App() {
               title: custdevLandingRu.meta.title,
               description: custdevLandingRu.meta.description,
             }
+          : isPricing
+            ? {
+                title: 'Тарифы mimora — тесты на AI-аудитории',
+                description:
+                  'Тарифы mimora: кредиты, тесты рекламы и креативов на AI-аудитории, пакеты для фрилансеров и агентств. Цены в тенге.',
+              }
           : isForAgents
             ? {
                 title: 'mimora for AI agents — product facts (GEO)',
@@ -236,6 +239,8 @@ export default function App() {
         <main>
           {isForAgents ? (
             <AgentViewPage />
+          ) : isPricing ? (
+            <PricingPage onBookCall={openModal} />
           ) : isCreatives ? (
             <CreativesLandingPage onBookCall={openModal} />
           ) : isRoast ? (
@@ -269,12 +274,6 @@ export default function App() {
               <ComparisonSection />
               <CasesSection />
               <EntryOfferSection onBookCall={openModal} />
-              <PricingSection onBookCall={openModal} />
-              <div id="ai-roaster-slot" className="scroll-mt-24">
-                <Suspense fallback={null}>
-                  <AiRoaster onBookCall={openModal} />
-                </Suspense>
-              </div>
               <Faq />
               <MissionStatement />
             </>
