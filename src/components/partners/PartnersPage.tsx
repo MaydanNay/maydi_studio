@@ -442,7 +442,7 @@ export function PartnersPage() {
       </Section>
 
       <Section id="partner-sell" title={T.sell.title}>
-        <p className="partners-body mx-auto max-w-[1040px] text-center">{T.sell.body}</p>
+        <p className="partners-body mx-auto max-w-[760px] text-center">{T.sell.body}</p>
       </Section>
 
       <Section id="partner-models" title={T.models.title} tone="alt">
