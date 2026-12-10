@@ -179,6 +179,7 @@ export default function App() {
     isCreatives,
     isRoast,
     isCustdev,
+    isPricing,
     isForAgents,
     isManifesto,
     isWhitepaper,
