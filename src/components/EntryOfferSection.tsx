@@ -1,33 +1,34 @@
 import { FadeUp, LineReveal } from './MotionText'
 import { track } from '../lib/analytics'
+import { appHref, navigate } from '../lib/nav'
 import type { LeadContext } from '../lib/leads'
 
 const included = [
   {
     num: '01',
-    title: 'Разбор материала',
-    body: 'Оффер, креатив, лендинг или цена — где ломается понимание и доверие.',
+    title: 'Доля с подписок',
+    body: 'Рекуррентный процент с каждого приведённого клиента. Для агентств — отдельные условия.',
   },
   {
     num: '02',
-    title: 'Формат теста в mimora',
-    body: 'Какую аудиторию и метод взять: реакция, A/B, кастдев или панель.',
+    title: 'Аргумент для клиентов',
+    body: 'Проверка офферов, креативов и лендингов до запуска рекламы — меньше слитого бюджета.',
   },
   {
     num: '03',
-    title: 'Следующий шаг',
-    body: 'Первый прогон в Labs или тариф под объём — без лишнего созвона «просто познакомиться».',
+    title: 'Быстрый старт',
+    body: 'Созвон на 15 минут, партнёрская ссылка, презентации и помощь с первыми прогонами.',
   },
 ] as const
 
-/** Именованный entry offer: стратегический разбор — перед тарифами. */
+/** Блок для партнёров: агентства и маркетологи приводят клиентов и получают долю. */
 export function EntryOfferSection({
   onBookCall,
 }: {
   onBookCall?: (ctx?: LeadContext) => void
 }) {
   return (
-    <section id="strategic-review" className="section-shell relative">
+    <section id="partner-offer" className="section-shell relative">
       <div className="page-columns" aria-hidden />
 
       <div className="relative z-10 mx-auto w-full max-w-[1100px] px-5 py-12 md:px-8 md:py-16">
@@ -35,16 +36,17 @@ export function EntryOfferSection({
           <header className="mx-auto mb-8 max-w-[40rem] text-center md:mb-10">
             <FadeUp delay={0.04}>
               <p className="mb-3 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.2em] text-[#6b6b6b]">
-                Entry offer · 15 минут
+                Партнёрам · агентствам и маркетологам
               </p>
             </FadeUp>
             <h2 className="font-sans text-[clamp(1.45rem,3.4vw,2.4rem)] font-medium uppercase leading-[1.08] tracking-[0.04em] text-[#111111]">
-              <LineReveal delay={0.06}>Стратегический разбор</LineReveal>
+              <LineReveal delay={0.06}>Станьте партнёром mimora</LineReveal>
             </h2>
             <FadeUp delay={0.1}>
               <p className="mt-4 font-sans text-[13px] leading-[1.7] text-[#111111]/80 md:text-[14px]">
-                Короткий созвон до рекламы: что проверить первым и как запустить тест в mimora.
-                Без обещания конверсии — с конкретным планом прогона.
+                Мы развиваемся через партнёров: агентства и специалисты приводят клиентов и получают
+                долю с их подписок. Клиенты могут тестировать сами в Labs, а с партнёрами работаем
+                напрямую.
               </p>
             </FadeUp>
           </header>
@@ -68,25 +70,27 @@ export function EntryOfferSection({
 
           <FadeUp delay={0.08}>
             <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+              <a
+                href={appHref('/partners')}
+                onClick={(e) => {
+                  e.preventDefault()
+                  track('entry_offer_cta_clicked', { action: 'partner_terms' })
+                  navigate('/partners')
+                }}
+                className="inline-flex items-center justify-center border border-[#111111] bg-transparent px-6 py-4 font-sans text-[12px] font-medium uppercase tracking-[0.08em] text-[#111111] transition-colors hover:bg-[#111111] hover:text-[#f2f2f2]"
+              >
+                Условия партнёрства
+              </a>
               <button
                 type="button"
                 onClick={() => {
-                  track('entry_offer_cta_clicked', { action: 'booking' })
-                  onBookCall?.({ source: 'booking' })
+                  track('entry_offer_cta_clicked', { action: 'partner_booking' })
+                  onBookCall?.({ source: 'partner' })
                 }}
                 className="inline-flex items-center justify-center border border-[#111111] bg-[#111111] px-6 py-4 font-sans text-[12px] font-medium uppercase tracking-[0.08em] text-[#f2f2f2] transition-opacity hover:opacity-85"
               >
-                Забронировать разбор
+                Обсудить партнёрство
               </button>
-              <a
-                href="https://labs.mimora.io"
-                target="_blank"
-                rel="noreferrer"
-                onClick={() => track('entry_offer_cta_clicked', { action: 'labs' })}
-                className="inline-flex items-center justify-center border border-[#111111] bg-transparent px-6 py-4 font-sans text-[12px] font-medium uppercase tracking-[0.08em] text-[#111111] transition-colors hover:bg-[#111111] hover:text-[#f2f2f2]"
-              >
-                Сначала открыть Labs
-              </a>
             </div>
           </FadeUp>
         </div>
