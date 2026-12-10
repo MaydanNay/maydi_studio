@@ -100,11 +100,11 @@ function HowItWorksCards() {
             Открыть платформу
           </a>
           <a
-            href={appHref('/#pricing')}
+            href={appHref('/pricing')}
             onClick={(e) => {
               e.preventDefault()
               track('examples_cta_clicked', { action: 'pricing' })
-              navigate('/#pricing')
+              navigate('/pricing')
             }}
             className="inline-flex items-center justify-center border border-[#111111] bg-transparent px-6 py-4 font-sans text-[12px] font-medium uppercase tracking-[0.08em] text-[#111111] transition-colors hover:bg-[#111111] hover:text-[#f2f2f2]"
           >

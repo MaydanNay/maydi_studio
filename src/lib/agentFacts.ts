@@ -144,7 +144,7 @@ export function renderPricingMarkdown(): string {
 
   return `# mimora pricing
 
-Public retail prices on https://mimora.io/#pricing (KZT, per month).
+Public retail prices on https://mimora.io/pricing (KZT, per month).
 Annual billing: −${discountPct}% on monthly equivalent.
 Credit top-up outside plan: ${topup} ₸ per credit.
 Free plan opens https://labs.mimora.io (self-serve).

@@ -1,6 +1,6 @@
 # mimora pricing
 
-Public retail prices on https://mimora.io/#pricing (KZT, per month).
+Public retail prices on https://mimora.io/pricing (KZT, per month).
 Annual billing: −20% on monthly equivalent.
 Credit top-up outside plan: 5 ₸ per credit.
 Free plan opens https://labs.mimora.io (self-serve).

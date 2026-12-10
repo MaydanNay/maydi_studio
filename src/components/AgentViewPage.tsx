@@ -116,7 +116,7 @@ export function AgentViewPage() {
         </h2>
         <p className="mb-3 font-sans text-[13px] text-[#111111]/75">
           Полная таблица: <a className="underline" href="https://mimora.io/pricing.md">/pricing.md</a> · на
-          сайте: <a className="underline" href="https://mimora.io/#pricing">/#pricing</a>. Год −20%.
+          сайте: <a className="underline" href="https://mimora.io/pricing">/pricing</a>. Год −20%.
         </p>
         <ul className="list-disc space-y-1 pl-5 font-sans text-[14px] leading-[1.7] text-[#111111]">
           <li>{formatAudiencePricingLine('people')}</li>

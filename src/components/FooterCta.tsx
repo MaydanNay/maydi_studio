@@ -48,7 +48,7 @@ export function FooterCta({ onBookCall }: FooterCtaProps) {
         { href: '#problem', label: 'Проблема' },
         { href: '#cases', label: 'Кейсы' },
         { href: '#strategic-review', label: 'Стратегический разбор' },
-        { href: '#pricing', label: 'Тарифы' },
+        { href: '/pricing', label: 'Тарифы' },
         { href: '#faq', label: 'FAQ' },
       ],
     },

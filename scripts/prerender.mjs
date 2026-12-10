@@ -17,6 +17,12 @@ const ROUTES = [
       'Synthetic Audience Intelligence: тестируйте офферы, рекламу, сайты и цены на AI-аудитории до запуска. Проверяйте 100–200 гипотез вместо 20–30.',
   },
   {
+    path: '/pricing',
+    title: 'Тарифы mimora — тесты на AI-аудитории',
+    description:
+      'Тарифы mimora: кредиты, тесты рекламы и креативов на AI-аудитории, пакеты для фрилансеров и агентств. Цены в тенге.',
+  },
+  {
     path: '/for-agents',
     title: 'mimora for AI agents — product facts (GEO)',
     description:
