@@ -461,7 +461,7 @@ export function PartnersPage() {
       <Section id="partner-tariffs" title={T.tariffs.title}>
         <AudienceSwitch audience={audience} onChange={setAudience} />
         <TariffTable audience={audience} />
-        <p className="partners-body mx-auto mt-6 max-w-[1040px] text-center text-[13px]">{T.tariffs.siteNote}</p>
+        <p className="partners-body mx-auto mt-6 max-w-[1040px] whitespace-pre-line text-center text-[13px]">{T.tariffs.siteNote}</p>
         <p className="partners-body mx-auto mt-3 max-w-[1040px] text-center text-[13px]">{tpl(T.tariffs.note)}</p>
       </Section>
 
