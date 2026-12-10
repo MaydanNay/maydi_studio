@@ -1,14 +1,25 @@
-import { useState, useEffect, type MouseEvent } from 'react'
-import { Menu, X } from 'lucide-react'
+import { useState, useEffect, useRef, type MouseEvent } from 'react'
+import { ChevronDown, Menu, X } from 'lucide-react'
 import { SiteLink } from './SiteLink'
 import { partnersRu } from '../i18n/partners.ru'
 import { navigate, usePath, appHref } from '../lib/nav'
 
 const LOGIN_URL = 'https://labs.mimora.io'
 
-const links: { href: string; label: string; external?: boolean }[] = [
+type ForWhoItem = { href: string; label: string; hint: string }
+
+/** Лендинги под роль: «Для кого» вместо отдельного пункта «Кейсы». */
+const forWhoItems: ForWhoItem[] = [
+  { href: '/creatives', label: 'Таргетологам и агентствам', hint: 'Креативы и реклама' },
+  { href: '/roast', label: 'Бизнесу и маркетологам', hint: 'Оффер и лендинг' },
+  { href: '/custdev', label: 'Фаундерам и продактам', hint: 'Идеи и кастдев' },
+]
+
+type NavLink = { href: string; label: string; external?: boolean; children?: ForWhoItem[] }
+
+const links: NavLink[] = [
   { href: '#problem', label: 'Проблема' },
-  { href: '#cases', label: 'Кейсы' },
+  { href: 'for-who', label: 'Для кого', children: forWhoItems },
   { href: '/pricing', label: 'Тарифы' },
   { href: '/manifesto', label: 'Манифест' },
   { href: '/partners', label: partnersRu.nav.label },
@@ -35,6 +46,76 @@ function SiteLogo({ label, onNavigate }: { label: string; onNavigate?: () => voi
     >
       {label}
     </a>
+  )
+}
+
+/** Выпадающее меню «Для кого» на десктопе: открывается по клику, закрывается по клику вне, Escape или выбору. */
+function ForWhoMenu({
+  items,
+  tabIndex,
+  onPick,
+}: {
+  items: ForWhoItem[]
+  tabIndex: number
+  onPick: (href: string) => void
+}) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const onDoc = (e: globalThis.MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', onDoc)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDoc)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  return (
+    <div ref={ref} className="pointer-events-auto relative">
+      <button
+        type="button"
+        className={`${navLinkClass} inline-flex items-center gap-1`}
+        aria-expanded={open}
+        aria-haspopup="true"
+        onClick={() => setOpen((v) => !v)}
+        tabIndex={tabIndex}
+      >
+        Для кого
+        <ChevronDown size={12} strokeWidth={1.5} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <div className="absolute left-1/2 top-full z-50 mt-4 w-[240px] -translate-x-1/2 border border-white/30 bg-[#0A0A0A] p-2 text-white">
+          <ul>
+            {items.map((item) => (
+              <li key={item.href}>
+                <a
+                  href={appHref(item.href)}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    setOpen(false)
+                    onPick(item.href)
+                  }}
+                  className="block px-3 py-3 transition-colors hover:bg-white/10"
+                >
+                  <span className="block font-[family-name:var(--font-brand)] text-xs font-medium tracking-tight">
+                    {item.label}
+                  </span>
+                  <span className="mt-1 block font-sans text-[11px] text-white/55">{item.hint}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -133,17 +214,29 @@ export function Navbar() {
               >
                 <div className="col-span-2 grid grid-cols-2">
                   <div className="flex items-center justify-between pr-5 md:pr-6">
-                    {navLinks.slice(0, 2).map((l) => (
-                      <SiteLink
-                        key={l.href}
-                        hit="nav"
-                        href={hrefFor(l.href)}
-                        label={l.label}
-                        onClick={(e) => onNavClick(e, l.href)}
-                        className={navLinkClass}
-                        tabIndex={showNav ? 0 : -1}
-                      />
-                    ))}
+                    {navLinks.slice(0, 2).map((l) =>
+                      l.children ? (
+                        <ForWhoMenu
+                          key={l.href}
+                          items={l.children}
+                          tabIndex={showNav ? 0 : -1}
+                          onPick={(href) => {
+                            setOpen(false)
+                            navigate(href)
+                          }}
+                        />
+                      ) : (
+                        <SiteLink
+                          key={l.href}
+                          hit="nav"
+                          href={hrefFor(l.href)}
+                          label={l.label}
+                          onClick={(e) => onNavClick(e, l.href)}
+                          className={navLinkClass}
+                          tabIndex={showNav ? 0 : -1}
+                        />
+                      ),
+                    )}
                   </div>
                   <div className="flex items-center justify-between pr-10 md:pr-14">
                     {navLinks.slice(2, 3).map((l) => (
@@ -210,18 +303,40 @@ export function Navbar() {
         {open && !isLanding && (
           <div className="pointer-events-auto border-t border-white/30 lg:hidden">
             <ul className="flex flex-col px-4 py-3">
-              {navLinks.map((l) => (
-                <li key={l.href} className="py-2">
-                  <SiteLink
-                    hit="nav"
-                    href={hrefFor(l.href)}
-                    label={l.label}
-                    onClick={(e) => onNavClick(e, l.href)}
-                    className={navLinkClass}
-                    tabIndex={showNav ? 0 : -1}
-                  />
-                </li>
-              ))}
+              {navLinks.map((l) =>
+                l.children ? (
+                  <li key={l.href} className="py-2">
+                    <span className="block py-1 font-sans text-[11px] uppercase tracking-[0.12em] text-white/55">
+                      {l.label}
+                    </span>
+                    <ul className="ml-1 border-l border-white/30 pl-3">
+                      {l.children.map((c) => (
+                        <li key={c.href} className="py-1.5">
+                          <SiteLink
+                            hit="nav"
+                            href={appHref(c.href)}
+                            label={c.label}
+                            onClick={(e) => onNavClick(e, c.href)}
+                            className={navLinkClass}
+                            tabIndex={showNav ? 0 : -1}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ) : (
+                  <li key={l.href} className="py-2">
+                    <SiteLink
+                      hit="nav"
+                      href={hrefFor(l.href)}
+                      label={l.label}
+                      onClick={(e) => onNavClick(e, l.href)}
+                      className={navLinkClass}
+                      tabIndex={showNav ? 0 : -1}
+                    />
+                  </li>
+                ),
+              )}
               <li className="pt-3 pb-1">
                 <a
                   href={LOGIN_URL}
