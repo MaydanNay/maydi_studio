@@ -66,13 +66,13 @@ export function PersonLayersSection() {
           whileInView="show"
           viewport={motionViewport}
           variants={staggerContainer}
-          className="page-grid w-full gap-y-3 md:gap-y-4"
+          className="mx-auto grid w-full max-w-[1100px] gap-3 px-5 md:grid-cols-3 md:gap-4 md:px-8"
         >
           {layers.map((layer) => (
             <motion.article
               key={layer.num}
               variants={staggerItem}
-              className="mx-5 flex flex-col border border-[#111111] bg-[#f3f3f3] p-4 md:mx-3 md:p-5"
+              className="flex flex-col border border-[#111111] bg-[#f3f3f3] p-4 md:p-5"
             >
               <div>
                 <p className="mb-2 font-[family-name:var(--font-jetbrains)] text-[10px] tracking-[0.2em] text-[#6b6b6b]">
