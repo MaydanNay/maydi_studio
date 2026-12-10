@@ -84,9 +84,10 @@ export const partnersRu = {
       credits: 'Кредитов в месяц',
       price: 'Цена клиента',
       resellerPrice: 'Вы платите нам (−{DISCOUNT_PCT})',
+      referralFirst: 'С первого платежа ({REFERRAL_FIRST_PCT})',
+      referralMonthly: 'Дальше в месяц ({REFERRAL_PCT})',
       share: 'Ваша доля при розничной цене',
     },
-    groups: { referral: 'Реферал', resale: 'Перепродажа' },
     siteNote:
       'Выше указаны цены для бизнесов, которых привлекаете вы.\nНа официальном сайте mimora.io другие цены: мы специально их завысили, чтобы бизнесам было выгоднее покупать у вас.',
     audienceSwitch: { label: 'Для кого тарифы', people: 'Для частных лиц', business: 'Для бизнеса' },
