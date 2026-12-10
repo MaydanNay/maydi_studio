@@ -92,6 +92,19 @@ export function EntryOfferSection({
                 Обсудить партнёрство
               </button>
             </div>
+            <p className="mt-6 text-center font-sans text-[12px] leading-[1.6] text-[#111111]/70">
+              Вы клиент и нужен разбор своего оффера?{' '}
+              <button
+                type="button"
+                onClick={() => {
+                  track('entry_offer_cta_clicked', { action: 'client_review' })
+                  onBookCall?.({ source: 'booking' })
+                }}
+                className="border-b border-[#111111]/40 pb-0.5 text-[#111111] transition-opacity hover:opacity-65"
+              >
+                Запишитесь на 15 минут
+              </button>
+            </p>
           </FadeUp>
         </div>
       </div>
