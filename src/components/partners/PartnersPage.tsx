@@ -498,7 +498,19 @@ export function PartnersPage() {
         <p className="partners-body mx-auto mt-8 max-w-[72ch] text-center text-[12px]">{T.calc.fine}</p>
       </Section>
 
-      <Section id="partner-materials" title={T.materials.title}>
+      <Section id="partner-benefits" title={T.benefits.title} tone="alt">
+        <div className="grid gap-px md:grid-cols-2">
+          {T.benefits.items.map((b) => (
+            <div key={b.t} className="border-t border-[#d6d6d6] py-5 md:pr-10">
+              <p className="mb-2 font-sans text-[14px] font-medium text-[#111111]">{b.t}</p>
+              <p className="partners-body text-[14px]">{tpl(b.d)}</p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-16 border-t border-[#111111]/15 pt-14">
+          <h3 className="mb-8 text-center font-[family-name:var(--font-brand)] text-[1.25rem] leading-[1.2] tracking-[-0.02em] text-[#111111]">
+            {T.materials.title}
+          </h3>
         <div className="grid gap-4 md:grid-cols-3">
           {T.materials.cards.map((c) => (
             <a
@@ -527,16 +539,6 @@ export function PartnersPage() {
             {T.materials.button}
           </a>
         </div>
-      </Section>
-
-      <Section id="partner-benefits" title={T.benefits.title} tone="alt">
-        <div className="grid gap-px md:grid-cols-2">
-          {T.benefits.items.map((b) => (
-            <div key={b.t} className="border-t border-[#d6d6d6] py-5 md:pr-10">
-              <p className="mb-2 font-sans text-[14px] font-medium text-[#111111]">{b.t}</p>
-              <p className="partners-body text-[14px]">{tpl(b.d)}</p>
-            </div>
-          ))}
         </div>
         <div className="mt-14 grid gap-4 md:grid-cols-2 md:gap-6">
           <div className="border border-[#111111] bg-[#f7f7f6] p-6 md:p-8">
