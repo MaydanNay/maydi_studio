@@ -244,9 +244,17 @@ function planCell(value: PartnerPlanRow[keyof PartnerPlanRow]): string {
 
 export type Audience = 'people' | 'business'
 
-export function AudienceSwitch({ audience, onChange }: { audience: Audience; onChange: (a: Audience) => void }) {
+export function AudienceSwitch({
+  audience,
+  onChange,
+  className = 'mb-8',
+}: {
+  audience: Audience
+  onChange: (a: Audience) => void
+  className?: string
+}) {
   return (
-    <div className="partners-switch mb-8" role="tablist" aria-label={T.tariffs.audienceSwitch.label}>
+    <div className={`partners-switch ${className}`.trim()} role="tablist" aria-label={T.tariffs.audienceSwitch.label}>
       {(['people', 'business'] as const).map((id) => (
         <button key={id} type="button" role="tab" aria-selected={audience === id} onClick={() => onChange(id)}>
           {T.tariffs.audienceSwitch[id]}
@@ -456,24 +464,26 @@ export function PartnersPage() {
       </Section>
 
       <Section id="partner-models" title={T.models.title} tone="alt">
-        <ModeSwitch mode={mode} onChange={changeMode} />
-        <div id="partner-model-panel" role="tabpanel" aria-labelledby={`partner-tab-${mode}`} className="mx-auto mt-10 max-w-[760px]">
-          <h3 className="mb-6 text-center font-[family-name:var(--font-brand)] text-[1.25rem] leading-[1.2] tracking-[-0.02em] text-[#111111]">
-            {tpl(model.title)}
-          </h3>
-          <ReferralMap steps={model.flow} />
-          <div className="mt-8">
+        <div className="flex flex-wrap items-center justify-center gap-3 md:gap-6">
+          <ModeSwitch mode={mode} onChange={changeMode} />
+          <AudienceSwitch audience={audience} onChange={setAudience} className="" />
+        </div>
+        <div id="partner-model-panel" role="tabpanel" aria-labelledby={`partner-tab-${mode}`} className="mx-auto mt-10 max-w-[1040px]">
+          <div className="mx-auto max-w-[760px]">
+            <h3 className="mb-6 text-center font-[family-name:var(--font-brand)] text-[1.25rem] leading-[1.2] tracking-[-0.02em] text-[#111111]">
+              {tpl(model.title)}
+            </h3>
+            <ReferralMap steps={model.flow} />
+          </div>
+
+          <div className="mt-10">
+            <TariffTable audience={audience} mode={mode} />
+            <p className="partners-body mx-auto mt-6 max-w-[1040px] whitespace-pre-line text-center text-[13px]">{T.tariffs.siteNote}</p>
+          </div>
+
+          <div className="mx-auto mt-8 max-w-[760px]">
             <Bullets items={model.points} />
           </div>
-        </div>
-
-        <div className="mx-auto mt-20 max-w-[1040px] border-t border-[#111111]/15 pt-16">
-          <h3 className="mb-8 text-center font-[family-name:var(--font-brand)] text-[1.25rem] leading-[1.2] tracking-[-0.02em] text-[#111111]">
-            {T.tariffs.title}
-          </h3>
-          <AudienceSwitch audience={audience} onChange={setAudience} />
-          <TariffTable audience={audience} mode={mode} />
-          <p className="partners-body mx-auto mt-6 max-w-[1040px] whitespace-pre-line text-center text-[13px]">{T.tariffs.siteNote}</p>
         </div>
       </Section>
 
