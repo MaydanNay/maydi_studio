@@ -95,6 +95,10 @@ export function PartnersMaterialsPage() {
           </p>
         </Section>
 
+        <Section id="material-demo-credits" title={T.demoCredits.title} lead={tpl(T.demoCredits.lead)}>
+          <Numbered items={T.demoCredits.items} />
+        </Section>
+
         <Section id="material-objections" title={T.objections.pageTitle} lead={T.objections.pageLead}>
           <ObjectionList items={T.objections.items} />
         </Section>
