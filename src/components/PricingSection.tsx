@@ -82,11 +82,9 @@ function PlanCard({
           {(row.id === 'agency' || row.id === 'pro' || row.id === 'team') && (
             <span
               className={`text-right font-[family-name:var(--font-jetbrains)] text-[10px] uppercase leading-snug tracking-[0.12em] ${
-                row.id === 'pro'
+                row.id === 'pro' || row.id === 'team'
                   ? 'bg-[#B70408] px-2 py-1 text-white'
-                  : row.id === 'team'
-                    ? 'bg-[#FBFBFB] px-2 py-1 text-[#0A0A0A]'
-                    : 'max-w-[11rem] text-[#6b6b6b]'
+                  : 'max-w-[11rem] text-[#6b6b6b]'
               }`}
             >
               {row.id === 'pro'
