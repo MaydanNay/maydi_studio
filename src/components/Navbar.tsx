@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, type MouseEvent } from 'react'
+import { createPortal } from 'react-dom'
 import { ChevronDown, Menu, X } from 'lucide-react'
 import { SiteLink } from './SiteLink'
 import { partnersRu } from '../i18n/partners.ru'
@@ -60,21 +61,33 @@ function ForWhoMenu({
   onPick: (href: string) => void
 }) {
   const [open, setOpen] = useState(false)
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null)
   const ref = useRef<HTMLDivElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!open) return
+    const updatePos = () => {
+      const rect = ref.current?.getBoundingClientRect()
+      if (rect) setPos({ top: rect.bottom + 14, left: rect.left + rect.width / 2 })
+    }
+    updatePos()
     const onDoc = (e: globalThis.MouseEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false)
+      const target = e.target as Node
+      if (!ref.current?.contains(target) && !menuRef.current?.contains(target)) setOpen(false)
     }
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false)
     }
     document.addEventListener('mousedown', onDoc)
     document.addEventListener('keydown', onKey)
+    window.addEventListener('resize', updatePos)
+    window.addEventListener('scroll', updatePos, { passive: true })
     return () => {
       document.removeEventListener('mousedown', onDoc)
       document.removeEventListener('keydown', onKey)
+      window.removeEventListener('resize', updatePos)
+      window.removeEventListener('scroll', updatePos)
     }
   }, [open])
 
@@ -91,30 +104,38 @@ function ForWhoMenu({
         Для кого
         <ChevronDown size={12} strokeWidth={1.5} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
-      {open && (
-        <div className="absolute left-1/2 top-full z-50 mt-4 w-[240px] -translate-x-1/2 border border-white/30 bg-[#0A0A0A] p-2 text-white">
-          <ul>
-            {items.map((item) => (
-              <li key={item.href}>
-                <a
-                  href={appHref(item.href)}
-                  onClick={(e) => {
-                    e.preventDefault()
-                    setOpen(false)
-                    onPick(item.href)
-                  }}
-                  className="block px-3 py-3 transition-colors hover:bg-white/10"
-                >
-                  <span className="block font-[family-name:var(--font-brand)] text-xs font-medium tracking-tight">
-                    {item.label}
-                  </span>
-                  <span className="mt-1 block font-sans text-[11px] text-white/55">{item.hint}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      {open &&
+        pos &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            ref={menuRef}
+            style={{ top: pos.top, left: pos.left }}
+            className="fixed z-[60] w-[248px] -translate-x-1/2 border border-[#111111] bg-[#111111] p-2 text-[#f2f2f2] shadow-lg"
+          >
+            <ul>
+              {items.map((item) => (
+                <li key={item.href}>
+                  <a
+                    href={appHref(item.href)}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      setOpen(false)
+                      onPick(item.href)
+                    }}
+                    className="block px-3 py-3 transition-colors hover:bg-white/10"
+                  >
+                    <span className="block font-[family-name:var(--font-brand)] text-xs font-medium tracking-tight text-[#f2f2f2]">
+                      {item.label}
+                    </span>
+                    <span className="mt-1 block font-sans text-[11px] text-[#f2f2f2]/65">{item.hint}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>,
+          document.body,
+        )}
     </div>
   )
 }

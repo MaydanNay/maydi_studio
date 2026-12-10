@@ -6,6 +6,7 @@ import {
   formatNumber,
   formatTenge,
   resellerPrice,
+  roundTo10,
   tpl,
   type PartnerPlanId,
   type PartnerPlanRow,
@@ -255,56 +256,65 @@ export function AudienceSwitch({ audience, onChange }: { audience: Audience; onC
   )
 }
 
-function priceCells(row: (typeof PARTNER_PRICING.plans)[number]) {
+function tariffCells(row: (typeof PARTNER_PRICING.plans)[number], mode: PartnerMode) {
   const unit = `\u00A0${T.tariffs.cells.perMonth}`
   const isFree = row.id === 'free'
   const isCustom = row.id === 'custom'
   const price = isCustom
     ? `${T.tariffs.cells.from} ${formatNumber(PARTNER_PRICING.custom.minPrice)}${unit}`
     : `${planCell(row.retail)}${unit}`
-  const reseller = isFree
-    ? T.tariffs.cells.dash
-    : isCustom
-      ? T.tariffs.cells.contract
-      : `${formatNumber(resellerPrice(row.id as PartnerPlanId))}${unit}`
-  const share =
-    isFree || isCustom
-      ? isFree
-        ? T.tariffs.cells.dash
-        : T.tariffs.cells.contract
-      : `${formatNumber(PARTNER_PRICING.retail[row.id as PartnerPlanId] - resellerPrice(row.id as PartnerPlanId))}${unit}`
-  return { price, reseller, share }
+  if (isFree) return { price, a: T.tariffs.cells.dash, b: T.tariffs.cells.dash }
+  if (isCustom) return { price, a: T.tariffs.cells.contract, b: T.tariffs.cells.contract }
+  const retail = row.retail as number
+  if (mode === 'referral') {
+    return {
+      price,
+      a: `${formatNumber(roundTo10(retail * PARTNER_PRICING.REFERRAL_FIRST_SHARE))}${unit}`,
+      b: `${formatNumber(roundTo10(retail * PARTNER_PRICING.REFERRAL_SHARE))}${unit}`,
+    }
+  }
+  const reseller = resellerPrice(row.id as PartnerPlanId)
+  return {
+    price,
+    a: `${formatNumber(reseller)}${unit}`,
+    b: `${formatNumber(retail - reseller)}${unit}`,
+  }
 }
 
-/** Блок 1: тарифы и по сколько продавать. */
-function TariffTable({ audience }: { audience: Audience }) {
+/** Блок 1: тарифы и сколько вы получаете с одного клиента на тарифе — по выбранной модели. */
+function TariffTable({ audience, mode }: { audience: Audience; mode: PartnerMode }) {
   const H = T.tariffs.headers
   return (
     <div className="partners-table-wrap" data-testid="tariff-table">
       <table className="partners-table">
         <thead>
           <tr>
-            <th rowSpan={2}>{H.plan}</th>
-            <th rowSpan={2}>{H.credits}</th>
-            <th>{T.tariffs.groups.referral}</th>
-            <th colSpan={2}>{T.tariffs.groups.resale}</th>
-          </tr>
-          <tr>
+            <th>{H.plan}</th>
+            <th>{H.credits}</th>
             <th>{H.price}</th>
-            <th>{tpl(H.resellerPrice)}</th>
-            <th>{H.share}</th>
+            {mode === 'referral' ? (
+              <>
+                <th>{tpl(H.referralFirst)}</th>
+                <th>{tpl(H.referralMonthly)}</th>
+              </>
+            ) : (
+              <>
+                <th>{tpl(H.resellerPrice)}</th>
+                <th>{H.share}</th>
+              </>
+            )}
           </tr>
         </thead>
         <tbody>
           {PARTNER_PRICING.plans.filter((row) => row.audience === audience).map((row) => {
-            const { price, reseller, share } = priceCells(row)
+            const { price, a, b } = tariffCells(row, mode)
             return (
               <tr key={row.id}>
                 <td>{T.tariffs.planNames[row.id]}</td>
                 <td>{planCell(row.credits)}</td>
                 <td>{price}</td>
-                <td>{reseller}</td>
-                <td>{share}</td>
+                <td>{a}</td>
+                <td>{b}</td>
               </tr>
             )
           })}
@@ -442,7 +452,7 @@ export function PartnersPage() {
       </Section>
 
       <Section id="partner-sell" title={T.sell.title}>
-        <p className="partners-body mx-auto max-w-[1040px] text-center">{T.sell.body}</p>
+        <p className="partners-body mx-auto max-w-[760px] text-center">{T.sell.body}</p>
       </Section>
 
       <Section id="partner-models" title={T.models.title} tone="alt">
@@ -456,13 +466,15 @@ export function PartnersPage() {
             <Bullets items={model.points} />
           </div>
         </div>
-      </Section>
 
-      <Section id="partner-tariffs" title={T.tariffs.title}>
-        <AudienceSwitch audience={audience} onChange={setAudience} />
-        <TariffTable audience={audience} />
-        <p className="partners-body mx-auto mt-6 max-w-[1040px] text-center text-[13px]">{T.tariffs.siteNote}</p>
-        <p className="partners-body mx-auto mt-3 max-w-[1040px] text-center text-[13px]">{tpl(T.tariffs.note)}</p>
+        <div className="mx-auto mt-20 max-w-[1040px] border-t border-[#111111]/15 pt-16">
+          <h3 className="mb-8 text-center font-[family-name:var(--font-brand)] text-[1.25rem] leading-[1.2] tracking-[-0.02em] text-[#111111]">
+            {T.tariffs.title}
+          </h3>
+          <AudienceSwitch audience={audience} onChange={setAudience} />
+          <TariffTable audience={audience} mode={mode} />
+          <p className="partners-body mx-auto mt-6 max-w-[1040px] whitespace-pre-line text-center text-[13px]">{T.tariffs.siteNote}</p>
+        </div>
       </Section>
 
       <Section id="partner-calc" title={T.calc.title} tone="alt">
