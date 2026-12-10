@@ -284,8 +284,12 @@ function TariffTable({ audience }: { audience: Audience }) {
       <table className="partners-table">
         <thead>
           <tr>
-            <th>{H.plan}</th>
-            <th>{H.credits}</th>
+            <th rowSpan={2}>{H.plan}</th>
+            <th rowSpan={2}>{H.credits}</th>
+            <th>{T.tariffs.groups.referral}</th>
+            <th colSpan={2}>{T.tariffs.groups.resale}</th>
+          </tr>
+          <tr>
             <th>{H.price}</th>
             <th>{tpl(H.resellerPrice)}</th>
             <th>{H.share}</th>
@@ -432,8 +436,9 @@ export function PartnersPage() {
     <div className="partners-page" data-mode={mode}>
       <Hero mode={mode} />
 
-      <Section id="partner-ladder" title={tpl(T.ladder.title)} lead={T.ladder.lead} tone="alt">
+      <Section id="partner-ladder" title={tpl(T.ladder.title)} tone="alt">
         <Ladder />
+        <p className="partners-body mx-auto mt-10 max-w-[56ch] text-center">{T.ladder.lead}</p>
       </Section>
 
       <Section id="partner-sell" title={T.sell.title}>
@@ -456,9 +461,7 @@ export function PartnersPage() {
       <Section id="partner-tariffs" title={T.tariffs.title}>
         <AudienceSwitch audience={audience} onChange={setAudience} />
         <TariffTable audience={audience} />
-        <p className="partners-body mx-auto mt-6 max-w-[1040px] text-center text-[13px]">
-          Цены для клиентов партнёров. На сайте mimora.io действуют другие цены.
-        </p>
+        <p className="partners-body mx-auto mt-6 max-w-[1040px] text-center text-[13px]">{T.tariffs.siteNote}</p>
         <p className="partners-body mx-auto mt-3 max-w-[1040px] text-center text-[13px]">{tpl(T.tariffs.note)}</p>
       </Section>
 
@@ -474,7 +477,7 @@ export function PartnersPage() {
       </Section>
 
       <Section id="partner-materials" title={T.materials.title}>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-3">
           {T.materials.cards.map((c) => (
             <a
               key={c.id}
