@@ -10,16 +10,20 @@ import { MediaReveal, Reveal, motionViewport, staggerContainer, staggerItem } fr
 
 type FooterCtaProps = {
   onBookCall?: () => void
+  /** Тёмный футер (канвас mimora labs) — пока только на страницах /partners. */
+  tone?: 'light' | 'dark'
 }
 
 function FooterLink({
   href,
   label,
   external,
+  dark,
 }: {
   href: string
   label: string
   external?: boolean
+  dark?: boolean
 }) {
   return (
     <SiteLink
@@ -32,12 +36,16 @@ function FooterLink({
         e.preventDefault()
         navigate(href)
       }}
-      className="font-sans text-[12px] font-medium uppercase tracking-[0.06em] text-[#111111] md:text-[13px]"
+      className={`font-sans text-[12px] font-medium uppercase tracking-[0.06em] md:text-[13px] ${dark ? 'text-white/90' : 'text-[#111111]'}`}
     />
   )
 }
 
-export function FooterCta({ onBookCall }: FooterCtaProps) {
+export function FooterCta({ onBookCall, tone = 'light' }: FooterCtaProps) {
+  const dark = tone === 'dark'
+  const headClass = `mb-4 border-b pb-3 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.16em] ${
+    dark ? 'border-white/12 text-white/40' : 'border-[#111111] text-[#6b6b6b]'
+  }`
   const sections: {
     title: string
     links: { href: string; label: string; external?: boolean }[]
@@ -73,8 +81,8 @@ export function FooterCta({ onBookCall }: FooterCtaProps) {
   ]
 
   return (
-    <footer id="contact" className="section-shell relative overflow-hidden">
-      <div className="page-columns" aria-hidden />
+    <footer id="contact" className={`section-shell relative overflow-hidden${dark ? ' site-footer--dark' : ''}`}>
+      {!dark && <div className="page-columns" aria-hidden />}
 
       <Reveal
         delay={0.08}
@@ -90,13 +98,13 @@ export function FooterCta({ onBookCall }: FooterCtaProps) {
         >
           {sections.map((section) => (
             <motion.div key={section.title} variants={staggerItem} className="min-w-0">
-              <p className="mb-4 border-b border-[#111111] pb-3 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.16em] text-[#6b6b6b]">
+              <p className={headClass}>
                 <Brandify text={section.title} />
               </p>
               <ul className="flex flex-col gap-2.5">
                 {section.links.map((link) => (
                   <li key={link.href + link.label}>
-                    <FooterLink href={link.href} label={link.label} external={link.external} />
+                    <FooterLink href={link.href} label={link.label} external={link.external} dark={dark} />
                   </li>
                 ))}
               </ul>
@@ -108,7 +116,7 @@ export function FooterCta({ onBookCall }: FooterCtaProps) {
             className="col-span-2 flex flex-col justify-between gap-6 sm:col-span-3 md:col-span-1"
           >
             <div>
-              <p className="mb-4 border-b border-[#111111] pb-3 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.16em] text-[#6b6b6b]">
+              <p className={headClass}>
                 Связь
               </p>
               <ContactsHover variant="footer" placement="bottom" />
@@ -119,19 +127,26 @@ export function FooterCta({ onBookCall }: FooterCtaProps) {
                     track('footer_cta_clicked', { action: 'booking' })
                     onBookCall()
                   }}
-                  className="mt-4 border border-[#111111] bg-[#111111] px-4 py-3 font-sans text-[12px] font-medium uppercase tracking-[0.08em] text-[#f2f2f2] transition-opacity hover:opacity-85"
+                  className={`mt-4 border px-4 py-3 font-sans font-medium transition-opacity hover:opacity-85 ${
+                    dark
+                      ? 'rounded-[10px] border-[#f2f2f2] bg-[#f2f2f2] text-[14px] text-[#0b0b0c]'
+                      : 'border-[#111111] bg-[#111111] text-[12px] uppercase tracking-[0.08em] text-[#f2f2f2]'
+                  }`}
                 >
                   Забронировать разбор
                 </button>
               ) : null}
             </div>
-            <p className="font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] text-[#6b6b6b]">
+            <p className={`font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] ${dark ? 'text-white/40' : 'text-[#6b6b6b]'}`}>
               © 2026 <Brandify text="mimora" />
             </p>
           </motion.div>
         </motion.div>
       </Reveal>
 
+      {dark ? (
+        <div className="md:min-h-[46vh]" aria-hidden />
+      ) : (
       <div className="relative z-[5] mx-auto flex w-full items-end justify-center md:min-h-[62vh]">
         <MediaReveal className="w-full">
           <img
@@ -145,6 +160,7 @@ export function FooterCta({ onBookCall }: FooterCtaProps) {
           />
         </MediaReveal>
       </div>
+      )}
     </footer>
   )
 }

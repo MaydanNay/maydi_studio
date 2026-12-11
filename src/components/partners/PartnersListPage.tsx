@@ -9,7 +9,7 @@ export const partnerPath = (id: string) => `/partners/p/${id}`
 
 function PartnerCard({ partner }: { partner: DirectoryPartner }) {
   return (
-    <article className="flex min-h-[200px] flex-col border border-[#111111] bg-[#f3f3f3] p-5 md:p-6" data-testid="directory-partner">
+    <article className="p-card flex min-h-[200px] flex-col p-5 md:p-6" data-testid="directory-partner">
       {partner.avatar && (
         <img
           src={partner.avatar}
@@ -17,7 +17,7 @@ function PartnerCard({ partner }: { partner: DirectoryPartner }) {
           width={80}
           height={80}
           loading="lazy"
-          className="mb-5 h-20 w-20 shrink-0 rounded-full border border-[#111111]/15 object-cover"
+          className="mb-5 h-20 w-20 shrink-0 rounded-full object-cover ring-1 ring-[var(--border-strong)]"
         />
       )}
       {(partner.kind || partner.city) && (
@@ -25,11 +25,11 @@ function PartnerCard({ partner }: { partner: DirectoryPartner }) {
           {[partner.kind ? T.partnersList.kind[partner.kind] : null, partner.city].filter(Boolean).join(' · ')}
         </p>
       )}
-      <h3 className="font-[family-name:var(--font-brand)] text-[1.25rem] leading-[1.15] tracking-[-0.02em] text-[#111111]">{partner.name}</h3>
+      <h3 className="p-heading text-[1.25rem]">{partner.name}</h3>
       {partner.about && <p className="partners-body mt-3 text-[14px]">{partner.about}</p>}
       <div className="mt-auto pt-6">
         {partner.tags && partner.tags.length > 0 && (
-          <p className="mb-3 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.12em] text-[#6b6b6b]">{partner.tags.join(' · ')}</p>
+          <p className="p-caption mb-3">{partner.tags.join(' · ')}</p>
         )}
         <div className="flex gap-2">
           <a
@@ -90,8 +90,8 @@ export function PartnersListPage() {
           {DIRECTORY_PARTNERS.length > 0 ? (
             <PartnersGrid partners={DIRECTORY_PARTNERS} />
           ) : (
-            <div className="mx-auto max-w-[640px] border border-[#111111]/20 p-6 text-center md:p-8" data-testid="directory-empty">
-              <p className="mb-2 font-[family-name:var(--font-brand)] text-[1.25rem] tracking-[-0.02em] text-[#111111]">{T.partnersList.emptyTitle}</p>
+            <div className="p-card mx-auto max-w-[640px] p-6 text-center md:p-8" data-testid="directory-empty">
+              <p className="p-heading mb-2 text-[1.25rem]">{T.partnersList.emptyTitle}</p>
               <p className="partners-body text-[14px]">{T.partnersList.emptyBody}</p>
             </div>
           )}

@@ -2092,3 +2092,14 @@ select.admin-input {
 .roast-in-modal > div > .page-grid > h2 {
   padding-right: 3.5rem;
 }
+
+/* Тёмный футер (канвас mimora labs) — пока только на страницах /partners. */
+.site-footer--dark.section-shell {
+  background-color: #070708;
+}
+.site-footer--dark .contacts-trigger {
+  filter: invert(1);
+}
+.site-footer--dark .contacts-trigger + span {
+  color: rgba(255, 255, 255, 0.9);
+}

@@ -63,7 +63,7 @@ export function PartnerProfilePage({ id }: { id: string }) {
                 alt=""
                 width={128}
                 height={128}
-                className="h-32 w-32 rounded-full border border-[#111111]/15 object-cover"
+                className="h-32 w-32 rounded-full object-cover ring-1 ring-[var(--border-strong)]"
               />
             )}
             <p className="partners-body">{partner.about ?? T.partnersList.profile.soon}</p>

@@ -58,6 +58,8 @@ export default function App() {
   const isPartnersMaterials = path === '/partners/materials' || path === '/partners/objections'
   const isPartnersList = path === '/partners/list'
   const partnerProfileId = path.startsWith('/partners/p/') ? decodeURIComponent(path.slice('/partners/p/'.length)) : null
+  // Раздел партнёров — в тёмном стиле mimora labs (футер без бабочки, тёмный переключатель).
+  const isPartnerSection = isPartners || isPartnersMaterials || isPartnersList || partnerProfileId !== null
 
   const [loading, setLoading] = useState(() => isHome)
   const [heroRevealed, setHeroRevealed] = useState(() => !isHome)
@@ -279,10 +281,15 @@ export default function App() {
               <MissionStatement />
             </>
           )}
-          {!isForAgents && <FooterCta onBookCall={() => openModal({ source: 'footer' })} />}
+          {!isForAgents && (
+            <FooterCta
+              onBookCall={() => openModal({ source: 'footer' })}
+              tone={isPartnerSection ? 'dark' : 'light'}
+            />
+          )}
         </main>
         {/* На целевых лендингах GEO-switch отвлекают от одного conversion path */}
-        {!isCreatives && !isRoast && !isCustdev && <AudienceModeSwitchFixed />}
+        {!isCreatives && !isRoast && !isCustdev && <AudienceModeSwitchFixed dark={isPartnerSection} />}
         <LeadModal open={modalOpen} onClose={closeModal} context={leadContext} />
       </div>
     </>

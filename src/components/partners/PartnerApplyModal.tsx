@@ -40,41 +40,41 @@ export function PartnerApplyModal({ mode }: { mode: PartnerMode }) {
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8">
           <motion.div
-            className="absolute inset-0 bg-[#111111]/45"
+            className="p-scrim"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.28, ease: motionEase }}
+            transition={{ duration: 0.2, ease: motionEase }}
             onClick={() => setOpen(false)}
           />
           <motion.div
             role="dialog"
             aria-modal="true"
             aria-labelledby="partner-modal-title"
-            className="relative max-h-full w-full max-w-xl overflow-y-auto border border-[#111111] bg-[#f2f2f2] text-[#111111]"
-            initial={{ opacity: 0, y: 28, filter: 'blur(8px)' }}
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            exit={{ opacity: 0, y: 16, filter: 'blur(4px)' }}
-            transition={{ duration: 0.4, ease: motionEase }}
+            className="p-modal"
+            initial={{ opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.98 }}
+            transition={{ duration: 0.2, ease: motionEase }}
           >
-            <div className="px-5 py-7 md:px-8 md:py-9">
+            <div className="px-6 py-6 md:px-8 md:py-8">
               <div className="mb-6 flex items-start justify-between gap-6">
                 <h2
                   id="partner-modal-title"
-                  className="font-sans text-[clamp(1.3rem,3vw,1.9rem)] font-medium uppercase leading-[1.1] tracking-[0.04em]"
+                  className="partners-title text-[1.5rem]"
                 >
                   {T.form.modalTitle}
                 </h2>
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="shrink-0 text-[#6b6b6b] transition-opacity hover:opacity-55 focus:outline-none"
+                  className="p-icon-btn p-icon-btn--plain -mr-2 -mt-1"
                   aria-label={T.form.close}
                 >
                   <X size={18} strokeWidth={1.5} />
                 </button>
               </div>
-              <p className="partners-body mb-8 text-[14px]">{T.form.lead}</p>
+              <p className="partners-body mb-7 text-[14px]">{T.form.lead}</p>
               <PartnerApplyForm mode={mode} />
             </div>
           </motion.div>

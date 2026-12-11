@@ -11,10 +11,8 @@ type Interest = 'referral' | 'resale' | 'both'
 const PRIVACY_HREF = 'https://mimora.io/privacy'
 const TELEGRAM_URL = 'https://t.me/MaydanMR'
 
-const labelClass =
-  'mb-3 block font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.16em] text-[#6b6b6b]'
-const fieldClass =
-  'w-full bg-transparent font-sans text-[14px] text-[#111111] placeholder:text-[#111111]/35 focus:outline-none disabled:opacity-50 md:text-[15px]'
+const labelClass = 'p-label'
+const fieldClass = 'p-input'
 
 export function PartnerApplyForm({ mode }: { mode: PartnerMode }) {
   // Модель страницы подставляется в «Какая модель интересует»; человек может выбрать другую или «Обе».
@@ -65,7 +63,7 @@ export function PartnerApplyForm({ mode }: { mode: PartnerMode }) {
   if (done) {
     return (
       <p
-        className="max-w-[40ch] font-[family-name:var(--font-brand)] text-[clamp(1.25rem,3vw,1.75rem)] leading-[1.2] tracking-[-0.03em] text-[#111111]"
+        className="p-heading max-w-[40ch] text-[1.25rem] leading-[1.35]"
         role="status"
         data-testid="apply-success"
       >
@@ -75,12 +73,12 @@ export function PartnerApplyForm({ mode }: { mode: PartnerMode }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-7" noValidate data-testid="apply-form">
+    <form onSubmit={onSubmit} className="space-y-6" noValidate data-testid="apply-form">
       <div>
         <label htmlFor="partner-name" className={labelClass}>
           {T.form.name}
         </label>
-        <div className="border-b border-[#111111] pb-3">
+        <div>
           <input
             id="partner-name"
             name="name"
@@ -97,7 +95,7 @@ export function PartnerApplyForm({ mode }: { mode: PartnerMode }) {
         <label htmlFor="partner-contact" className={labelClass}>
           {T.form.contact}
         </label>
-        <div className="border-b border-[#111111] pb-3">
+        <div>
           <input
             id="partner-contact"
             name="contact"
@@ -115,9 +113,8 @@ export function PartnerApplyForm({ mode }: { mode: PartnerMode }) {
           {(Object.keys(T.form.roles) as Role[]).map((id) => (
             <label
               key={id}
-              className={`cursor-pointer border px-4 py-2.5 font-sans text-[13px] font-medium transition-colors ${
-                role === id ? 'border-[#111111] bg-[#111111] text-[#f2f2f2]' : 'border-[#111111]/30 text-[#111111]'
-              }`}
+              className="p-option"
+              data-checked={role === id}
             >
               <input
                 type="radio"
@@ -139,9 +136,8 @@ export function PartnerApplyForm({ mode }: { mode: PartnerMode }) {
           {(Object.keys(T.form.interests) as Interest[]).map((id) => (
             <label
               key={id}
-              className={`cursor-pointer border px-4 py-2.5 font-sans text-[13px] font-medium transition-colors ${
-                interest === id ? 'border-[#111111] bg-[#111111] text-[#f2f2f2]' : 'border-[#111111]/30 text-[#111111]'
-              }`}
+              className="p-option"
+              data-checked={interest === id}
             >
               <input
                 type="radio"
@@ -164,7 +160,7 @@ export function PartnerApplyForm({ mode }: { mode: PartnerMode }) {
         <label htmlFor="partner-about" className={labelClass}>
           {T.form.about}
         </label>
-        <div className="border-b border-[#111111] pb-3">
+        <div>
           <textarea
             id="partner-about"
             name="about"
@@ -172,7 +168,7 @@ export function PartnerApplyForm({ mode }: { mode: PartnerMode }) {
             maxLength={1000}
             disabled={submitting}
             placeholder={T.form.aboutPlaceholder}
-            className={`${fieldClass} resize-none`}
+            className={fieldClass}
           />
         </div>
       </div>
@@ -185,8 +181,8 @@ export function PartnerApplyForm({ mode }: { mode: PartnerMode }) {
         </label>
       </div>
 
-      <label className="flex items-start gap-3 font-sans text-[13px] leading-snug text-[#111111]/70">
-        <input type="checkbox" name="consent" required className="mt-0.5 h-4 w-4 accent-[#111111]" />
+      <label className="flex items-start gap-3 text-[13px] leading-snug text-[var(--text-2)]">
+        <input type="checkbox" name="consent" required className="mt-0.5 h-4 w-4 accent-[var(--accent)]" />
         <span>
           {T.form.consent}{' '}
           <a href={PRIVACY_HREF} className="underline underline-offset-2" target="_blank" rel="noreferrer">
@@ -196,7 +192,7 @@ export function PartnerApplyForm({ mode }: { mode: PartnerMode }) {
       </label>
 
       {error && (
-        <p className="font-[family-name:var(--font-jetbrains)] text-[11px] leading-relaxed text-[#8a3a3a]" role="alert">
+        <p className="text-[13px] leading-relaxed text-[var(--danger)]" role="alert">
           {error}{' '}
           {error === T.form.errorGeneric && (
             <a href={TELEGRAM_URL} className="underline" target="_blank" rel="noreferrer">
@@ -209,7 +205,7 @@ export function PartnerApplyForm({ mode }: { mode: PartnerMode }) {
       <button
         type="submit"
         disabled={submitting}
-        className="inline-flex w-full items-center justify-center gap-2 bg-[#111111] px-4 py-3.5 text-[12px] font-medium uppercase tracking-[0.08em] text-[#f2f2f2] transition-opacity hover:opacity-80 focus:outline-none disabled:opacity-50 md:w-auto md:min-w-[16rem]"
+        className="partners-cta partners-cta--solid w-full md:w-auto md:min-w-[14rem]"
       >
         {submitting ? (
           <>

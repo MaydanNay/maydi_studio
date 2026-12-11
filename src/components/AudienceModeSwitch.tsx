@@ -5,7 +5,7 @@ import { appHref, navigate, usePath } from '../lib/nav'
 type Mode = 'people' | 'agents'
 
 /** Переключатель GEO: вид для людей ↔ машиночитаемый вид для AI-агентов. */
-export function AudienceModeSwitch({ className = '' }: { className?: string }) {
+export function AudienceModeSwitch({ className = '', dark = false }: { className?: string; dark?: boolean }) {
   const path = usePath()
   const mode: Mode = path === '/for-agents' ? 'agents' : 'people'
 
@@ -19,7 +19,11 @@ export function AudienceModeSwitch({ className = '' }: { className?: string }) {
     <div
       role="tablist"
       aria-label="Режим просмотра сайта"
-      className={`inline-flex border border-[#111111] bg-[#f2f2f2] p-0.5 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.1em] ${className}`}
+      className={`inline-flex ${
+        dark
+          ? 'gap-0.5 rounded-[10px] bg-[#232326] p-[3px] text-[13px] font-medium shadow-[0_0_0_1px_rgba(255,255,255,0.06),0_12px_32px_-8px_rgba(0,0,0,0.5)]'
+          : 'border border-[#111111] bg-[#f2f2f2] p-0.5 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.1em]'
+      } ${className}`}
     >
       {(
         [
@@ -38,9 +42,15 @@ export function AudienceModeSwitch({ className = '' }: { className?: string }) {
               e.preventDefault()
               setMode(tab.id)
             }}
-            className={`px-3 py-1.5 transition-colors ${
-              on ? 'bg-[#111111] text-[#f2f2f2]' : 'bg-transparent text-[#111111] hover:bg-[#111111]/8'
-            }`}
+            className={
+              dark
+                ? `rounded-[8px] px-3.5 py-1.5 transition-colors ${
+                    on ? 'bg-[#2c2c2f] text-white/95 shadow-[0_1px_2px_rgba(0,0,0,0.3)]' : 'text-white/60 hover:text-white/95'
+                  }`
+                : `px-3 py-1.5 transition-colors ${
+                    on ? 'bg-[#111111] text-[#f2f2f2]' : 'bg-transparent text-[#111111] hover:bg-[#111111]/8'
+                  }`
+            }
           >
             {tab.label}
           </a>
@@ -58,7 +68,7 @@ const HERO_TOP_HIDE_PX = 48
  * На главной скрыт лишь на первом экране hero; после небольшого скролла вниз — виден.
  * На /for-agents и остальных публичных страницах всегда виден.
  */
-export function AudienceModeSwitchFixed() {
+export function AudienceModeSwitchFixed({ dark = false }: { dark?: boolean }) {
   const path = usePath()
   const isHome = path === '/'
   const [hideOnHeroTop, setHideOnHeroTop] = useState(isHome)
@@ -84,7 +94,7 @@ export function AudienceModeSwitchFixed() {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-4 z-[45] flex justify-center px-4 md:bottom-6">
       <div className="pointer-events-auto">
-        <AudienceModeSwitch />
+        <AudienceModeSwitch dark={dark} />
       </div>
     </div>
   )

@@ -11,6 +11,7 @@
     "preview": "vite preview --port 5174"
   },
   "dependencies": {
+    "@paper-design/shaders-react": "^0.0.82",
     "@react-three/drei": "^10.7.8",
     "@react-three/fiber": "^9.7.0",
     "d3-force": "^3.0.0",

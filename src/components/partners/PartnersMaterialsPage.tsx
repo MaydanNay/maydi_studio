@@ -7,7 +7,7 @@ import { AudienceSwitch, Bullets, LaunchesTable, Numbered, ObjectionList, Sectio
 import { usePartnerMode } from './usePartnerMode'
 import './partners.css'
 
-const h3 = 'mb-4 font-[family-name:var(--font-brand)] text-[1.0625rem] tracking-[-0.02em]'
+const h3 = 'p-heading mb-4'
 
 /** Материалы партнёра: запуски в кредитах, продажи, возражения, варианты использования. Сохраняется в PDF через печать. */
 export function PartnersMaterialsPage() {
@@ -40,12 +40,12 @@ export function PartnersMaterialsPage() {
               {T.materials.back}
             </a>
           </div>
-          <nav aria-label={T.materials.navLabel} className="partners-no-print mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2">
+          <nav aria-label={T.materials.navLabel} className="partners-no-print mt-8 flex flex-wrap justify-center gap-2">
             {T.materials.cards.map((c) => (
               <button
                 key={c.id}
                 type="button"
-                className="font-sans text-[13px] text-[#6b6b6b] underline-offset-4 transition-colors hover:text-[#111111] hover:underline"
+                className="partners-cta partners-cta--ghost min-h-[32px] px-3 text-[13px]"
                 onClick={() => document.getElementById(c.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
               >
                 {c.title}
@@ -55,10 +55,10 @@ export function PartnersMaterialsPage() {
         </Section>
 
         <Section id="material-cases" title={T.useCases.title} lead={T.useCases.lead} tone="alt">
-          <div className="mx-auto max-w-[900px] space-y-6">
+          <div className="mx-auto max-w-[900px] space-y-3">
             {T.useCases.items.map((c) => (
-              <div key={c.title} className="border border-[#111111]/20 p-5 md:p-6">
-                <p className="mb-3 font-sans text-[15px] font-medium text-[#111111]">{c.title}</p>
+              <div key={c.title} className="p-card p-5 md:p-6">
+                <p className="p-strong mb-3">{c.title}</p>
                 <p className="partners-body mb-3 text-[14px]">{tpl(c.text)}</p>
                 <p className="partners-body text-[13px]">{tpl(c.fit)}</p>
               </div>
@@ -108,10 +108,10 @@ export function PartnersMaterialsPage() {
             {T.landings.items.map((item) => (
               <div
                 key={item.title}
-                className="flex flex-col justify-between gap-4 border border-[#111111]/20 bg-[#f3f3f3] p-5 sm:flex-row sm:items-center md:p-6"
+                className="p-card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center md:p-6"
               >
                 <div>
-                  <p className="font-sans text-[15px] font-medium text-[#111111]">{item.title}</p>
+                  <p className="p-strong">{item.title}</p>
                   <p className="partners-body mt-1 text-[13px]">{item.desc}</p>
                 </div>
                 {item.ready ? (
@@ -125,7 +125,7 @@ export function PartnersMaterialsPage() {
                 ) : (
                   <span
                     aria-disabled="true"
-                    className="inline-flex shrink-0 cursor-not-allowed select-none items-center justify-center border border-[#111111]/35 px-4 py-2.5 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] text-[#111111]/55"
+                    className="p-chip shrink-0 cursor-not-allowed select-none"
                   >
                     {T.landings.soon}
                   </span>
