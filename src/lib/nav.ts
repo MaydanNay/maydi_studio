@@ -65,8 +65,14 @@ export function navigate(to: string) {
   window.dispatchEvent(new Event('app:nav'))
 
   if (hash) {
-    if (pathChanged) return
-    document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth' })
+    // После смены маршрута DOM секции ещё нет — скролл после paint / с fallback.
+    const scrollToHash = () => document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth' })
+    if (pathChanged) {
+      requestAnimationFrame(() => requestAnimationFrame(scrollToHash))
+      window.setTimeout(scrollToHash, 120)
+      return
+    }
+    scrollToHash()
     return
   }
 

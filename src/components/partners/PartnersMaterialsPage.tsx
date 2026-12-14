@@ -106,8 +106,8 @@ export function PartnersMaterialsPage() {
           <Numbered items={T.demoCredits.items} />
         </Section>
 
-        <Section id="material-objections" title={T.objections.pageTitle} lead={T.objections.pageLead}>
-          <ObjectionList items={T.objections.items} />
+        <Section id="material-objections" title={T.objections.title} lead={T.objections.lead}>
+          <ObjectionList items={T.objections.items.slice(0, T.objections.previewCount)} />
           <div className="partners-no-print mt-8 flex justify-center">
             <a
               href={appHref('/partners/objections')}
