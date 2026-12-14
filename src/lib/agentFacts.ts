@@ -168,6 +168,7 @@ ${table(business)}
 
 ## Notes
 
+- Plans are paid manually (invoice or balance top-up); no automatic renewal or card auto-charge.
 - Prices include public markup vs partner grid.
 - Strategic review (entry offer): 15 minutes — material review, test format in mimora, next step. No conversion guarantee.
 - Creatives volume (typical): businesses usually ship 20–30 creatives/month in the ad cabinet; with mimora they can test 200–300 and launch only the strongest.

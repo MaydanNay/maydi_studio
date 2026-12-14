@@ -217,6 +217,9 @@ export function PricingSection({ onBookCall }: { onBookCall?: (ctx?: LeadContext
         </div>
 
         <p className="partners-body mx-auto mt-6 max-w-[1040px] text-center text-[13px]">{tpl(T.topup)}</p>
+        <p className="partners-body mx-auto mt-2 max-w-[1040px] text-center text-[13px] text-[#6b6b6b]">
+          {T.billingNote}
+        </p>
 
         <div className="mt-12 flex flex-col items-center gap-5 border border-[#111111] p-5 text-center md:p-8">
           <div>
