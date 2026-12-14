@@ -509,6 +509,39 @@ export function PartnersPage() {
             </div>
           ))}
         </div>
+
+        <div
+          id="partner-cabinet"
+          className="mt-16 border border-[#111111] bg-[#f7f7f6] p-6 md:p-8"
+        >
+          <p className="mb-2 text-center font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.18em] text-[#6b6b6b]">
+            В разработке
+          </p>
+          <h3 className="mb-3 text-center font-[family-name:var(--font-brand)] text-[1.25rem] leading-[1.2] tracking-[-0.02em] text-[#111111]">
+            {T.benefits.cabinet.title}
+          </h3>
+          <p className="partners-body mx-auto mb-8 max-w-[52ch] text-center text-[14px]">
+            {T.benefits.cabinet.lead}
+          </p>
+          <div className="grid gap-6 md:grid-cols-2 md:gap-8">
+            <div>
+              <h4 className="mb-4 font-[family-name:var(--font-brand)] text-[1.0625rem] tracking-[-0.02em] text-[#111111]">
+                {T.benefits.cabinet.nowTitle}
+              </h4>
+              <Bullets items={T.benefits.cabinet.now} />
+            </div>
+            <div>
+              <h4 className="mb-4 font-[family-name:var(--font-brand)] text-[1.0625rem] tracking-[-0.02em] text-[#111111]">
+                {T.benefits.cabinet.soonTitle}
+              </h4>
+              <Bullets items={T.benefits.cabinet.soon} />
+            </div>
+          </div>
+          <p className="partners-body mx-auto mt-8 max-w-[64ch] text-center text-[13px]">
+            {T.benefits.cabinet.note}
+          </p>
+        </div>
+
         <div className="mt-16 border-t border-[#111111]/15 pt-14">
           <h3 className="mb-3 text-center font-[family-name:var(--font-brand)] text-[1.25rem] leading-[1.2] tracking-[-0.02em] text-[#111111]">
             {T.objections.title}
