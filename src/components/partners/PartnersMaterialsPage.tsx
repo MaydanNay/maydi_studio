@@ -17,7 +17,14 @@ export function PartnersMaterialsPage() {
   useEffect(() => {
     const prev = document.title
     document.title = `${T.materials.pageTitle} · mimora`
-    window.scrollTo(0, 0)
+    const hash = window.location.hash.replace(/^#/, '')
+    if (hash) {
+      requestAnimationFrame(() => {
+        document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      })
+    } else {
+      window.scrollTo(0, 0)
+    }
     return () => {
       document.title = prev
     }
@@ -99,8 +106,17 @@ export function PartnersMaterialsPage() {
           <Numbered items={T.demoCredits.items} />
         </Section>
 
-        <Section id="material-objections" title={T.objections.pageTitle} lead={T.objections.pageLead}>
-          <ObjectionList items={T.objections.items} />
+        <Section id="material-objections" title={T.objections.title} lead={T.objections.lead}>
+          <ObjectionList items={T.objections.items.slice(0, T.objections.previewCount)} />
+          <div className="partners-no-print mt-8 flex justify-center">
+            <a
+              href={appHref('/partners/objections')}
+              onClick={go('/partners/objections')}
+              className="partners-cta partners-cta--ghost"
+            >
+              {T.objections.allButton}
+            </a>
+          </div>
         </Section>
 
         <Section id="material-landings" title={T.landings.title} lead={T.landings.lead} tone="alt">

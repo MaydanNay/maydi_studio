@@ -13,6 +13,7 @@ import type { LeadContext } from './lib/leads'
 import { track } from './lib/analytics'
 import { PartnersPage } from './components/partners/PartnersPage'
 import { PartnersMaterialsPage } from './components/partners/PartnersMaterialsPage'
+import { PartnersObjectionsPage } from './components/partners/PartnersObjectionsPage'
 import { PartnersListPage } from './components/partners/PartnersListPage'
 import { PartnerProfilePage } from './components/partners/PartnerProfilePage'
 import { PricingPage } from './components/PricingPage'
@@ -27,11 +28,13 @@ import { AudienceModeSwitchFixed } from './components/AudienceModeSwitch'
 import { CreativesLandingPage } from './components/landings/CreativesLandingPage'
 import { RoastLandingPage } from './components/landings/RoastLandingPage'
 import { CustdevLandingPage } from './components/landings/CustdevLandingPage'
+import { ObjectionsLandingPage } from './components/landings/ObjectionsLandingPage'
 import { ManifestoPage } from './components/ManifestoPage'
 import { WhitepaperPage } from './components/WhitepaperPage'
 import { creativesLandingRu } from './i18n/creatives.ru'
 import { roastLandingRu } from './i18n/roast.ru'
 import { custdevLandingRu } from './i18n/custdev.ru'
+import { objectionsLandingRu } from './i18n/objections.ru'
 import { navigate, usePath } from './lib/nav'
 
 const AdminPanel = lazy(() =>
@@ -51,10 +54,12 @@ export default function App() {
   const isCreatives = path === '/creatives'
   const isRoast = path === '/roast'
   const isCustdev = path === '/custdev'
+  const isObjections = path === '/objections'
   const isManifesto = path === '/manifesto'
   const isWhitepaper = path === '/whitepaper'
   const isPartners = path === '/partners'
-  const isPartnersMaterials = path === '/partners/materials' || path === '/partners/objections'
+  const isPartnersMaterials = path === '/partners/materials'
+  const isPartnersObjections = path === '/partners/objections'
   const isPartnersList = path === '/partners/list'
   const partnerProfileId = path.startsWith('/partners/p/') ? decodeURIComponent(path.slice('/partners/p/'.length)) : null
 
@@ -96,6 +101,11 @@ export default function App() {
               title: custdevLandingRu.meta.title,
               description: custdevLandingRu.meta.description,
             }
+          : isObjections
+            ? {
+                title: objectionsLandingRu.meta.title,
+                description: objectionsLandingRu.meta.description,
+              }
           : isPricing
             ? {
                 title: 'Тарифы mimora — тесты на AI-аудитории',
@@ -130,6 +140,12 @@ export default function App() {
                         title: 'Материалы для партнёров mimora',
                         description: 'Аргументы, расчёты и ответы на возражения для партнёров mimora.',
                       }
+                    : isPartnersObjections
+                      ? {
+                          title: 'Возражения клиента: что отвечать — mimora partners',
+                          description:
+                            'Шпаргалка возражений для партнёров mimora: короткие ответы на демо без обещаний конверсии.',
+                        }
                     : partnerProfileId !== null
                       ? {
                           title: 'Партнёр mimora — официальный представитель',
@@ -247,6 +263,8 @@ export default function App() {
             <RoastLandingPage onBookCall={openModal} />
           ) : isCustdev ? (
             <CustdevLandingPage onBookCall={openModal} />
+          ) : isObjections ? (
+            <ObjectionsLandingPage onBookCall={openModal} />
           ) : isManifesto ? (
             <ManifestoPage />
           ) : isWhitepaper ? (
@@ -257,6 +275,8 @@ export default function App() {
             <PartnersListPage />
           ) : isPartnersMaterials ? (
             <PartnersMaterialsPage />
+          ) : isPartnersObjections ? (
+            <PartnersObjectionsPage />
           ) : isPartners ? (
             <PartnersPage />
           ) : (
@@ -280,7 +300,7 @@ export default function App() {
           {!isForAgents && <FooterCta onBookCall={() => openModal({ source: 'footer' })} />}
         </main>
         {/* На целевых лендингах GEO-switch отвлекают от одного conversion path */}
-        {!isCreatives && !isRoast && !isCustdev && <AudienceModeSwitchFixed />}
+        {!isCreatives && !isRoast && !isCustdev && !isObjections && <AudienceModeSwitchFixed />}
         <LeadModal open={modalOpen} onClose={closeModal} context={leadContext} />
       </div>
     </>
