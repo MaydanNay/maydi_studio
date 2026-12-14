@@ -18,6 +18,7 @@ mimora симулирует реакцию целевой аудитории (10
 - Сайты и лендинги: аудит восприятия и цены (/roast).
 - Офферы и цены: сравнение формулировок до запуска.
 - Кастдев: интервью с AI-людьми до разработки (/custdev).
+- Возражения: карта сомнений и затыков до запуска (/objections).
 - Стратегический разбор: 15-мин entry offer (материал → формат теста → следующий шаг).
 
 ## Зачем пользоваться
@@ -53,7 +54,7 @@ mimora симулирует реакцию целевой аудитории (10
 - pricing.md: https://mimora.io/pricing.md
 - Главная: https://mimora.io/
 - Манифест: https://mimora.io/manifesto
-- /creatives /roast /custdev
+- /creatives /roast /custdev /objections
 - Партнёры: https://mimora.io/partners
 - Labs: https://labs.mimora.io
 - Brand DNA: https://b2c.mimora.io/brands/

@@ -13,6 +13,7 @@ type ForWhoItem = { href: string; label: string; hint: string }
 const forWhoItems: ForWhoItem[] = [
   { href: '/creatives', label: 'Таргетологам и агентствам', hint: 'Креативы и реклама' },
   { href: '/roast', label: 'Бизнесу и маркетологам', hint: 'Оффер и лендинг' },
+  { href: '/objections', label: 'Продажам и партнёрам', hint: 'Возражения аудитории' },
   { href: '/custdev', label: 'Фаундерам и продактам', hint: 'Идеи и кастдев' },
 ]
 

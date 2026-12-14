@@ -16,8 +16,17 @@ export function PartnersMaterialsPage() {
 
   useEffect(() => {
     const prev = document.title
-    document.title = `${T.materials.pageTitle} · mimora`
-    window.scrollTo(0, 0)
+    const onObjectionsPath = window.location.pathname.replace(/\/$/, '') === '/partners/objections'
+    document.title = onObjectionsPath
+      ? `${T.objections.pageTitle} · mimora`
+      : `${T.materials.pageTitle} · mimora`
+    if (onObjectionsPath) {
+      requestAnimationFrame(() => {
+        document.getElementById('material-objections')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      })
+    } else {
+      window.scrollTo(0, 0)
+    }
     return () => {
       document.title = prev
     }
