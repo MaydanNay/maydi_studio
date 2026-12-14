@@ -4,10 +4,9 @@ import { partnersRu } from '../i18n/partners.ru'
 import {
   PARTNER_PRICING,
   adTestsFor,
-  annualMonthlyPrice,
   formatNumber,
   formatTenge,
-  publicPrice,
+  planPublicDisplay,
   tpl,
   type PartnerPlanRow,
 } from '../lib/partnerPricing'
@@ -28,9 +27,11 @@ function planText(value: number | 'contract' | 'custom'): string {
 }
 
 function priceText(row: PartnerPlanRow, billing: Billing): string {
-  const calc = billing === 'year' ? annualMonthlyPrice : publicPrice
-  if (row.retail === 'custom') return `${T.card.from} ${formatTenge(calc(PARTNER_PRICING.custom.minPrice))}`
-  return formatTenge(calc(row.retail))
+  if (row.retail === 'custom') {
+    const d = planPublicDisplay('custom', PARTNER_PRICING.custom.minPrice, billing)
+    return `${T.card.from} ${formatTenge(d.price)}`
+  }
+  return formatTenge(planPublicDisplay(row.id, row.retail, billing).price)
 }
 
 function ads100Label(value: number | 'contract' | 'custom'): string {
@@ -96,7 +97,20 @@ function PlanCard({
           )}
         </div>
         <p className={`font-[family-name:var(--font-brand)] text-[clamp(1.6rem,3vw,2.25rem)] leading-none tracking-[-0.03em] ${titleClass}`}>
-          {priceText(row, billing)}
+          {(() => {
+            if (custom) return priceText(row, billing)
+            const d = planPublicDisplay(row.id, row.retail as number, billing)
+            return (
+              <>
+                {d.compareAt != null && (
+                  <span className={`mr-2 font-sans text-[clamp(0.95rem,1.6vw,1.15rem)] line-through opacity-55 ${mutedClass}`}>
+                    {formatTenge(d.compareAt)}
+                  </span>
+                )}
+                {formatTenge(d.price)}
+              </>
+            )
+          })()}
           {!custom && (
             <span className={`ml-2 font-sans text-[12px] tracking-normal ${mutedClass}`}>
               {billing === 'year' && isPaid ? T.card.perMonthYearly : T.card.perMonth}

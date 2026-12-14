@@ -2,7 +2,7 @@
  * Публичные факты для GEO (/for-agents, llms.txt, pricing.md).
  * Цифры только из partnerPricing — не дублировать руками.
  */
-import { PARTNER_PRICING, publicPrice } from './partnerPricing.ts'
+import { PARTNER_PRICING, planPublicDisplay, publicPrice } from './partnerPricing.ts'
 
 const PLAN_LABEL: Record<(typeof PARTNER_PRICING.plans)[number]['id'], string> = {
   free: 'Free',
@@ -46,7 +46,7 @@ export function getPublicPlanFacts(): PublicPlanFact[] {
       id: row.id,
       audience: row.audience,
       label: PLAN_LABEL[row.id],
-      priceMonthly: retail === 0 ? 0 : publicPrice(retail),
+      priceMonthly: retail === 0 ? 0 : planPublicDisplay(row.id, retail).price,
       priceIsFrom: false,
       credits,
       creditsIsFrom: false,
