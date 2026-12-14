@@ -81,6 +81,12 @@ const ROUTES = [
     description: 'Аргументы, расчёты и ответы на возражения для партнёров mimora.',
   },
   {
+    path: '/partners/objections',
+    title: 'Возражения клиента: что отвечать — mimora partners',
+    description:
+      'Шпаргалка возражений для партнёров mimora: короткие ответы на демо без обещаний конверсии.',
+  },
+  {
     path: '/partners/p/cooltraffic',
     title: 'Cool Traffic — официальный партнёр mimora',
     description: 'Профиль официального партнёра платформы mimora.',

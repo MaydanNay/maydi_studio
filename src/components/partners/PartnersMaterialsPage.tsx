@@ -16,13 +16,11 @@ export function PartnersMaterialsPage() {
 
   useEffect(() => {
     const prev = document.title
-    const onObjectionsPath = window.location.pathname.replace(/\/$/, '') === '/partners/objections'
-    document.title = onObjectionsPath
-      ? `${T.objections.pageTitle} · mimora`
-      : `${T.materials.pageTitle} · mimora`
-    if (onObjectionsPath) {
+    document.title = `${T.materials.pageTitle} · mimora`
+    const hash = window.location.hash.replace(/^#/, '')
+    if (hash) {
       requestAnimationFrame(() => {
-        document.getElementById('material-objections')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
       })
     } else {
       window.scrollTo(0, 0)
@@ -110,6 +108,15 @@ export function PartnersMaterialsPage() {
 
         <Section id="material-objections" title={T.objections.pageTitle} lead={T.objections.pageLead}>
           <ObjectionList items={T.objections.items} />
+          <div className="partners-no-print mt-8 flex justify-center">
+            <a
+              href={appHref('/partners/objections')}
+              onClick={go('/partners/objections')}
+              className="partners-cta partners-cta--ghost"
+            >
+              {T.objections.allButton}
+            </a>
+          </div>
         </Section>
 
         <Section id="material-landings" title={T.landings.title} lead={T.landings.lead} tone="alt">

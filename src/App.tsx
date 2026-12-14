@@ -13,6 +13,7 @@ import type { LeadContext } from './lib/leads'
 import { track } from './lib/analytics'
 import { PartnersPage } from './components/partners/PartnersPage'
 import { PartnersMaterialsPage } from './components/partners/PartnersMaterialsPage'
+import { PartnersObjectionsPage } from './components/partners/PartnersObjectionsPage'
 import { PartnersListPage } from './components/partners/PartnersListPage'
 import { PartnerProfilePage } from './components/partners/PartnerProfilePage'
 import { PricingPage } from './components/PricingPage'
@@ -57,7 +58,8 @@ export default function App() {
   const isManifesto = path === '/manifesto'
   const isWhitepaper = path === '/whitepaper'
   const isPartners = path === '/partners'
-  const isPartnersMaterials = path === '/partners/materials' || path === '/partners/objections'
+  const isPartnersMaterials = path === '/partners/materials'
+  const isPartnersObjections = path === '/partners/objections'
   const isPartnersList = path === '/partners/list'
   const partnerProfileId = path.startsWith('/partners/p/') ? decodeURIComponent(path.slice('/partners/p/'.length)) : null
 
@@ -138,6 +140,12 @@ export default function App() {
                         title: 'Материалы для партнёров mimora',
                         description: 'Аргументы, расчёты и ответы на возражения для партнёров mimora.',
                       }
+                    : isPartnersObjections
+                      ? {
+                          title: 'Возражения клиента: что отвечать — mimora partners',
+                          description:
+                            'Шпаргалка возражений для партнёров mimora: короткие ответы на демо без обещаний конверсии.',
+                        }
                     : partnerProfileId !== null
                       ? {
                           title: 'Партнёр mimora — официальный представитель',
@@ -267,6 +275,8 @@ export default function App() {
             <PartnersListPage />
           ) : isPartnersMaterials ? (
             <PartnersMaterialsPage />
+          ) : isPartnersObjections ? (
+            <PartnersObjectionsPage />
           ) : isPartners ? (
             <PartnersPage />
           ) : (

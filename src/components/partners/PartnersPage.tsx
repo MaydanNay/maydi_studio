@@ -22,6 +22,7 @@ import { usePartnerMode, type PartnerMode } from './usePartnerMode'
 import './partners.css'
 
 export const MATERIALS_PATH = '/partners/materials'
+export const OBJECTIONS_PATH = '/partners/objections'
 export const PARTNERS_LIST_PATH = '/partners/list'
 
 export function ObjectionList({ items }: { items: ReadonlyArray<{ q: string; a: string }> }) {
@@ -509,24 +510,47 @@ export function PartnersPage() {
           ))}
         </div>
         <div className="mt-16 border-t border-[#111111]/15 pt-14">
+          <h3 className="mb-3 text-center font-[family-name:var(--font-brand)] text-[1.25rem] leading-[1.2] tracking-[-0.02em] text-[#111111]">
+            {T.objections.title}
+          </h3>
+          <p className="partners-body mx-auto mb-8 max-w-[48ch] text-center text-[14px]">{T.objections.lead}</p>
+          <ObjectionList items={T.objections.items.slice(0, T.objections.previewCount)} />
+          <div className="mt-8 flex justify-center">
+            <a
+              href={appHref(OBJECTIONS_PATH)}
+              onClick={(e) => {
+                e.preventDefault()
+                navigate(OBJECTIONS_PATH)
+              }}
+              className="partners-cta partners-cta--ghost"
+            >
+              {T.objections.allButton}
+            </a>
+          </div>
+        </div>
+        <div className="mt-16 border-t border-[#111111]/15 pt-14">
           <h3 className="mb-8 text-center font-[family-name:var(--font-brand)] text-[1.25rem] leading-[1.2] tracking-[-0.02em] text-[#111111]">
             {T.materials.title}
           </h3>
         <div className="grid gap-4 md:grid-cols-3">
-          {T.materials.cards.map((c) => (
+          {T.materials.cards.map((c) => {
+            const to =
+              c.id === 'material-objections' ? OBJECTIONS_PATH : `${MATERIALS_PATH}#${c.id}`
+            return (
             <a
               key={c.id}
-              href={appHref(MATERIALS_PATH)}
+              href={appHref(to)}
               onClick={(e) => {
                 e.preventDefault()
-                navigate(MATERIALS_PATH)
+                navigate(to)
               }}
               className="block border border-[#111111]/20 p-5 transition-colors hover:border-[#111111]"
             >
               <p className="mb-2 font-sans text-[14px] font-medium text-[#111111]">{c.title}</p>
               <p className="partners-body text-[14px]">{c.text}</p>
             </a>
-          ))}
+            )
+          })}
         </div>
         <div className="mt-8 flex justify-center">
           <a
