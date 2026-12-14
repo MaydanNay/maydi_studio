@@ -128,8 +128,8 @@ export function Solution() {
           <header className="mx-auto mb-8 max-w-[64rem] px-5 text-center md:mb-10 md:px-8">
             <h2 className="font-sans text-[clamp(1.6rem,4.2vw,3.15rem)] font-medium uppercase leading-[1.05] tracking-[0.04em] text-[#111111]">
               <LineReveal delay={0.05}>
-                <span className="block">Любой тест</span>
-                <span className="block">до первого клика</span>
+                <span className="block">Что можно</span>
+                <span className="block">тестировать</span>
               </LineReveal>
             </h2>
           </header>
