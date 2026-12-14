@@ -86,6 +86,26 @@ export function annualMonthlyPrice(value: number): number {
   return roundTo100(publicPrice(value) * (1 - PARTNER_PRICING.ANNUAL_DISCOUNT))
 }
 
+/** Публичная цена плана на главной: { price, compareAt: null }. */
+export function planPublicDisplay(
+  _planId: PartnerPlanRow['id'],
+  retail: number,
+  billing: 'month' | 'year' = 'month',
+): { price: number; compareAt: number | null } {
+  const calc = billing === 'year' ? annualMonthlyPrice : publicPrice
+  return { price: calc(retail), compareAt: null }
+}
+
+/**
+ * Цена клиента у партнёра: розница; зачёркнута — публичная цена с главной
+ * (чтобы было видно выгоду покупки у партнёра).
+ */
+export function planPartnerClientDisplay(retail: number): { price: number; compareAt: number | null } {
+  if (retail <= 0) return { price: retail, compareAt: null }
+  return { price: retail, compareAt: publicPrice(retail) }
+}
+
+
 /** Сколько рекламных тестов на `people` людей влезает в кредиты тарифа (adCostPerPerson кредитов за человека). */
 export function adTestsFor(credits: number, people: number): number {
   return Math.floor(credits / (PARTNER_PRICING.examples.adCostPerPerson * people))
