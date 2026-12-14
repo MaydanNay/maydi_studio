@@ -50,27 +50,27 @@ export function Hero({ onBookCall, revealed = true }: HeroProps) {
           <div className="flex flex-col items-center text-center md:col-span-2 md:col-start-2 md:px-10">
             <FadeUp delay={0.05}>
               <p className="mb-5 font-[family-name:var(--font-jetbrains)] text-[10px] tracking-[0.28em] text-[#6b6b6b] md:mb-6">
-                Пре-тест до трафика
+                Synthetic Audience Intelligence
               </p>
             </FadeUp>
             <div className="flex max-w-[34rem] flex-col gap-5 font-sans text-[#111111]">
               <p className="text-[18px] font-medium leading-[1.3] tracking-[-0.01em] sm:text-[20px] md:text-[22px]">
                 <WordReveal
-                  text="Тестируй креативы, опросы и лендинги до покупки трафика"
+                  text="Тестируйте продукты, офферы, цены и идеи на AI-аудитории до запуска"
                   delay={0.1}
                   stagger={0.025}
                 />
               </p>
               <p className="text-[13px] font-medium leading-[1.6] text-[#111111]/75 md:text-[14px]">
                 <WordReveal
-                  text="Увидь, что не заходит — и отсей слабые варианты до слива бюджета."
+                  text="Симулируем живое поведение целевой аудитории: что поняли, что зацепило, чему не поверили и что остановит решение."
                   delay={0.28}
                   stagger={0.025}
                 />
               </p>
               <p className="max-w-[28rem] self-center text-[13px] font-medium leading-[1.6] text-[#111111]/75 md:text-[14px]">
                 <WordReveal
-                  text="Не прогноз продаж. Пре-тест: слабые места и дыры в воронке до запуска."
+                  text="Находите слабые места в маркетинге, продукте и коммуникации до того, как за них заплатит бизнес."
                   delay={0.5}
                   stagger={0.025}
                 />
@@ -87,20 +87,13 @@ export function Hero({ onBookCall, revealed = true }: HeroProps) {
                 >
                   Открыть платформу
                 </a>
-                <a
-                  href="#validation"
-                  onClick={() => track('hero_cta_clicked', { placement: 'hero_sub', action: 'validation' })}
-                  className="inline-flex items-center justify-center border border-[#111111] bg-transparent px-6 py-3.5 font-sans text-[12px] font-medium uppercase tracking-[0.08em] text-[#111111] transition-colors hover:bg-[#111111] hover:text-[#f2f2f2]"
-                >
-                  Что уже проверили
-                </a>
                 <button
                   type="button"
                   onClick={() => {
                     track('hero_cta_clicked', { placement: 'hero_sub', action: 'booking' })
                     onBookCall()
                   }}
-                  className="inline-flex items-center justify-center border border-[#111111]/35 bg-transparent px-6 py-3.5 font-sans text-[12px] font-medium uppercase tracking-[0.08em] text-[#111111] transition-colors hover:border-[#111111] hover:bg-[#111111] hover:text-[#f2f2f2]"
+                  className="inline-flex items-center justify-center border border-[#111111] bg-transparent px-6 py-3.5 font-sans text-[12px] font-medium uppercase tracking-[0.08em] text-[#111111] transition-colors hover:bg-[#111111] hover:text-[#f2f2f2]"
                 >
                   Забронировать разбор
                 </button>
