@@ -1,4 +1,4 @@
-/** Вкладки блока «Тест до первого клика»: что проверяем и как это выглядит по шагам. */
+/** Вкладки блока «Что можно тестировать»: форматы и шаги проверки. */
 export type SolutionStep = { title: string; body: readonly [string, string] }
 export type SolutionTab = { id: string; label: string; steps: readonly [SolutionStep, SolutionStep, SolutionStep, SolutionStep] }
 

@@ -10,10 +10,10 @@ export function ComparisonSection() {
       <div className="relative z-10 mx-auto w-full max-w-[1200px] px-5 py-16 md:px-8 md:py-24">
         <header className="mx-auto mb-8 max-w-[44rem] text-center md:mb-10">
           <p className="mb-3 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.2em] text-[#6b6b6b]">
-            Synthetic Audience Intelligence · Сравнение подходов
+            Сравнение · до покупки трафика
           </p>
           <h2 className="font-sans text-[clamp(1.5rem,3.6vw,2.6rem)] font-medium uppercase leading-[1.08] tracking-[0.04em] text-[#111111]">
-            <LineReveal delay={0.05}>Быстрее фокус-групп и дешевле A/B-тестов</LineReveal>
+            <LineReveal delay={0.05}>Сначала пре-тест. Потом трафик.</LineReveal>
           </h2>
         </header>
 

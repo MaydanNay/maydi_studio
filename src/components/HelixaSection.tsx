@@ -3,14 +3,13 @@ import { track } from '../lib/analytics'
 import { appHref, navigate } from '../lib/nav'
 
 const tags = [
-  'Биография и характер',
-  'Память',
-  'Может промолчать',
-  'Окружение',
-  'Под ваш бренд',
+  '50к+ опросов',
+  'Открытые данные',
+  'Свой движок',
+  'Не обёртка ChatGPT',
 ] as const
 
-/** Секция Helixa — AI-движок над BehaviorSection. */
+/** Как устроено — свой движок, без зауми на первом плане. */
 export function HelixaSection() {
   return (
     <section id="helixa" className="section-shell relative">
@@ -19,27 +18,26 @@ export function HelixaSection() {
       <div className="relative z-10 mx-auto flex max-w-[58rem] flex-col items-center px-5 py-14 text-center md:px-8 md:py-20">
         <FadeUp delay={0.04}>
           <p className="mb-4 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.26em] text-[#6b6b6b]">
-            [ Под капотом ]
+            [ Как устроено ]
           </p>
         </FadeUp>
 
         <h2 className="mb-5 font-sans text-[clamp(1.5rem,3.8vw,2.85rem)] font-medium leading-[1.05] tracking-[0.02em] text-[#111111]">
           <LineReveal delay={0.06}>
-            <span className="block">Не обёртка над ChatGPT.</span>
-            <span className="block">Своё ядро — Helixa.</span>
+            <span className="block">Не промпт в ChatGPT.</span>
+            <span className="block">Свой движок.</span>
           </LineReveal>
         </h2>
 
         <FadeUp delay={0.12}>
           <p className="mx-auto max-w-[42rem] font-sans text-[13px] font-normal leading-[1.7] text-[#111111]/80 md:text-[15px]">
-            Helixa — наша разработка. Она собирает каждому AI-человеку биографию, характер и
-            окружение. В тесте он помнит, что видел раньше, замечает реакции других и может
-            промолчать, если ему неинтересно.
+            Собран на базе 50к+ реальных опросов и открытых данных. У AI-людей разные профили и
+            разные реакции — ближе к фокус-группе, чем к одному ответу в чате.
           </p>
         </FadeUp>
 
         <FadeUp delay={0.18}>
-              <div className="mt-6 flex flex-wrap justify-center gap-2">
+          <div className="mt-6 flex flex-wrap justify-center gap-2">
             {tags.map((tag) => (
               <span
                 key={tag}
@@ -53,7 +51,7 @@ export function HelixaSection() {
 
         <FadeUp delay={0.22}>
           <p className="mt-6 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.18em] text-[#6b6b6b]">
-            Маркетинг · E-commerce · HR · Product · Email &amp; CRM
+            Пре-тест для рекламы · опросов · лендингов — до закупки трафика
           </p>
         </FadeUp>
 
@@ -67,7 +65,7 @@ export function HelixaSection() {
             }}
             className="mt-6 inline-block border-b border-[#111111] pb-1 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.16em] text-[#111111] transition-opacity hover:opacity-65"
           >
-            whitepaper →
+            подробнее про движок →
           </a>
         </FadeUp>
       </div>

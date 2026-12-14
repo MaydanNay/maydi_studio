@@ -35,9 +35,9 @@ export function Problem() {
               y={10}
               className="mt-6 flex flex-col gap-2 text-left font-sans text-[14px] font-medium leading-[1.5] tracking-[0.01em] text-[#111111]/85"
             >
-              <span>Решения принимаются вслепую.</span>
-              <span>Проверка на рынке — недели.</span>
-              <span>Реакция людей — постфактум.</span>
+              <span>Слабый креатив жжёт бюджет.</span>
+              <span>Живой тест — недели и трафик.</span>
+              <span>Правду видишь после слива.</span>
             </FadeUp>
           </div>
 
@@ -80,13 +80,13 @@ export function Problem() {
               className={`problem-subhead ${subhead} col-start-2 row-start-2 row-span-2 flex w-full max-w-none flex-col gap-1 self-end -translate-y-2 translate-x-8 pl-3 text-left md:-translate-y-2.5 md:translate-x-10 md:gap-1.5 md:pl-4`}
             >
               <span className="-ml-5 block md:-ml-8">
-                <span className="block">Решения принимаются вслепую.</span>
+                <span className="block">Слабый креатив жжёт бюджет.</span>
               </span>
               <span className="block translate-x-4 md:translate-x-6">
-                Проверка на рынке — недели.
+                Живой тест — недели и трафик.
               </span>
               <span className="block translate-x-4 md:translate-x-6">
-                Реакция людей — постфактум.
+                Правду видишь после слива.
               </span>
             </FadeUp>
           </div>

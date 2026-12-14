@@ -3,6 +3,7 @@ import { roastLandingRu as T } from '../../i18n/roast.ru'
 import { track } from '../../lib/analytics'
 import type { LeadContext } from '../../lib/leads'
 import { FadeUp, LineReveal } from '../MotionText'
+import { CasesSection } from '../CasesSection'
 import { PricingSection } from '../PricingSection'
 import { landingPrimaryCtaClass, landingSecondaryCtaClass, scrollToRoaster } from './landingCta'
 
@@ -152,6 +153,8 @@ export function RoastLandingPage({ onBookCall }: RoastLandingPageProps) {
           </div>
         </div>
       </section>
+
+      <CasesSection />
 
       <PricingSection onBookCall={onBookCall} />
 

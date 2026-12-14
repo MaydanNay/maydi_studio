@@ -107,17 +107,17 @@ export function AudienceMapSection() {
       <div className="relative z-10 w-full py-20 md:py-28">
         <header className="mx-auto mb-8 max-w-[48rem] px-5 text-center md:mb-10 md:px-8">
           <p className="mb-3 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.2em] text-[#6b6b6b]">
-            Гео · Синтетическая аудитория
+            Гео · аудитория для пре-теста
           </p>
           <h2 className="font-sans text-[clamp(1.6rem,4vw,3rem)] font-medium uppercase leading-[1.06] tracking-[0.04em] text-[#111111]">
             <LineReveal delay={0.05}>
-              <span className="block">AI-люди на карте.</span>
-              <span className="block">География аудитории.</span>
+              <span className="block">Кому показать креатив.</span>
+              <span className="block">География на карте.</span>
             </LineReveal>
           </h2>
           <FadeUp delay={0.12}>
             <p className="mx-auto mt-5 max-w-[38rem] font-sans text-[13px] leading-[1.65] text-[#111111]/75 md:text-[15px]">
-              <Brandify text="Сейчас — СНГ и MENA. Далее — APAC, США и Европа, LATAM." />
+              <Brandify text="Сейчас — СНГ и MENA. Далее — APAC, США и Европа, LATAM. Цифры валидации — отдельно, ниже." />
             </p>
           </FadeUp>
         </header>
@@ -172,7 +172,7 @@ export function AudienceMapSection() {
                   Audience map · {region.short} · {places.length} стран
                 </p>
                 <p className="font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] text-[#111111]">
-                  {region.agentsLabel} AI-людей
+                  {region.status === 'live' ? 'AI-панель' : region.agentsLabel}
                 </p>
               </div>
 

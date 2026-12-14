@@ -3,6 +3,7 @@ import { custdevLandingRu as T } from '../../i18n/custdev.ru'
 import { track } from '../../lib/analytics'
 import type { LeadContext } from '../../lib/leads'
 import { FadeUp, LineReveal } from '../MotionText'
+import { CasesSection } from '../CasesSection'
 import { PricingSection } from '../PricingSection'
 import { landingPrimaryCtaClass, landingSecondaryCtaClass } from './landingCta'
 
@@ -191,6 +192,8 @@ export function CustdevLandingPage({ onBookCall }: CustdevLandingPageProps) {
           </div>
         </div>
       </section>
+
+      <CasesSection />
 
       <PricingSection onBookCall={onBookCall} />
 

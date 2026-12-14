@@ -3,6 +3,7 @@ import { creativesLandingRu as T } from '../../i18n/creatives.ru'
 import { track } from '../../lib/analytics'
 import type { LeadContext } from '../../lib/leads'
 import { FadeUp, LineReveal } from '../MotionText'
+import { CasesSection } from '../CasesSection'
 import { PricingSection } from '../PricingSection'
 import { landingPrimaryCtaClass, landingSecondaryCtaClass, scrollToRoaster } from './landingCta'
 
@@ -140,6 +141,8 @@ export function CreativesLandingPage({ onBookCall }: CreativesLandingPageProps) 
           </div>
         </div>
       </section>
+
+      <CasesSection />
 
       <PricingSection onBookCall={onBookCall} />
 
