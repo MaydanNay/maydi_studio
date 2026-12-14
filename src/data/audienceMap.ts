@@ -34,7 +34,7 @@ export const MAP_REGIONS: MapRegion[] = [
     short: 'CIS',
     status: 'live',
     viewBox: CIS_MAP_VIEWBOX,
-    agentsLabel: '1M+',
+    agentsLabel: 'панель',
   },
   {
     id: 'mena',
@@ -42,7 +42,7 @@ export const MAP_REGIONS: MapRegion[] = [
     short: 'MENA',
     status: 'live',
     viewBox: MENA_MAP_VIEWBOX,
-    agentsLabel: '1M+',
+    agentsLabel: 'панель',
     hint: 'Турция · GCC · e-com',
     blurb: 'Middle East & North Africa: Турция, GCC и крупные рынки агентств и e-com.',
   },

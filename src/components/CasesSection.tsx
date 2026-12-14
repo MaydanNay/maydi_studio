@@ -1,53 +1,48 @@
 import { FadeUp, LineReveal, motionViewport, staggerContainer, staggerItem } from './MotionText'
 import { motion } from 'framer-motion'
 
-const cases = [
+const metrics = [
   {
-    num: '01',
-    vertical: 'Таргет · креативы',
-    metric: '200–300',
-    metricLabel: 'креативов в тесте вместо 20–30 в кабинете',
-    detail:
-      'Бизнес обычно успевает запустить 20–30 крео в месяц. С mimora прогоняет 200–300 на AI-аудитории и в рекламу отправляет только самые эффективные.',
+    kicker: 'Реклама и креативы',
+    stat: '500+',
+    note: 'реальных бизнес-креативов от агентств (пакетами по 10)',
+    body: 'Совпадение по кликам с живым трафиком: 75–83% (разброс 17–25% к реальности).',
   },
   {
-    num: '02',
-    vertical: 'Edtech · лендинг',
-    metric: '68%',
-    metricLabel: 'остановились на цене без вилки',
-    detail:
-      'Форма «узнать стоимость» без порядка цен. После теста вилку и состав пакета вынесли на первый экран — возражение «созвон ради прайса» ушло из топа.',
+    kicker: 'Опросы',
+    stat: '10 000+',
+    note: 'прогонов на реальных опросах (включая Psyho101)',
+    body: 'Общее совпадение 70–80%. По выбору действия — 74%.',
   },
   {
-    num: '03',
-    vertical: 'B2B-услуги · оффер',
-    metric: '14 дней',
-    metricLabel: 'пилот вместо контракта от 3 мес.',
-    detail:
-      'Малый бизнес не брал длинный вход. AI-панель била в страх «заплатить и не проверить». Добавили пилот на 2 недели как первый шаг.',
+    kicker: 'Лендинги',
+    beta: true,
+    stat: '30',
+    note: 'сайтов: блоки отвала и сложные места в тексте',
+    body: 'Совпадение с Яндекс Метрикой ~60%. В разработке — не готовый прогноз.',
   },
 ] as const
 
-/** Типовые разборы с цифрами — proof перед тарифами. */
+/** Три раздельные метрики валидации — без смешивания в одну цифру. */
 export function CasesSection() {
   return (
-    <section id="cases" className="section-shell relative">
+    <section id="validation" className="section-shell relative">
       <div className="page-columns" aria-hidden />
 
       <div className="relative z-10 w-full py-14 md:py-20">
         <header className="mx-auto mb-8 max-w-[44rem] px-5 text-center md:mb-10 md:px-8">
           <FadeUp delay={0.04}>
             <p className="mb-3 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.2em] text-[#6b6b6b]">
-              Типовые разборы · до трафика
+              Валидация · три разные цифры
             </p>
           </FadeUp>
           <h2 className="font-sans text-[clamp(1.55rem,3.8vw,2.85rem)] font-medium uppercase leading-[1.06] tracking-[0.04em] text-[#111111]">
-            <LineReveal delay={0.06}>Что находят до запуска</LineReveal>
+            <LineReveal delay={0.06}>Что уже проверили</LineReveal>
           </h2>
           <FadeUp delay={0.12}>
             <p className="mx-auto mt-5 max-w-[34rem] font-sans text-[13px] leading-[1.7] text-[#111111]/80 md:text-[15px]">
-              Ориентиры по сценариям, которые чаще всего гоняют на AI-панели. Не прогноз продаж —
-              срез возражений до бюджета.
+              Форматы не смешиваем в одну «магическую» цифру. У каждой линии — своё сравнение с
+              реальным трафиком или опросами.
             </p>
           </FadeUp>
         </header>
@@ -59,29 +54,41 @@ export function CasesSection() {
           variants={staggerContainer}
           className="mx-auto grid w-full max-w-[1100px] gap-3 px-5 md:grid-cols-3 md:gap-4 md:px-8"
         >
-          {cases.map((c) => (
+          {metrics.map((m) => (
             <motion.article
-              key={c.num}
+              key={m.kicker}
               variants={staggerItem}
               className="flex min-h-[260px] flex-col justify-between border border-[#111111] bg-[#f3f3f3] p-5 md:p-6"
             >
               <div>
-                <p className="mb-4 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.18em] text-[#6b6b6b]">
-                  {c.num} · {c.vertical}
+                <p className="mb-4 flex flex-wrap items-center gap-2 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.18em] text-[#6b6b6b]">
+                  <span>{m.kicker}</span>
+                  {'beta' in m && m.beta ? (
+                    <span className="border border-[#111111]/25 px-2 py-0.5 text-[9px] tracking-[0.14em] text-[#111111]">
+                      бета
+                    </span>
+                  ) : null}
                 </p>
                 <p className="font-[family-name:var(--font-brand)] text-[clamp(2rem,4vw,2.75rem)] leading-none tracking-[-0.03em] text-[#111111]">
-                  {c.metric}
+                  {m.stat}
                 </p>
-                <p className="mt-2 font-sans text-[13px] font-medium uppercase leading-[1.35] tracking-[0.04em] text-[#111111]">
-                  {c.metricLabel}
+                <p className="mt-2 font-sans text-[13px] font-medium leading-[1.35] text-[#111111]">
+                  {m.note}
                 </p>
               </div>
               <p className="mt-6 border-t border-[#d6d6d6] pt-4 font-sans text-[13px] leading-[1.6] text-[#111111]/80">
-                {c.detail}
+                {m.body}
               </p>
             </motion.article>
           ))}
         </motion.div>
+
+        <FadeUp delay={0.2}>
+          <p className="mx-auto mt-8 max-w-[40rem] px-5 text-center font-sans text-[13px] leading-[1.7] text-[#111111] md:mt-10 md:px-8 md:text-[14px]">
+            Честно: mimora не обещает точный прогноз продаж. Это пре-тест — отсеять откровенно слабое
+            и найти дыры в воронке до покупки трафика.
+          </p>
+        </FadeUp>
       </div>
     </section>
   )
