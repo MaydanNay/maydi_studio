@@ -5,6 +5,7 @@ import {
   calcReferral,
   formatNumber,
   formatTenge,
+  planPartnerClientDisplay,
   resellerPrice,
   roundTo10,
   tpl,
@@ -268,66 +269,80 @@ function tariffCells(row: (typeof PARTNER_PRICING.plans)[number], mode: PartnerM
   const unit = `\u00A0${T.tariffs.cells.perMonth}`
   const isFree = row.id === 'free'
   const isCustom = row.id === 'custom'
-  const price = isCustom
-    ? `${T.tariffs.cells.from} ${formatNumber(PARTNER_PRICING.custom.minPrice)}${unit}`
-    : `${planCell(row.retail)}${unit}`
-  if (isFree) return { price, a: T.tariffs.cells.dash, b: T.tariffs.cells.dash }
-  if (isCustom) return { price, a: T.tariffs.cells.contract, b: T.tariffs.cells.contract }
+  if (isFree) {
+    return {
+      priceLabel: `${formatNumber(0)}${unit}`,
+      compareAt: null as number | null,
+      a: T.tariffs.cells.dash,
+      b: T.tariffs.cells.dash,
+    }
+  }
+  if (isCustom) {
+    return {
+      priceLabel: `${T.tariffs.cells.from} ${formatNumber(PARTNER_PRICING.custom.minPrice)}${unit}`,
+      compareAt: null as number | null,
+      a: T.tariffs.cells.contract,
+      b: T.tariffs.cells.contract,
+    }
+  }
   const retail = row.retail as number
+  const d = planPartnerClientDisplay(retail)
+  const priceLabel = `${formatNumber(d.price)}${unit}`
   if (mode === 'referral') {
     return {
-      price,
+      priceLabel,
+      compareAt: d.compareAt,
       a: `${formatNumber(roundTo10(retail * PARTNER_PRICING.REFERRAL_FIRST_SHARE))}${unit}`,
       b: `${formatNumber(roundTo10(retail * PARTNER_PRICING.REFERRAL_SHARE))}${unit}`,
     }
   }
   const reseller = resellerPrice(row.id as PartnerPlanId)
   return {
-    price,
+    priceLabel,
+    compareAt: d.compareAt,
     a: `${formatNumber(reseller)}${unit}`,
     b: `${formatNumber(retail - reseller)}${unit}`,
   }
 }
 
 /** Блок 1: тарифы и сколько вы получаете с одного клиента на тарифе — по выбранной модели. */
-function TariffTable({ audience, mode }: { audience: Audience; mode: PartnerMode }) {
+function TariffList({ audience, mode }: { audience: Audience; mode: PartnerMode }) {
   const H = T.tariffs.headers
+  const earnA = mode === 'referral' ? tpl(H.referralFirst) : tpl(H.resellerPrice)
+  const earnB = mode === 'referral' ? tpl(H.referralMonthly) : H.share
   return (
-    <div className="partners-table-wrap" data-testid="tariff-table">
-      <table className="partners-table">
-        <thead>
-          <tr>
-            <th>{H.plan}</th>
-            <th>{H.credits}</th>
-            <th>{H.price}</th>
-            {mode === 'referral' ? (
-              <>
-                <th>{tpl(H.referralFirst)}</th>
-                <th>{tpl(H.referralMonthly)}</th>
-              </>
-            ) : (
-              <>
-                <th>{tpl(H.resellerPrice)}</th>
-                <th>{H.share}</th>
-              </>
-            )}
-          </tr>
-        </thead>
-        <tbody>
-          {PARTNER_PRICING.plans.filter((row) => row.audience === audience).map((row) => {
-            const { price, a, b } = tariffCells(row, mode)
-            return (
-              <tr key={row.id}>
-                <td>{T.tariffs.planNames[row.id]}</td>
-                <td>{planCell(row.credits)}</td>
-                <td>{price}</td>
-                <td>{a}</td>
-                <td>{b}</td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
+    <div className="partners-tariff-list" data-testid="tariff-table">
+      {PARTNER_PRICING.plans.filter((row) => row.audience === audience).map((row) => {
+        const { priceLabel, compareAt, a, b } = tariffCells(row, mode)
+        return (
+          <article key={row.id} className="partners-tariff-card" data-testid={`tariff-${row.id}`}>
+            <h3 className="partners-tariff-card__name">{T.tariffs.planNames[row.id]}</h3>
+            <dl className="partners-tariff-card__grid">
+              <div>
+                <dt>{H.credits}</dt>
+                <dd>{planCell(row.credits)}</dd>
+              </div>
+              <div>
+                <dt>{H.price}</dt>
+                <dd>
+                  {compareAt != null && (
+                    <span className="partners-tariff-card__was">{formatTenge(compareAt)}</span>
+                  )}
+                  <span>{priceLabel}</span>
+                </dd>
+              </div>
+              <div>
+                <dt>{earnA}</dt>
+                <dd>{a}</dd>
+              </div>
+              <div>
+                <dt>{earnB}</dt>
+                <dd>{b}</dd>
+              </div>
+            </dl>
+          </article>
+        )
+      })}
     </div>
   )
 }
@@ -365,8 +380,6 @@ export function LaunchesTable({ audience }: { audience: Audience }) {
 
 function Faq() {
   const [open, setOpen] = useState<number | null>(0)
-  const [expanded, setExpanded] = useState(false)
-  const visible = expanded ? T.faq.items : T.faq.items.slice(0, T.faq.previewCount)
   return (
     <section id="partner-faq" className="section-shell relative">
       <div className="page-columns" aria-hidden />
@@ -375,7 +388,7 @@ function Faq() {
           {T.faq.title}
         </h2>
         <div className="px-5 md:col-span-2 md:px-6 md:pr-8">
-          {visible.map((item, i) => {
+          {T.faq.items.map((item, i) => {
             const isOpen = open === i
             return (
               <div key={item.q} className="border-b border-[#d6d6d6]">
@@ -400,18 +413,6 @@ function Faq() {
               </div>
             )
           })}
-          {T.faq.items.length > T.faq.previewCount && (
-            <div className="mt-8 flex justify-start">
-              <button
-                type="button"
-                aria-expanded={expanded}
-                onClick={() => setExpanded((v) => !v)}
-                className="partners-cta partners-cta--ghost"
-              >
-                {expanded ? T.faq.collapse : T.faq.expand}
-              </button>
-            </div>
-          )}
         </div>
       </div>
     </section>
@@ -477,7 +478,7 @@ export function PartnersPage() {
           </div>
 
           <div className="mt-10">
-            <TariffTable audience={audience} mode={mode} />
+            <TariffList audience={audience} mode={mode} />
             <p className="partners-body mx-auto mt-6 max-w-[1040px] whitespace-pre-line text-center text-[13px]">{T.tariffs.siteNote}</p>
           </div>
 

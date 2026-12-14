@@ -52,12 +52,8 @@ const faqs = [
   },
 ]
 
-const PREVIEW_COUNT = 3
-
 export function Faq() {
   const [openIndex, setOpenIndex] = useState<number | null>(0)
-  const [expanded, setExpanded] = useState(false)
-  const visible = expanded ? faqs : faqs.slice(0, PREVIEW_COUNT)
   const sectionRef = useRef<HTMLElement>(null)
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -81,7 +77,7 @@ export function Faq() {
           variants={staggerContainer}
           className="px-5 md:col-span-2 md:px-6 md:pr-8"
         >
-          {visible.map((item, i) => {
+          {faqs.map((item, i) => {
             const isOpen = openIndex === i
             return (
               <motion.div key={item.q} variants={staggerItem}>
@@ -117,18 +113,6 @@ export function Faq() {
               </motion.div>
             )
           })}
-          {faqs.length > PREVIEW_COUNT && (
-            <div className="mt-6 flex justify-start">
-              <button
-                type="button"
-                aria-expanded={expanded}
-                onClick={() => setExpanded((v) => !v)}
-                className="border border-[#111111] bg-transparent px-5 py-2.5 font-sans text-[12px] font-medium uppercase tracking-[0.08em] text-[#111111] transition-colors hover:bg-[#111111] hover:text-[#f2f2f2]"
-              >
-                {expanded ? 'Свернуть' : 'Развернуть'}
-              </button>
-            </div>
-          )}
         </motion.div>
 
       </motion.div>
