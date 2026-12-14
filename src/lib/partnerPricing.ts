@@ -20,13 +20,6 @@ export const PARTNER_PRICING = {
   retail: { solo: 14900, pro: 27900, team: 44900, agency: 79900 } as Record<PartnerPlanId, number>,
   /** Наценка публичных цен на главной (у партнёров клиенты покупают дешевле): × (1 + наценка), округление до 100 ₸. */
   PUBLIC_MARKUP: 0.3,
-  /**
-   * Временная публичная скидка на /pricing: показываем `price`, старую публичную цену — `compareAt` (перечёркнуто).
-   * Розница партнёров (`retail`) не меняется. Solo: было publicPrice(14900)=19400 → акция 14900.
-   */
-  PUBLIC_PROMO: {
-    solo: { price: 14900, compareAt: 19400 },
-  } as Partial<Record<PartnerPlanId, { price: number; compareAt: number }>>,
   /** Скидка при оплате за год. */
   ANNUAL_DISCOUNT: 0.2,
   /** Доля реферала (модель «Реферал»). */
@@ -92,27 +85,6 @@ export function publicPrice(value: number): number {
 export function annualMonthlyPrice(value: number): number {
   return roundTo100(publicPrice(value) * (1 - PARTNER_PRICING.ANNUAL_DISCOUNT))
 }
-
-/** Публичная цена плана с учётом акции: { price, compareAt|null }. */
-export function planPublicDisplay(
-  planId: PartnerPlanRow['id'],
-  retail: number,
-  billing: 'month' | 'year' = 'month',
-): { price: number; compareAt: number | null } {
-  const promo = planId === 'free' || planId === 'custom' ? undefined : PARTNER_PRICING.PUBLIC_PROMO[planId]
-  if (promo) {
-    if (billing === 'year') {
-      return {
-        price: roundTo100(promo.price * (1 - PARTNER_PRICING.ANNUAL_DISCOUNT)),
-        compareAt: roundTo100(promo.compareAt * (1 - PARTNER_PRICING.ANNUAL_DISCOUNT)),
-      }
-    }
-    return { price: promo.price, compareAt: promo.compareAt }
-  }
-  const calc = billing === 'year' ? annualMonthlyPrice : publicPrice
-  return { price: calc(retail), compareAt: null }
-}
-
 
 /** Сколько рекламных тестов на `people` людей влезает в кредиты тарифа (adCostPerPerson кредитов за человека). */
 export function adTestsFor(credits: number, people: number): number {

@@ -13,7 +13,7 @@ Generated from partnerPricing (do not edit numbers by hand).
 | Plan | Price / mo | Credits / mo | Max people / test |
 |------|------------|--------------|-------------------|
 | Free | 0 ₸ | 1 000 | 5 |
-| Solo | 14 900 ₸ (было 19 400 ₸) | 15 000 | 15 |
+| Solo | 19 400 ₸ | 15 000 | 15 |
 | Pro | 36 300 ₸ | 30 000 | 20 |
 
 ## Business (бизнес)
