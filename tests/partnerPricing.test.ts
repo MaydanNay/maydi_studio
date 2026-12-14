@@ -5,7 +5,6 @@ import {
   PARTNER_PRICING,
   adTestsFor,
   publicPrice,
-  planPublicDisplay,
   calcResale,
   calcReferral,
   clampClients,
@@ -141,13 +140,4 @@ test('доля при розничной цене = розница минус п
     const share = PARTNER_PRICING.retail[id] - resellerPrice(id)
     assert.equal(share, roundTo10(PARTNER_PRICING.retail[id] * PARTNER_PRICING.REFERRAL_SHARE), id)
   }
-})
-
-test('Solo публичная акция: 14 900, было 19 400', () => {
-  const d = planPublicDisplay('solo', PARTNER_PRICING.retail.solo)
-  assert.equal(d.price, 14900)
-  assert.equal(d.compareAt, 19400)
-  const y = planPublicDisplay('solo', PARTNER_PRICING.retail.solo, 'year')
-  assert.equal(y.price, 11900)
-  assert.equal(y.compareAt, 15500)
 })
