@@ -381,6 +381,15 @@ export function LaunchesTable({ audience }: { audience: Audience }) {
 
 function Faq() {
   const [open, setOpen] = useState<number | null>(0)
+  const items = useMemo(() => {
+    const keys = T.faq.homeKeys
+    if (!keys.length) return [...T.faq.items]
+    const byQ = new Map<string, (typeof T.faq.items)[number]>(T.faq.items.map((item) => [item.q, item]))
+    return keys.flatMap((q) => {
+      const item = byQ.get(q)
+      return item ? [item] : []
+    })
+  }, [])
   return (
     <section id="partner-faq" className="section-shell relative">
       <div className="page-columns" aria-hidden />
@@ -389,7 +398,7 @@ function Faq() {
           {T.faq.title}
         </h2>
         <div className="px-5 md:col-span-2 md:px-6 md:pr-8">
-          {T.faq.items.map((item, i) => {
+          {items.map((item, i) => {
             const isOpen = open === i
             return (
               <div key={item.q} className="border-b border-[#d6d6d6]">
@@ -458,7 +467,9 @@ export function PartnersPage() {
 
       <Section id="partner-ladder" title={tpl(T.ladder.title)} tone="alt">
         <Ladder />
-        <p className="partners-body mx-auto mt-10 max-w-[56ch] text-center">{T.ladder.lead}</p>
+        {T.ladder.lead ? (
+          <p className="partners-body mx-auto mt-10 max-w-[56ch] text-center">{T.ladder.lead}</p>
+        ) : null}
       </Section>
 
       <Section id="partner-sell" title={T.sell.title}>
@@ -501,54 +512,34 @@ export function PartnersPage() {
       </Section>
 
       <Section id="partner-benefits" title={T.benefits.title} tone="alt">
-        <div className="grid gap-px md:grid-cols-2">
+        <div className="grid gap-px md:grid-cols-3">
           {T.benefits.items.map((b) => (
-            <div key={b.t} className="border-t border-[#d6d6d6] py-5 md:pr-10">
+            <div key={b.t} className="border-t border-[#d6d6d6] py-5 md:pr-8">
               <p className="mb-2 font-sans text-[14px] font-medium text-[#111111]">{b.t}</p>
               <p className="partners-body text-[14px]">{tpl(b.d)}</p>
             </div>
           ))}
         </div>
+        <p id="partner-cabinet" className="partners-body mx-auto mt-8 max-w-[56ch] text-center text-[14px]">
+          {T.benefits.cabinetNote}
+        </p>
 
-        <div
-          id="partner-cabinet"
-          className="mt-16 border border-[#111111] bg-[#f7f7f6] p-6 md:p-8"
-        >
-          <p className="mb-2 text-center font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.18em] text-[#6b6b6b]">
-            В разработке
-          </p>
-          <h3 className="mb-3 text-center font-[family-name:var(--font-brand)] text-[1.25rem] leading-[1.2] tracking-[-0.02em] text-[#111111]">
-            {T.benefits.cabinet.title}
+        <div className="mt-16 border-t border-[#111111]/15 pt-14 text-center">
+          <h3 className="mb-3 font-[family-name:var(--font-brand)] text-[1.25rem] leading-[1.2] tracking-[-0.02em] text-[#111111]">
+            {T.materials.title}
           </h3>
-          <p className="partners-body mx-auto mb-8 max-w-[52ch] text-center text-[14px]">
-            {T.benefits.cabinet.lead}
-          </p>
-          <div className="grid gap-6 md:grid-cols-2 md:gap-8">
-            <div>
-              <h4 className="mb-4 font-[family-name:var(--font-brand)] text-[1.0625rem] tracking-[-0.02em] text-[#111111]">
-                {T.benefits.cabinet.nowTitle}
-              </h4>
-              <Bullets items={T.benefits.cabinet.now} />
-            </div>
-            <div>
-              <h4 className="mb-4 font-[family-name:var(--font-brand)] text-[1.0625rem] tracking-[-0.02em] text-[#111111]">
-                {T.benefits.cabinet.soonTitle}
-              </h4>
-              <Bullets items={T.benefits.cabinet.soon} />
-            </div>
-          </div>
-          <p className="partners-body mx-auto mt-8 max-w-[64ch] text-center text-[13px]">
-            {T.benefits.cabinet.note}
-          </p>
-        </div>
-
-        <div className="mt-16 border-t border-[#111111]/15 pt-14">
-          <h3 className="mb-3 text-center font-[family-name:var(--font-brand)] text-[1.25rem] leading-[1.2] tracking-[-0.02em] text-[#111111]">
-            {T.objections.title}
-          </h3>
-          <p className="partners-body mx-auto mb-8 max-w-[48ch] text-center text-[14px]">{T.objections.lead}</p>
-          <ObjectionList items={T.objections.items.slice(0, T.objections.previewCount)} />
-          <div className="mt-8 flex justify-center">
+          <p className="partners-body mx-auto mb-8 max-w-[48ch] text-[14px]">{T.materials.lead}</p>
+          <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <a
+              href={appHref(MATERIALS_PATH)}
+              onClick={(e) => {
+                e.preventDefault()
+                navigate(MATERIALS_PATH)
+              }}
+              className="partners-cta partners-cta--ghost"
+            >
+              {T.materials.button}
+            </a>
             <a
               href={appHref(OBJECTIONS_PATH)}
               onClick={(e) => {
@@ -557,47 +548,11 @@ export function PartnersPage() {
               }}
               className="partners-cta partners-cta--ghost"
             >
-              {T.objections.allButton}
+              {T.materials.objectionsButton}
             </a>
           </div>
         </div>
-        <div className="mt-16 border-t border-[#111111]/15 pt-14">
-          <h3 className="mb-8 text-center font-[family-name:var(--font-brand)] text-[1.25rem] leading-[1.2] tracking-[-0.02em] text-[#111111]">
-            {T.materials.title}
-          </h3>
-        <div className="grid gap-4 md:grid-cols-3">
-          {T.materials.cards.map((c) => {
-            const to =
-              c.id === 'material-objections' ? OBJECTIONS_PATH : `${MATERIALS_PATH}#${c.id}`
-            return (
-            <a
-              key={c.id}
-              href={appHref(to)}
-              onClick={(e) => {
-                e.preventDefault()
-                navigate(to)
-              }}
-              className="block border border-[#111111]/20 p-5 transition-colors hover:border-[#111111]"
-            >
-              <p className="mb-2 font-sans text-[14px] font-medium text-[#111111]">{c.title}</p>
-              <p className="partners-body text-[14px]">{c.text}</p>
-            </a>
-            )
-          })}
-        </div>
-        <div className="mt-8 flex justify-center">
-          <a
-            href={appHref(MATERIALS_PATH)}
-            onClick={(e) => {
-              e.preventDefault()
-              navigate(MATERIALS_PATH)
-            }}
-            className="partners-cta partners-cta--ghost"
-          >
-            {T.materials.button}
-          </a>
-        </div>
-        </div>
+
         <div className="mt-14 grid gap-4 md:grid-cols-2 md:gap-6">
           <div className="border border-[#111111] bg-[#f7f7f6] p-6 md:p-8">
             <h3 className="mb-4 font-[family-name:var(--font-brand)] text-[1.0625rem] tracking-[-0.02em]">{T.benefits.startTitle}</h3>
