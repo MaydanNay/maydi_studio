@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   PARTNER_PRICING,
+  PLAN_IDS,
   adTestsFor,
   publicPrice,
   planPartnerClientDisplay,
@@ -13,7 +14,6 @@ import {
   clampPricePct,
   clampPromoDiscount,
   formatTenge,
-  netOfFee,
   promoEarnAtZeroDiscount,
   resellerPrice,
   roundTo10,
@@ -29,17 +29,34 @@ test('партнёрские цены: розница × 0,70', () => {
   assert.equal(resellerPrice('agency'), 55930)
 })
 
-test('промокод: 1 Team, скидка 0% → заработок = нетто(R) − нетто(R×0,7)', () => {
-  const retail = PARTNER_PRICING.retail.team
-  const expected = roundTo10(netOfFee(retail) - netOfFee(retail * (1 - PARTNER_PRICING.RESELLER_DISCOUNT)))
-  // clamp мин. 1%: считаем вручную при d=0 через promoEarnAtZeroDiscount
-  assert.equal(promoEarnAtZeroDiscount(retail), expected)
+test('якорный: Solo, скидка 20% → цена 15 520, закупка 10 430, заработок 4 235 ₸', () => {
+  assert.equal(publicPrice(PARTNER_PRICING.retail.solo), 19400)
+  const r = calcPromo(counts(1, 0, 0), 20)
+  assert.equal(r.clientPrice, 15520)
+  assert.equal(r.purchase, 10430)
+  assert.equal(r.earnPerMonth, 4235)
 })
 
-test('промокод: Agency, скидка максимум → ориентир заработка 0', () => {
-  const r = calcPromo(counts(0, 0, 1), PARTNER_PRICING.PROMO_DISCOUNT_MAX)
-  assert.equal(r.clientPrice, roundTo10(PARTNER_PRICING.retail.agency * (1 - PARTNER_PRICING.RESELLER_DISCOUNT)))
-  assert.equal(r.earnPerMonth, 0)
+test('промокод: скидка 1% и 30% — заработок > 0 на всех тарифах; при 30% цена клиента выше закупки', () => {
+  for (const id of PLAN_IDS) {
+    const one = { solo: 0, pro: 0, team: 0, agency: 0, [id]: 1 }
+    const low = calcPromo(one, 1)
+    const high = calcPromo(one, 30)
+    assert.ok(low.earnPerMonth > 0, `${id} @1%`)
+    assert.ok(high.earnPerMonth > 0, `${id} @30%`)
+    assert.ok(high.clientPrice > high.purchase, `${id} @30% цена > закупка`)
+  }
+})
+
+test('promoEarnAtZeroDiscount совпадает с calcPromo при скидке 0% (через publicPrice)', () => {
+  for (const id of PLAN_IDS) {
+    const retail = PARTNER_PRICING.retail[id]
+    const zero = promoEarnAtZeroDiscount(retail)
+    // clamp мин. 1% — считаем вручную ту же формулу
+    const client = publicPrice(retail)
+    const purchase = resellerPrice(id)
+    assert.equal(zero, Math.round((client - purchase) * PARTNER_PRICING.NET_FACTOR), id)
+  }
 })
 
 test('перепродажа: 1 Team и 1 Agency по 100%', () => {
@@ -58,13 +75,12 @@ test('сетка: кредиты и ₸ за кредит убывают с ро
   }
 })
 
-test('промокод: 3 Pro, скидка 10% — цена клиента и заработок по формуле кабинета', () => {
-  const retail = 3 * PARTNER_PRICING.retail.pro
-  const d = 0.1
+test('промокод: 3 Pro, скидка 10% — от цены на сайте', () => {
+  const site = 3 * publicPrice(PARTNER_PRICING.retail.pro)
   const r = calcPromo(counts(0, 3, 0), 10)
-  assert.equal(r.clientPrice, roundTo10(retail * (1 - d)))
-  assert.equal(r.purchase, roundTo10(retail * (1 - PARTNER_PRICING.RESELLER_DISCOUNT)))
-  assert.equal(r.earnPerMonth, roundTo10(netOfFee(retail * (1 - d)) - netOfFee(retail * (1 - PARTNER_PRICING.RESELLER_DISCOUNT))))
+  assert.equal(r.clientPrice, roundTo10(site * 0.9))
+  assert.equal(r.purchase, 3 * resellerPrice('pro'))
+  assert.equal(r.earnPerMonth, Math.round((r.clientPrice - r.purchase) * PARTNER_PRICING.NET_FACTOR))
 })
 
 test('перепродажа: 5 клиентов Pro по 100%', () => {

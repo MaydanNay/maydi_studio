@@ -2,8 +2,8 @@
  * Единственное место, где живут цифры партнёрской программы.
  * Верстка и тексты берут значения отсюда (см. src/i18n/partners.ru.ts: плейсхолдеры подставляются из этого объекта).
  *
- * Две модели: промокод (скидка клиенту 1…DISCOUNT из заработка партнёра) и перепродажа для ТОО
- * (закупка retail × (1 − RESELLER_DISCOUNT)). Обычная реферальная ссылка /r с фиксированными % — снята.
+ * Две модели: промокод (скидка 1…DISCOUNT от цены на сайте; заработок как в кабинете через NET_FACTOR)
+ * и перепродажа для ТОО (закупка retail × (1 − RESELLER_DISCOUNT)). Ссылка /r с фиксированными % — снята.
  */
 export type PartnerPlanId = 'solo' | 'pro' | 'team' | 'agency'
 
@@ -36,8 +36,11 @@ export const PARTNER_PRICING = {
   PROMO_DISCOUNT_MAX: 30,
   PROMO_DISCOUNT_STEP: 1,
   PROMO_DISCOUNT_DEFAULT: 10,
-  /** Ориентир комиссии платёжной системы. */
-  PAYMENT_FEE: 0.03,
+  /**
+   * Нетто после НДС и эквайринга в расчёте промокода — как в кабинете партнёра.
+   * Заработок = (цена клиента − закупка) × NET_FACTOR.
+   */
+  NET_FACTOR: 0.832,
   /** Докупка кредитов вне тарифа, ₸ за кредит: розница и для партнёров. По подписке кредит дешевле (см. subscriptionCreditRange). */
   creditPrice: { retail: 5, reseller: 3 },
   creditMinPack: 5000,
@@ -125,48 +128,53 @@ function sumRetail(counts: ClientCounts): number {
   return PLAN_IDS.reduce((acc, id) => acc + counts[id] * PARTNER_PRICING.retail[id], 0)
 }
 
+/** Сумма витринных цен на сайте (publicPrice) по числу клиентов. */
+function sumPublic(counts: ClientCounts): number {
+  return PLAN_IDS.reduce((acc, id) => acc + counts[id] * publicPrice(PARTNER_PRICING.retail[id]), 0)
+}
+
+/** Сумма закупок R×(1−скидка), поштучно через resellerPrice. */
+function sumPurchase(counts: ClientCounts): number {
+  return PLAN_IDS.reduce((acc, id) => acc + counts[id] * resellerPrice(id), 0)
+}
+
 export function totalClients(counts: ClientCounts): number {
   return PLAN_IDS.reduce((acc, id) => acc + counts[id], 0)
 }
 
-/** Нетто после ориентира комиссии платёжной системы. */
-export function netOfFee(gross: number): number {
-  return gross * (1 - PARTNER_PRICING.PAYMENT_FEE)
-}
-
 export type PromoResult = {
-  /** Цена клиента до комиссии (розница × (1 − скидка %)). */
+  /** Цена клиента: publicPrice(R) × (1 − скидка/100), округление до 10 ₸. */
   clientPrice: number
-  /** Закупка R×(1−RESELLER_DISCOUNT), до комиссии. */
+  /** Закупка R×(1−RESELLER_DISCOUNT), округление до 10 ₸. */
   purchase: number
-  /** Заработок в месяц: нетто(цена клиента) − нетто(закупка). */
+  /** Заработок в месяц: (цена клиента − закупка) × NET_FACTOR, как в кабинете. */
   earnPerMonth: number
   earnPerYear: number
 }
 
 /**
- * Промокод: скидка % клиенту из заработка партнёра.
- * Заработок = нетто(цены клиента) − нетто(закупки R×0,7) — как в кабинете.
+ * Промокод: скидка % от цены на сайте (не от розничной сетки R).
+ * Заработок = (цена клиента − закупка) × NET_FACTOR — как в кабинете партнёра.
  */
 export function calcPromo(counts: ClientCounts, discountPct: number): PromoResult {
-  const retail = sumRetail(counts)
   const d = clampPromoDiscount(discountPct) / 100
-  const clientGross = retail * (1 - d)
-  const purchaseGross = retail * (1 - PARTNER_PRICING.RESELLER_DISCOUNT)
-  const earn = netOfFee(clientGross) - netOfFee(purchaseGross)
+  const clientPrice = roundTo10(sumPublic(counts) * (1 - d))
+  const purchase = sumPurchase(counts)
+  const earn = Math.round((clientPrice - purchase) * PARTNER_PRICING.NET_FACTOR)
   return {
-    clientPrice: roundTo10(clientGross),
-    purchase: roundTo10(purchaseGross),
-    earnPerMonth: roundTo10(earn),
-    earnPerYear: roundTo10(earn * 12),
+    clientPrice,
+    purchase,
+    earnPerMonth: earn,
+    earnPerYear: Math.round(earn * 12),
   }
 }
 
-/** Ориентир заработка с одного тарифа при скидке 0% (нетто(R) − нетто(R×0,7)). */
+/** Ориентир заработка с одного тарифа при скидке 0% — та же формула кабинета. */
 export function promoEarnAtZeroDiscount(retail: number): number {
   if (retail <= 0) return 0
-  const purchase = retail * (1 - PARTNER_PRICING.RESELLER_DISCOUNT)
-  return roundTo10(netOfFee(retail) - netOfFee(purchase))
+  const clientPrice = publicPrice(retail)
+  const purchase = roundTo10(retail * (1 - PARTNER_PRICING.RESELLER_DISCOUNT))
+  return Math.round((clientPrice - purchase) * PARTNER_PRICING.NET_FACTOR)
 }
 
 export type ResaleResult = {
