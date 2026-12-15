@@ -30,7 +30,11 @@ export function PartnersObjectionsPage() {
   return (
     <div className="partners-page partners-materials">
       <div className="pt-28 md:pt-32">
-        <Section id="partner-objections" title={T.objections.pageTitle} lead={T.objections.pageLead}>
+        <Section
+          id="partner-objections"
+          title={T.objections.pageTitle}
+          lead={`${T.objections.pageLead} Всего ${T.objections.items.length}.`}
+        >
           <div className="partners-no-print mb-10 flex flex-wrap justify-center gap-3">
             <button type="button" onClick={() => window.print()} className="partners-cta partners-cta--solid">
               {T.materials.pdf}

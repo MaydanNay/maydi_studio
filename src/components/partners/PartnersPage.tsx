@@ -25,15 +25,30 @@ export const MATERIALS_PATH = '/partners/materials'
 export const OBJECTIONS_PATH = '/partners/objections'
 export const PARTNERS_LIST_PATH = '/partners/list'
 
-export function ObjectionList({ items }: { items: ReadonlyArray<{ q: string; a: string }> }) {
+export function ObjectionList({
+  items,
+  start = 1,
+}: {
+  items: ReadonlyArray<{ q: string; a: string }>
+  /** Номер первого пункта (для превью на материалах — с 1). */
+  start?: number
+}) {
   return (
     <div className="mx-auto max-w-[900px]">
-      {items.map((o) => (
-        <div key={o.q} className="grid gap-2 border-b border-[#d6d6d6] py-4 md:grid-cols-[16rem_1fr] md:gap-8">
-          <p className="font-sans text-[14px] font-medium text-[#111111]">{o.q}</p>
-          <p className="partners-body text-[14px]">{tpl(o.a)}</p>
-        </div>
-      ))}
+      {items.map((o, i) => {
+        const n = String(start + i).padStart(2, '0')
+        return (
+          <div key={o.q} className="grid gap-2 border-b border-[#d6d6d6] py-4 md:grid-cols-[16rem_1fr] md:gap-8">
+            <p className="font-sans text-[14px] font-medium text-[#111111]">
+              <span className="mr-2 inline-block w-[2.25ch] tabular-nums text-[#888888]" aria-hidden>
+                {n}.
+              </span>
+              {o.q}
+            </p>
+            <p className="partners-body text-[14px]">{tpl(o.a)}</p>
+          </div>
+        )
+      })}
     </div>
   )
 }
