@@ -4,10 +4,11 @@ import { partnersRu as T } from '../../i18n/partners.ru'
 import {
   PARTNER_PRICING,
   PLAN_IDS,
+  calcPromo,
   calcResale,
-  calcReferral,
   clampClients,
   clampPricePct,
+  clampPromoDiscount,
   formatTenge,
   tpl,
   totalClients,
@@ -29,6 +30,7 @@ function ResultRow({ label, value, strong }: { label: string; value: string; str
 export function PartnerCalculator({ mode }: { mode: PartnerMode }) {
   const [counts, setCounts] = useState<ClientCounts>({ ...PARTNER_PRICING.defaultClients })
   const [pricePct, setPricePct] = useState<number>(PARTNER_PRICING.priceDefaultPct)
+  const [promoDiscount, setPromoDiscount] = useState<number>(PARTNER_PRICING.PROMO_DISCOUNT_DEFAULT)
   const tracker = useRef(makeThrottledTracker())
   const firstRender = useRef(true)
 
@@ -38,15 +40,20 @@ export function PartnerCalculator({ mode }: { mode: PartnerMode }) {
       firstRender.current = false
       return
     }
-    tracker.current.send('partners_calc_change', { mode, ...counts, price_pct: mode === 'resale' ? pricePct : undefined })
-  }, [counts, pricePct, mode])
+    tracker.current.send('partners_calc_change', {
+      mode,
+      ...counts,
+      price_pct: mode === 'resale' ? pricePct : undefined,
+      promo_discount: mode === 'referral' ? promoDiscount : undefined,
+    })
+  }, [counts, pricePct, promoDiscount, mode])
   useEffect(() => {
     const t = tracker.current
     return () => t.cancel()
   }, [])
 
   const empty = totalClients(counts) === 0
-  const referral = useMemo(() => calcReferral(counts), [counts])
+  const promo = useMemo(() => calcPromo(counts, promoDiscount), [counts, promoDiscount])
   const resale = useMemo(() => calcResale(counts, pricePct), [counts, pricePct])
 
   const setCount = (id: keyof ClientCounts, value: number) =>
@@ -94,6 +101,28 @@ export function PartnerCalculator({ mode }: { mode: PartnerMode }) {
           </div>
         ))}
 
+        {mode === 'referral' && (
+          <div className="py-5">
+            <label
+              htmlFor="partner-promo-discount"
+              className="mb-3 flex items-baseline justify-between gap-4 font-sans text-[14px] font-medium text-[#111111]"
+            >
+              <span>{T.calc.promoDiscountLabel}</span>
+              <span className="font-[family-name:var(--font-jetbrains)] text-[14px]">{promoDiscount}%</span>
+            </label>
+            <input
+              id="partner-promo-discount"
+              type="range"
+              min={PARTNER_PRICING.PROMO_DISCOUNT_MIN}
+              max={PARTNER_PRICING.PROMO_DISCOUNT_MAX}
+              step={PARTNER_PRICING.PROMO_DISCOUNT_STEP}
+              value={promoDiscount}
+              onChange={(e) => setPromoDiscount(clampPromoDiscount(Number(e.target.value)))}
+              className="w-full accent-[#111111]"
+            />
+          </div>
+        )}
+
         {mode === 'resale' && (
           <div className="py-5">
             <label
@@ -121,17 +150,15 @@ export function PartnerCalculator({ mode }: { mode: PartnerMode }) {
         <p className="receipt__head" aria-hidden>mimora · расчёт</p>
         {empty ? (
           <>
-            <ResultRow label={mode === 'resale' ? T.calc.resale.leftMonth : T.calc.referral.perMonth} value="—" strong />
+            <ResultRow label={mode === 'resale' ? T.calc.resale.leftMonth : T.calc.promo.earnMonth} value="—" strong />
             <p className="receipt__note">{T.calc.empty}</p>
           </>
         ) : mode === 'referral' ? (
           <>
-            <ResultRow label={T.calc.referral.firstMonth} value={formatTenge(referral.firstMonth)} />
-            <ResultRow label={T.calc.referral.perMonth} value={formatTenge(referral.perMonth)} strong />
-            <ResultRow label={T.calc.referral.perYear} value={formatTenge(referral.perYear)} />
-            <p className="receipt__note">
-              {T.calc.referral.afterFee.replace('{VALUE}', formatTenge(referral.afterFeePerMonth))}
-            </p>
+            <ResultRow label={T.calc.promo.clientPrice} value={formatTenge(promo.clientPrice)} />
+            <ResultRow label={tpl(T.calc.promo.purchase)} value={formatTenge(promo.purchase)} />
+            <ResultRow label={T.calc.promo.earnMonth} value={formatTenge(promo.earnPerMonth)} strong />
+            <ResultRow label={T.calc.promo.earnYear} value={formatTenge(promo.earnPerYear)} />
           </>
         ) : (
           <>

@@ -1,6 +1,9 @@
 /**
  * Единственное место, где живут цифры партнёрской программы.
  * Верстка и тексты берут значения отсюда (см. src/i18n/partners.ru.ts: плейсхолдеры подставляются из этого объекта).
+ *
+ * Две модели: промокод (скидка 1…DISCOUNT от цены на сайте; заработок как в кабинете через NET_FACTOR)
+ * и перепродажа для ТОО (закупка retail × (1 − RESELLER_DISCOUNT)). Ссылка /r с фиксированными % — снята.
  */
 export type PartnerPlanId = 'solo' | 'pro' | 'team' | 'agency'
 
@@ -22,23 +25,26 @@ export const PARTNER_PRICING = {
   PUBLIC_MARKUP: 0.3,
   /** Скидка при оплате за год. */
   ANNUAL_DISCOUNT: 0.2,
-  /** Доля реферала (модель «Реферал»). */
-  REFERRAL_SHARE: 0.3,
-  /** Доля реферала с первого платежа клиента. */
-  REFERRAL_FIRST_SHARE: 0.5,
-  /** Срок выплат по рефералу, месяцев. */
-  REFERRAL_MONTHS: 12,
   /**
    * Скидка закупки при перепродаже: партнёр платит retail × (1 − скидка).
    * Считается от розничной сетки (retail), не от публичной цены на сайте (retail × (1 + PUBLIC_MARKUP)).
+   * Верхняя граница скидки промокода клиенту — та же доля (из заработка партнёра).
    */
   RESELLER_DISCOUNT: 0.3,
-  /** Ориентир комиссии платёжной системы. */
-  PAYMENT_FEE: 0.03,
+  /** Скидка промокода клиенту, %: минимум / максимум (= RESELLER_DISCOUNT×100) / шаг / по умолчанию в калькуляторе. */
+  PROMO_DISCOUNT_MIN: 1,
+  PROMO_DISCOUNT_MAX: 30,
+  PROMO_DISCOUNT_STEP: 1,
+  PROMO_DISCOUNT_DEFAULT: 10,
+  /**
+   * Нетто после НДС и эквайринга в расчёте промокода — как в кабинете партнёра.
+   * Заработок = (цена клиента − закупка) × NET_FACTOR.
+   */
+  NET_FACTOR: 0.832,
   /** Докупка кредитов вне тарифа, ₸ за кредит: розница и для партнёров. По подписке кредит дешевле (см. subscriptionCreditRange). */
   creditPrice: { retail: 5, reseller: 3 },
   creditMinPack: 5000,
-  /** Демо-кредиты партнёру в месяц на пилоте. */
+  /** Демо-кредиты партнёру в месяц. */
   DEMO_CREDITS_PER_MONTH: 3000,
   /** Индивидуальный тариф: от скольки кредитов и от какой цены, ₸/мес. */
   custom: { minCredits: 600000, minPrice: 500000 },
@@ -108,7 +114,6 @@ export function planPartnerClientDisplay(retail: number): { price: number; compa
   return { price: retail, compareAt: publicPrice(retail) }
 }
 
-
 /** Сколько рекламных тестов на `people` людей влезает в кредиты тарифа (adCostPerPerson кредитов за человека). */
 export function adTestsFor(credits: number, people: number): number {
   return Math.floor(credits / (PARTNER_PRICING.examples.adCostPerPerson * people))
@@ -123,30 +128,53 @@ function sumRetail(counts: ClientCounts): number {
   return PLAN_IDS.reduce((acc, id) => acc + counts[id] * PARTNER_PRICING.retail[id], 0)
 }
 
+/** Сумма витринных цен на сайте (publicPrice) по числу клиентов. */
+function sumPublic(counts: ClientCounts): number {
+  return PLAN_IDS.reduce((acc, id) => acc + counts[id] * publicPrice(PARTNER_PRICING.retail[id]), 0)
+}
+
+/** Сумма закупок R×(1−скидка), поштучно через resellerPrice. */
+function sumPurchase(counts: ClientCounts): number {
+  return PLAN_IDS.reduce((acc, id) => acc + counts[id] * resellerPrice(id), 0)
+}
+
 export function totalClients(counts: ClientCounts): number {
   return PLAN_IDS.reduce((acc, id) => acc + counts[id], 0)
 }
 
-export type ReferralResult = {
-  /** Первый платёж клиентов (доля REFERRAL_FIRST_SHARE). */
-  firstMonth: number
-  /** Со второго месяца (доля REFERRAL_SHARE). */
-  perMonth: number
-  perYear: number
-  afterFeePerMonth: number
+export type PromoResult = {
+  /** Цена клиента: publicPrice(R) × (1 − скидка/100), округление до 10 ₸. */
+  clientPrice: number
+  /** Закупка R×(1−RESELLER_DISCOUNT), округление до 10 ₸. */
+  purchase: number
+  /** Заработок в месяц: (цена клиента − закупка) × NET_FACTOR, как в кабинете. */
+  earnPerMonth: number
+  earnPerYear: number
 }
 
-/** Реферал: первый платёж Σ n × розница × REFERRAL_FIRST_SHARE; далее в месяц × REFERRAL_SHARE; за год = первый + 11 месяцев; после комиссии × (1 − PAYMENT_FEE). */
-export function calcReferral(counts: ClientCounts): ReferralResult {
-  const retail = sumRetail(counts)
-  const monthly = retail * PARTNER_PRICING.REFERRAL_SHARE
-  const first = retail * PARTNER_PRICING.REFERRAL_FIRST_SHARE
+/**
+ * Промокод: скидка % от цены на сайте (не от розничной сетки R).
+ * Заработок = (цена клиента − закупка) × NET_FACTOR — как в кабинете партнёра.
+ */
+export function calcPromo(counts: ClientCounts, discountPct: number): PromoResult {
+  const d = clampPromoDiscount(discountPct) / 100
+  const clientPrice = roundTo10(sumPublic(counts) * (1 - d))
+  const purchase = sumPurchase(counts)
+  const earn = Math.round((clientPrice - purchase) * PARTNER_PRICING.NET_FACTOR)
   return {
-    firstMonth: roundTo10(first),
-    perMonth: roundTo10(monthly),
-    perYear: roundTo10(first + monthly * (PARTNER_PRICING.REFERRAL_MONTHS - 1)),
-    afterFeePerMonth: roundTo10(monthly * (1 - PARTNER_PRICING.PAYMENT_FEE)),
+    clientPrice,
+    purchase,
+    earnPerMonth: earn,
+    earnPerYear: Math.round(earn * 12),
   }
+}
+
+/** Ориентир заработка с одного тарифа при скидке 0% — та же формула кабинета. */
+export function promoEarnAtZeroDiscount(retail: number): number {
+  if (retail <= 0) return 0
+  const clientPrice = publicPrice(retail)
+  const purchase = roundTo10(retail * (1 - PARTNER_PRICING.RESELLER_DISCOUNT))
+  return Math.round((clientPrice - purchase) * PARTNER_PRICING.NET_FACTOR)
 }
 
 export type ResaleResult = {
@@ -192,6 +220,13 @@ export function clampPricePct(value: number): number {
   return Math.min(max, Math.max(min, stepped))
 }
 
+export function clampPromoDiscount(value: number): number {
+  const { PROMO_DISCOUNT_MIN: min, PROMO_DISCOUNT_MAX: max, PROMO_DISCOUNT_STEP: step } = PARTNER_PRICING
+  if (!Number.isFinite(value)) return PARTNER_PRICING.PROMO_DISCOUNT_DEFAULT
+  const stepped = Math.round(value / step) * step
+  return Math.min(max, Math.max(min, stepped))
+}
+
 const NBSP = '\u00A0'
 
 /** Число с пробелами между тысячами (неразрывными). */
@@ -215,14 +250,12 @@ export function subscriptionCreditRange(publicPrices = false): { min: number; ma
 /** Числа для подстановки в тексты: `{PRICE_PRO}` и т.п. Тексты не содержат цифр тарифов, только токены. */
 export function partnerTokens(): Record<string, string> {
   const P = PARTNER_PRICING
-  const referralExample = calcReferral({ solo: 0, pro: 3, team: 0, agency: 0 })
   const resaleExample = calcResale({ solo: 0, pro: 5, team: 0, agency: 0 }, 100)
   const comma = (n: number) => n.toString().replace('.', ',')
   return {
-    REFERRAL_PCT: pct(P.REFERRAL_SHARE),
-    REFERRAL_FIRST_PCT: pct(P.REFERRAL_FIRST_SHARE),
     DISCOUNT_PCT: pct(P.RESELLER_DISCOUNT),
-    REFERRAL_MONTHS: String(P.REFERRAL_MONTHS),
+    PROMO_MIN_PCT: String(P.PROMO_DISCOUNT_MIN),
+    PROMO_MAX_PCT: String(P.PROMO_DISCOUNT_MAX),
     DEMO_CREDITS: formatNumber(P.DEMO_CREDITS_PER_MONTH),
     PRICE_SOLO: formatTenge(P.retail.solo),
     PRICE_PRO: formatTenge(P.retail.pro),
@@ -236,8 +269,6 @@ export function partnerTokens(): Record<string, string> {
     CREDIT_RESELLER: `${comma(P.creditPrice.reseller)}${NBSP}₸`,
     SUB_CREDIT_RANGE: `${comma(subscriptionCreditRange().min)}–${comma(subscriptionCreditRange().max)}${NBSP}₸`,
     CREDIT_MIN: formatNumber(P.creditMinPack),
-    PRO_FIRST_SHARE: formatTenge(roundTo10(P.retail.pro * P.REFERRAL_FIRST_SHARE)),
-    PRO_SHARE_MONTH: formatTenge(roundTo10(P.retail.pro * P.REFERRAL_SHARE)),
     ADS_PRO: String(P.plans.find((x) => x.id === 'pro')?.ads100 ?? ''),
     ADS_AGENCY: String(P.plans.find((x) => x.id === 'agency')?.ads100 ?? ''),
     OFFER_CHECK_5: String(P.examples.offerCheck5),
@@ -248,9 +279,7 @@ export function partnerTokens(): Record<string, string> {
     AD_COST: String(P.examples.adCostPerPerson),
     REASONING_CREDITS: String(P.examples.reasoningCreditsPerAnswer),
     LADDER_CLIENTS: String(P.ladder[P.ladder.length - 1]),
-    LADDER_AMOUNT: formatTenge(calcReferral({ solo: 0, pro: P.ladder[P.ladder.length - 1], team: 0, agency: 0 }).perMonth),
-    EX_REF_MONTH: formatTenge(referralExample.perMonth),
-    EX_REF_YEAR: formatTenge(referralExample.perYear),
+    LADDER_FIRST: String(P.ladder[0]),
     EX_RES_PAY: formatTenge(resaleExample.youPayPerMonth),
     EX_RES_RECEIVE: formatTenge(resaleExample.youReceivePerMonth),
     EX_RES_LEFT: formatTenge(resaleExample.leftPerMonth),
