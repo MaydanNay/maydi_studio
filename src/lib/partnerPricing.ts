@@ -36,7 +36,7 @@ export const PARTNER_PRICING = {
   creditPrice: { retail: 5, reseller: 3 },
   creditMinPack: 5000,
   /** Демо-кредиты партнёру в месяц на пилоте. */
-  DEMO_CREDITS_PER_MONTH: 2000,
+  DEMO_CREDITS_PER_MONTH: 3000,
   /** Индивидуальный тариф: от скольки кредитов и от какой цены, ₸/мес. */
   custom: { minCredits: 600000, minPrice: 500000 },
   /** Что влезает в кредиты (для таблицы «Тарифы» и примеров). null = «нельзя», 'contract' = по договору. */
