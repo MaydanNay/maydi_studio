@@ -24,6 +24,8 @@ test('все токены {X} в словаре известны (после tpl
 
 test('тексты из ТЗ получаются из PARTNER_PRICING', () => {
   const t = partnerTokens()
+  assert.equal(PARTNER_PRICING.DEMO_CREDITS_PER_MONTH, 3000)
+  assert.equal(t.DEMO_CREDITS, '3 000')
   assert.equal(t.REFERRAL_PCT, '30%')
   assert.equal(t.PRICE_PRO, '27 900 ₸')
   assert.equal(t.RESELLER_PRO, '19 530 ₸')
@@ -67,6 +69,10 @@ test('в вёрстке и тексте нет зашитых цифр тари�
     for (const v of [plan.credits, plan.maxPeople, plan.rounds5, plan.rounds10, plan.ads100]) {
       if (typeof v === 'number' && v >= 1000) forbidden.push(String(v), String(v).replace(/(\d+)(\d{3})$/, '$1 $2'))
     }
+  }
+  // Демо-кредиты только через {DEMO_CREDITS}; старое 2000 тоже не должно торчать в тексте.
+  for (const n of [P.DEMO_CREDITS_PER_MONTH, 2000]) {
+    forbidden.push(String(n), String(n).replace(/(\d+)(\d{3})$/, '$1 $2'), String(n).replace(/(\d+)(\d{3})$/, `$1\u00a0$2`))
   }
   for (const f of files) {
     // maxLength поля формы (лимит символов) к тарифам не относится.
