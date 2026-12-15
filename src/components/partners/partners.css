@@ -104,10 +104,21 @@
 }
 
 .partners-tariff-card__was {
-  margin-right: 0.45rem;
+  margin-right: 0.35rem;
   font-weight: 400;
   text-decoration: line-through;
   opacity: 0.55;
+}
+
+.partners-tariff-card__was-note {
+  display: block;
+  margin: 0.15rem 0 0.35rem;
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6b6b6b;
 }
 
 @media (min-width: 768px) {
