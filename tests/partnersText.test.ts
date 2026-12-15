@@ -82,3 +82,30 @@ test('в вёрстке и тексте нет зашитых цифр тари�
     assert.ok(!/30%|(?<![\d,])[35]\s₸/.test(text), `${f}: зашитая ставка или цена кредита`)
   }
 })
+
+test('возражения: 61 пункт (01, 01а, 02..60), без запрещённых фраз и без «Шаг» в 43,44,48–51', () => {
+  const items = partnersRu.objections.items
+  assert.equal(items.length, 61)
+
+  const expectedNumbers = ['01', '01а', ...Array.from({ length: 59 }, (_, i) => String(i + 2).padStart(2, '0'))]
+  assert.deepEqual(
+    items.map((x) => x.n),
+    expectedNumbers,
+  )
+
+  const legalNoStep = new Set(['43', '44', '48', '49', '50', '51'])
+  const forbiddenPatterns = [/50%/i, /30\s+дней/i, /Кабинет\s+в\s+разработке/i, /гарантируем/i, /\[/, /Признать:|Уточнить:/i]
+
+  for (const item of items) {
+    const step = 'step' in item ? item.step : undefined
+    if (legalNoStep.has(item.n)) {
+      assert.equal(step, undefined, `Пункт ${item.n} не должен содержать «Шаг»`)
+    } else {
+      assert.ok(typeof step === 'string' && step.trim().length > 0, `Пункт ${item.n} должен содержать «Шаг»`)
+    }
+    const combined = `${item.q} ${tpl(item.a)} ${step ? tpl(step) : ''}`
+    for (const re of forbiddenPatterns) {
+      assert.ok(!re.test(combined), `Пункт ${item.n} содержит запрещённый фрагмент ${re}: ${combined}`)
+    }
+  }
+})
