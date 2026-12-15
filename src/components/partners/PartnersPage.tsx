@@ -28,7 +28,7 @@ export function ObjectionList({
   items,
   start = 1,
 }: {
-  items: ReadonlyArray<{ n?: string; q: string; a: string; step?: string }>
+  items: ReadonlyArray<{ n?: string; q: string; tag?: string; a: string; step?: string; plain?: boolean }>
   /** Номер первого пункта (для превью на материалах — с 1). */
   start?: number
 }) {
@@ -37,20 +37,36 @@ export function ObjectionList({
       {items.map((o, i) => {
         const n = o.n ?? String(start + i).padStart(2, '0')
         return (
-          <div key={o.q} className="grid gap-2 border-b border-[#d6d6d6] py-4 md:grid-cols-[16rem_1fr] md:gap-8">
+          <div
+            key={`${n}-${o.q}`}
+            id={`o-${n}`}
+            className="grid scroll-mt-24 gap-2 border-b border-[#d6d6d6] py-5 md:scroll-mt-28 md:grid-cols-[17rem_1fr] md:gap-8"
+          >
             <p className="font-sans text-[14px] font-medium text-[#111111]">
               <span className="mr-2 inline-block min-w-[2.75ch] tabular-nums text-[#888888]" aria-hidden>
                 {n}.
               </span>
               {o.q}
+              {o.tag ? (
+                <span className="ml-1.5 inline-block text-[12px] font-normal text-[#6b6b6b]">{o.tag}</span>
+              ) : null}
             </p>
             <div>
-              <p className="partners-body text-[14px]">{tpl(o.a)}</p>
-              {o.step ? (
-                <p className="mt-1.5 text-[13px] text-[#666666]">
-                  <span className="font-medium text-[#111111]">Шаг:</span> {tpl(o.step)}
-                </p>
-              ) : null}
+              {o.plain ? (
+                <p className="partners-body whitespace-pre-line text-[14px]">{tpl(o.a)}</p>
+              ) : (
+                <>
+                  <p className="mb-1 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.12em] text-[#6b6b6b]">
+                    {T.objections.answerLabel}
+                  </p>
+                  <p className="partners-body whitespace-pre-line text-[14px]">{tpl(o.a)}</p>
+                  {o.step ? (
+                    <p className="mt-2.5 text-[13px] text-[#555555]">
+                      <span className="font-medium text-[#111111]">{T.objections.stepLabel}:</span> {tpl(o.step)}
+                    </p>
+                  ) : null}
+                </>
+              )}
             </div>
           </div>
         )

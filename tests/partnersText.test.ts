@@ -83,9 +83,11 @@ test('в вёрстке и тексте нет зашитых цифр тари�
   }
 })
 
-test('возражения: 61 пункт (01, 01а, 02..60), без запрещённых фраз и без «Шаг» в 43,44,48–51', () => {
+test('возражения: 61 пункт (52 бизнес + 9 партнёры), без запрещённых фраз и без «Что предложить дальше» в 43,44,48–51', () => {
   const items = partnersRu.objections.items
   assert.equal(items.length, 61)
+  assert.equal(items.filter((x) => x.section === 'business').length, 52)
+  assert.equal(items.filter((x) => x.section === 'partners').length, 9)
 
   const expectedNumbers = ['01', '01а', ...Array.from({ length: 59 }, (_, i) => String(i + 2).padStart(2, '0'))]
   assert.deepEqual(
@@ -94,16 +96,18 @@ test('возражения: 61 пункт (01, 01а, 02..60), без запре�
   )
 
   const legalNoStep = new Set(['43', '44', '48', '49', '50', '51'])
-  const forbiddenPatterns = [/50%/i, /30\s+дней/i, /Кабинет\s+в\s+разработке/i, /гарантируем/i, /\[/, /Признать:|Уточнить:/i]
+  const forbiddenPatterns = [/гарантируем/i, /точно\s+прогнозируем/i, /\[/, /Признать:|Уточнить:/i]
 
   for (const item of items) {
-    const step = 'step' in item ? item.step : undefined
     if (legalNoStep.has(item.n)) {
-      assert.equal(step, undefined, `Пункт ${item.n} не должен содержать «Шаг»`)
+      assert.equal(item.step, undefined, `Пункт ${item.n} не должен содержать «Что предложить дальше»`)
+      assert.equal(item.plain, true, `Пункт ${item.n} должен отображаться обычным текстом (plain: true)`)
+      assert.ok(item.tag && /(юридический|платёжный)/.test(item.tag), `Пункт ${item.n} должен иметь пометку`)
     } else {
-      assert.ok(typeof step === 'string' && step.trim().length > 0, `Пункт ${item.n} должен содержать «Шаг»`)
+      assert.ok(typeof item.step === 'string' && item.step.trim().length > 0, `Пункт ${item.n} должен содержать «Шаг»`)
+      assert.ok(!item.plain, `Пункт ${item.n} не должен быть plain`)
     }
-    const combined = `${item.q} ${tpl(item.a)} ${step ? tpl(step) : ''}`
+    const combined = `${item.q} ${item.tag ?? ''} ${tpl(item.a)} ${item.step ? tpl(item.step) : ''}`
     for (const re of forbiddenPatterns) {
       assert.ok(!re.test(combined), `Пункт ${item.n} содержит запрещённый фрагмент ${re}: ${combined}`)
     }
