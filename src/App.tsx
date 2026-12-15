@@ -299,8 +299,16 @@ export default function App() {
           )}
           {!isForAgents && <FooterCta onBookCall={() => openModal({ source: 'footer' })} />}
         </main>
-        {/* На целевых лендингах GEO-switch отвлекают от одного conversion path */}
-        {!isCreatives && !isRoast && !isCustdev && !isObjections && <AudienceModeSwitchFixed />}
+        {/* На целевых лендингах и партнёрских страницах GEO-switch отвлекает от основного сценария */}
+        {!isCreatives &&
+          !isRoast &&
+          !isCustdev &&
+          !isObjections &&
+          !isPartners &&
+          !isPartnersMaterials &&
+          !isPartnersObjections &&
+          !isPartnersList &&
+          partnerProfileId === null && <AudienceModeSwitchFixed />}
         <LeadModal open={modalOpen} onClose={closeModal} context={leadContext} />
       </div>
     </>
