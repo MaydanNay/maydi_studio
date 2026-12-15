@@ -483,7 +483,7 @@ export function PartnersPage() {
 
           <div className="mt-10">
             <TariffList audience={audience} mode={mode} />
-            <p className="partners-body mx-auto mt-6 max-w-[1040px] whitespace-pre-line text-center text-[13px]">{T.tariffs.siteNote}</p>
+            <p className="partners-body mx-auto mt-6 max-w-[1040px] whitespace-pre-line text-center text-[13px]">{tpl(T.tariffs.siteNote)}</p>
           </div>
 
           <div className="mx-auto mt-8 max-w-[760px]">
