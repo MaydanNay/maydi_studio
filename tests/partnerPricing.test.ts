@@ -8,10 +8,13 @@ import {
   planPartnerClientDisplay,
   planPublicDisplay,
   calcResale,
-  calcReferral,
+  calcPromo,
   clampClients,
   clampPricePct,
+  clampPromoDiscount,
   formatTenge,
+  netOfFee,
+  promoEarnAtZeroDiscount,
   resellerPrice,
   roundTo10,
   totalClients,
@@ -26,13 +29,17 @@ test('партнёрские цены: розница × 0,70', () => {
   assert.equal(resellerPrice('agency'), 55930)
 })
 
-test('Team: реферал 1 клиента = 13 470 ₸ в месяц', () => {
-  assert.equal(calcReferral(counts(0, 0, 0, 1)).perMonth, 13470)
+test('промокод: 1 Team, скидка 0% → заработок = нетто(R) − нетто(R×0,7)', () => {
+  const retail = PARTNER_PRICING.retail.team
+  const expected = roundTo10(netOfFee(retail) - netOfFee(retail * (1 - PARTNER_PRICING.RESELLER_DISCOUNT)))
+  // clamp мин. 1%: считаем вручную при d=0 через promoEarnAtZeroDiscount
+  assert.equal(promoEarnAtZeroDiscount(retail), expected)
 })
 
-test('Agency: розница 79 900, реферал 23 970 ₸ в месяц', () => {
-  assert.equal(PARTNER_PRICING.retail.agency, 79900)
-  assert.equal(calcReferral(counts(0, 0, 1)).perMonth, 23970)
+test('промокод: Agency, скидка максимум → ориентир заработка 0', () => {
+  const r = calcPromo(counts(0, 0, 1), PARTNER_PRICING.PROMO_DISCOUNT_MAX)
+  assert.equal(r.clientPrice, roundTo10(PARTNER_PRICING.retail.agency * (1 - PARTNER_PRICING.RESELLER_DISCOUNT)))
+  assert.equal(r.earnPerMonth, 0)
 })
 
 test('перепродажа: 1 Team и 1 Agency по 100%', () => {
@@ -51,15 +58,13 @@ test('сетка: кредиты и ₸ за кредит убывают с ро
   }
 })
 
-test('реферал: 3 клиента Pro → 41 850 ₸ с первых платежей, 25 110 ₸ в месяц дальше, 318 060 ₸ за год', () => {
-  const r = calcReferral(counts(0, 3, 0))
-  assert.equal(r.firstMonth, 41850)
-  assert.equal(r.perMonth, 25110)
-  assert.equal(r.perYear, 318060)
-})
-
-test('реферал: после комиссии платёжной системы ≈ доход × 0,97', () => {
-  assert.equal(calcReferral(counts(0, 3, 0)).afterFeePerMonth, roundTo10(25110 * (1 - PARTNER_PRICING.PAYMENT_FEE)))
+test('промокод: 3 Pro, скидка 10% — цена клиента и заработок по формуле кабинета', () => {
+  const retail = 3 * PARTNER_PRICING.retail.pro
+  const d = 0.1
+  const r = calcPromo(counts(0, 3, 0), 10)
+  assert.equal(r.clientPrice, roundTo10(retail * (1 - d)))
+  assert.equal(r.purchase, roundTo10(retail * (1 - PARTNER_PRICING.RESELLER_DISCOUNT)))
+  assert.equal(r.earnPerMonth, roundTo10(netOfFee(retail * (1 - d)) - netOfFee(retail * (1 - PARTNER_PRICING.RESELLER_DISCOUNT))))
 })
 
 test('перепродажа: 5 клиентов Pro по 100%', () => {
@@ -79,13 +84,11 @@ test('значения по умолчанию: Solo 2, Pro 1, Agency 0', () => 
   const d = PARTNER_PRICING.defaultClients
   assert.deepEqual({ ...d }, counts(2, 1, 0))
   assert.equal(d.team, 0)
-  // 2 × 14 900 + 27 900 = 57 700; 30% = 17 310
-  assert.equal(calcReferral(d).perMonth, 17310)
 })
 
 test('все поля нулевые: сумма клиентов 0 (UI показывает «—»)', () => {
   assert.equal(totalClients(counts(0, 0, 0)), 0)
-  assert.equal(calcReferral(counts(0, 0, 0)).perMonth, 0)
+  assert.equal(calcPromo(counts(0, 0, 0), 10).earnPerMonth, 0)
 })
 
 test('формат: пробел между тысячами и знак ₸', () => {
@@ -94,13 +97,16 @@ test('формат: пробел между тысячами и знак ₸', (
   assert.equal(formatTenge(0), '0 ₸')
 })
 
-test('границы: клиентов 0…99, цена 80…150 шаг 5', () => {
+test('границы: клиентов 0…99, цена 80…150 шаг 5, скидка промо 1…30', () => {
   assert.equal(clampClients(-5), 0)
   assert.equal(clampClients(120), 99)
   assert.equal(clampClients(3.9), 3)
   assert.equal(clampPricePct(70), 80)
   assert.equal(clampPricePct(200), 150)
   assert.equal(clampPricePct(103), 105)
+  assert.equal(clampPromoDiscount(0), 1)
+  assert.equal(clampPromoDiscount(50), 30)
+  assert.equal(clampPromoDiscount(10.4), 10)
 })
 
 test('округление до 10 ₸', () => {
@@ -108,7 +114,7 @@ test('округление до 10 ₸', () => {
   assert.equal(roundTo10(25115), 25120)
 })
 
-test('режим из адреса: по умолчанию реферал, #resale и старый #agency — перепродажа', async () => {
+test('режим из адреса: по умолчанию промокод (id=referral), #resale и старый #agency — перепродажа', async () => {
   const { readModeFromHash } = await import('../src/components/partners/usePartnerMode.ts')
   assert.equal(readModeFromHash(''), 'referral')
   assert.equal(readModeFromHash('#resale'), 'resale')
@@ -137,10 +143,10 @@ test('тесты рекламы на 10 и 100 людей по кредитам 
   }
 })
 
-test('доля при розничной цене = розница минус партнёрская цена = доля реферала со 2-го месяца', () => {
+test('доля при розничной цене = розница минус партнёрская цена = RESELLER_DISCOUNT', () => {
   for (const id of ['solo', 'pro', 'team', 'agency'] as const) {
     const share = PARTNER_PRICING.retail[id] - resellerPrice(id)
-    assert.equal(share, roundTo10(PARTNER_PRICING.retail[id] * PARTNER_PRICING.REFERRAL_SHARE), id)
+    assert.equal(share, roundTo10(PARTNER_PRICING.retail[id] * PARTNER_PRICING.RESELLER_DISCOUNT), id)
   }
 })
 

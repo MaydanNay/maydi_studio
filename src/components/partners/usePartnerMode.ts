@@ -9,7 +9,7 @@ export function readModeFromHash(hash: string): PartnerMode {
 }
 
 /**
- * Режим страницы хранится в адресе: /partners (реферал, по умолчанию) и /partners#resale.
+ * Режим страницы хранится в адресе: /partners (промокод, по умолчанию; id=referral) и /partners#resale.
  * Адрес меняем через replaceState, чтобы переключатель не засорял историю.
  */
 export function usePartnerMode(): [PartnerMode, (mode: PartnerMode) => void] {

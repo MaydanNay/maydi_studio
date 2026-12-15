@@ -2,12 +2,11 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { partnersRu as T } from '../../i18n/partners.ru'
 import {
   PARTNER_PRICING,
-  calcReferral,
   formatNumber,
   formatTenge,
   planPartnerClientDisplay,
+  promoEarnAtZeroDiscount,
   resellerPrice,
-  roundTo10,
   tpl,
   type PartnerPlanId,
   type PartnerPlanRow,
@@ -139,7 +138,6 @@ function Ladder() {
   return (
     <div className="grid gap-3 md:grid-cols-3 md:gap-4">
       {PARTNER_PRICING.ladder.map((n, i) => {
-        const amount = calcReferral({ solo: 0, pro: n, team: 0, agency: 0 }).perMonth
         const main = i === PARTNER_PRICING.ladder.length - 1
         return (
           <div
@@ -148,8 +146,7 @@ function Ladder() {
           >
             <p className="font-[family-name:var(--font-brand)] text-[2.5rem] leading-none tracking-[-0.03em]">{n}</p>
             <p className={`mt-1 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] ${main ? 'text-[#f2f2f2]/70' : 'text-[#6b6b6b]'}`}>{T.ladder.clients}</p>
-            <p className="mt-5 font-[family-name:var(--font-brand)] text-[1.5rem] tracking-[-0.02em]">{formatTenge(amount)}</p>
-            <p className={`mt-1 text-[12px] ${main ? 'text-[#f2f2f2]/70' : 'text-[#6b6b6b]'}`}>{T.ladder.perMonth}</p>
+            <p className={`mt-5 text-[13px] leading-snug ${main ? 'text-[#f2f2f2]/80' : 'text-[#6b6b6b]'}`}>{T.ladder.hint}</p>
           </div>
         )
       })}
@@ -308,8 +305,8 @@ function tariffCells(row: (typeof PARTNER_PRICING.plans)[number], mode: PartnerM
     return {
       priceLabel,
       compareAt: d.compareAt,
-      a: `${formatNumber(roundTo10(retail * PARTNER_PRICING.REFERRAL_FIRST_SHARE))}${unit}`,
-      b: `${formatNumber(roundTo10(retail * PARTNER_PRICING.REFERRAL_SHARE))}${unit}`,
+      a: `${formatNumber(promoEarnAtZeroDiscount(retail))}${unit}`,
+      b: T.tariffs.cells.dash,
     }
   }
   const reseller = resellerPrice(row.id as PartnerPlanId)
@@ -324,8 +321,8 @@ function tariffCells(row: (typeof PARTNER_PRICING.plans)[number], mode: PartnerM
 /** Блок 1: тарифы и сколько вы получаете с одного клиента на тарифе — по выбранной модели. */
 function TariffList({ audience, mode }: { audience: Audience; mode: PartnerMode }) {
   const H = T.tariffs.headers
-  const earnA = mode === 'referral' ? tpl(H.referralFirst) : tpl(H.resellerPrice)
-  const earnB = mode === 'referral' ? tpl(H.referralMonthly) : H.share
+  const earnA = mode === 'referral' ? tpl(H.promoEarnZero) : tpl(H.resellerPrice)
+  const earnB = mode === 'referral' ? H.promoEarnNote : H.share
   return (
     <div className="partners-tariff-list" data-testid="tariff-table">
       {PARTNER_PRICING.plans.filter((row) => row.audience === audience).map((row) => {
