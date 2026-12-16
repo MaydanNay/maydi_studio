@@ -498,7 +498,7 @@ export function PartnersPage() {
 
       <Section id="partner-ladder" title={tpl(T.ladder.title)} tone="alt">
         <Ladder />
-        <p className="partners-body mx-auto mt-10 max-w-[56ch] text-center">{tpl(T.ladder.lead)}</p>
+        <p className="partners-body mx-auto mt-10 max-w-[78ch] text-center">{tpl(T.ladder.lead)}</p>
       </Section>
 
       <Section id="partner-sell" title={T.sell.title}>
