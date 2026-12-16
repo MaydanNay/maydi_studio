@@ -285,10 +285,12 @@ function ModeSwitch({
   mode,
   onChange,
   idPrefix = 'partner-tab',
+  tabIndex,
 }: {
   mode: PartnerMode
   onChange: (m: PartnerMode) => void
   idPrefix?: string
+  tabIndex?: number
 }) {
   return (
     <div className="partners-switch shrink-0" role="tablist" aria-label={T.models.switchLabel}>
@@ -300,6 +302,7 @@ function ModeSwitch({
           id={`${idPrefix}-${id}`}
           aria-selected={mode === id}
           aria-controls="partner-model-panel"
+          tabIndex={tabIndex}
           onClick={() => onChange(id)}
         >
           {T.models[id].tab}
@@ -525,7 +528,26 @@ function PilotSlotsBar() {
 
 export function PartnersPage() {
   const [mode, setMode] = usePartnerMode()
+  const [showFloatingSwitch, setShowFloatingSwitch] = useState(false)
   const text = useMemo(() => tpl(T.meta.description), [])
+
+  useEffect(() => {
+    const updateFloating = () => {
+      const anchor = document.getElementById('partner-models-switch')
+      const end = document.getElementById('partner-calc')
+      if (!anchor || !end) return
+      const anchorRect = anchor.getBoundingClientRect()
+      const endRect = end.getBoundingClientRect()
+      setShowFloatingSwitch(anchorRect.bottom < 72 && endRect.bottom > 180)
+    }
+    updateFloating()
+    window.addEventListener('scroll', updateFloating, { passive: true })
+    window.addEventListener('resize', updateFloating)
+    return () => {
+      window.removeEventListener('scroll', updateFloating)
+      window.removeEventListener('resize', updateFloating)
+    }
+  }, [])
 
   useEffect(() => {
     const prevTitle = document.title
@@ -611,7 +633,7 @@ export function PartnersPage() {
       </Section>
 
       <Section id="partner-models" title={T.models.title} tone="alt">
-        <div className="flex justify-center">
+        <div id="partner-models-switch" className="flex justify-center">
           <ModeSwitch mode={mode} onChange={changeMode} />
         </div>
         <div id="partner-model-panel" role="tabpanel" aria-labelledby={`partner-tab-${mode}`} className="mx-auto mt-10 max-w-[1040px]">
@@ -634,9 +656,6 @@ export function PartnersPage() {
 
       <Section id="partner-tariffs" title={tpl(model.title)}>
         <div className="mx-auto max-w-[1040px]">
-          <div className="mb-8 flex justify-center">
-            <ModeSwitch mode={mode} onChange={changeMode} idPrefix="partner-tariffs-tab" />
-          </div>
           <TariffList mode={mode} />
           <p className="partners-body mx-auto mt-6 max-w-[1040px] whitespace-pre-line text-center text-[13px]">
             {tpl(T.tariffs.siteNote[mode])}
@@ -746,6 +765,25 @@ export function PartnersPage() {
           </button>
         </div>
       </Section>
+
+      <div
+        aria-hidden={!showFloatingSwitch}
+        data-testid="floating-mode-switch"
+        className={`fixed bottom-5 left-1/2 z-40 -translate-x-1/2 transition-all duration-300 ${
+          showFloatingSwitch
+            ? 'pointer-events-auto translate-y-0 opacity-100'
+            : 'pointer-events-none translate-y-3 opacity-0'
+        }`}
+      >
+        <div className="bg-[#f2f2f2]/95 shadow-[0_12px_32px_-12px_rgba(17,17,17,0.4)] backdrop-blur-sm">
+          <ModeSwitch
+            mode={mode}
+            onChange={changeMode}
+            idPrefix="partner-floating-tab"
+            tabIndex={showFloatingSwitch ? 0 : -1}
+          />
+        </div>
+      </div>
 
       <PartnerApplyModal mode={mode} />
 
