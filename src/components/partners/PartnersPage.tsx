@@ -116,7 +116,7 @@ export function Bullets({ items }: { items: readonly string[] }) {
     <ul className="space-y-3">
       {items.map((item) => (
         <li key={item} className="partners-body flex gap-3">
-          <span aria-hidden className="mt-[0.7em] h-px w-4 shrink-0 bg-[#111111]" />
+          <span aria-hidden className="mt-[0.65em] h-1.5 w-1.5 shrink-0 bg-[#111111]" />
           <span>{tpl(item)}</span>
         </li>
       ))}
