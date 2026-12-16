@@ -425,7 +425,7 @@ export function AudienceMapSection() {
 
         <FadeUp delay={0.16}>
           <p className="mx-auto mt-8 max-w-[48rem] px-5 text-center font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.16em] text-[#6b6b6b] md:mt-10">
-            СНГ и MENA live · APAC / США и Европа / LATAM — скоро
+            Мы стараемся как можно быстрее оцифровывать новые страны и заселять их AI-людьми
           </p>
         </FadeUp>
       </div>
