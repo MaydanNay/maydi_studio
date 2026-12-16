@@ -358,10 +358,7 @@ function TariffList({ audience, mode }: { audience: Audience; mode: PartnerMode 
                 <dt>{H.price}</dt>
                 <dd>
                   {compareAt != null && (
-                    <>
-                      <span className="partners-tariff-card__was">{formatTenge(compareAt)}</span>
-                      <span className="partners-tariff-card__was-note">{H.compareAtNote}</span>
-                    </>
+                    <span className="partners-tariff-card__was">{formatTenge(compareAt)}</span>
                   )}
                   <span>{priceLabel}</span>
                 </dd>
