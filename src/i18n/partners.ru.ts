@@ -124,7 +124,7 @@ export const partnersRu = {
     promoDiscountLabel: 'Скидка клиенту от цены на сайте, %',
     hint: {
       referral: '',
-      resale: 'Ты платишь партнёрскую цену (розничная сетка минус {DISCOUNT_PCT}, не цена с сайта) и сам ставишь цену клиенту.',
+      resale: '',
     },
     clientsAria: 'Число клиентов',
     minus: 'Меньше',
