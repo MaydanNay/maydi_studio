@@ -263,7 +263,7 @@
 }
 @media (min-width: 900px) {
   .referral-map {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(var(--steps, 4), 1fr);
     margin-left: -6rem;
     margin-right: -6rem;
   }

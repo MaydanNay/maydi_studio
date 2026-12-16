@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { partnersRu as T } from '../../i18n/partners.ru'
 import {
   PARTNER_PRICING,
@@ -129,9 +129,13 @@ export function Bullets({ items }: { items: readonly string[] }) {
 
 function ReferralMap({ steps }: { steps: readonly { title: string; text: string }[] }) {
   return (
-    <ol className="referral-map" aria-label={T.models.switchLabel}>
+    <ol
+      className="referral-map"
+      aria-label={T.models.switchLabel}
+      style={{ '--steps': steps.length } as CSSProperties}
+    >
       {steps.map((step, i) => (
-        <li key={step.title} className="referral-map__item">
+        <li key={`${step.title}-${i}`} className="referral-map__item">
           <div className="referral-map__node">
             <p className="referral-map__title">{step.title}</p>
             <p className="referral-map__text">{tpl(step.text)}</p>
