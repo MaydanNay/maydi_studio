@@ -10,6 +10,7 @@ import {
   clampPricePct,
   clampPromoDiscount,
   formatTenge,
+  publicPrice,
   tpl,
   totalClients,
   type ClientCounts,
@@ -54,6 +55,11 @@ export function PartnerCalculator({ mode }: { mode: PartnerMode }) {
 
   const empty = totalClients(counts) === 0
   const promo = useMemo(() => calcPromo(counts, promoDiscount), [counts, promoDiscount])
+  const promoFullCost = useMemo(
+    () => PLAN_IDS.reduce((sum, id) => sum + counts[id] * publicPrice(PARTNER_PRICING.retail[id]), 0),
+    [counts],
+  )
+  const promoDiscountSum = Math.max(0, promoFullCost - promo.clientPrice)
   const resale = useMemo(() => calcResale(counts, pricePct), [counts, pricePct])
 
   const setCount = (id: keyof ClientCounts, value: number) =>
@@ -155,8 +161,12 @@ export function PartnerCalculator({ mode }: { mode: PartnerMode }) {
           </>
         ) : mode === 'referral' ? (
           <>
-            <ResultRow label={T.calc.promo.clientPrice} value={formatTenge(promo.clientPrice)} />
-            <ResultRow label={tpl(T.calc.promo.purchase)} value={formatTenge(promo.purchase)} />
+            <ResultRow label={T.calc.promo.tariffCost} value={formatTenge(promoFullCost)} />
+            <ResultRow
+              label={`${T.calc.promo.clientDiscount} (${promoDiscount}%)`}
+              value={promoDiscountSum > 0 ? `−${formatTenge(promoDiscountSum)}` : formatTenge(0)}
+            />
+            <ResultRow label={T.calc.promo.otherFees} value={formatTenge(0)} />
             <ResultRow label={T.calc.promo.earnMonth} value={formatTenge(promo.earnPerMonth)} strong />
             <ResultRow label={T.calc.promo.earnYear} value={formatTenge(promo.earnPerYear)} />
           </>

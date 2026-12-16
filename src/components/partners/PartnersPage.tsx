@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { partnersRu as T } from '../../i18n/partners.ru'
 import {
   PARTNER_PRICING,
+  calcResale,
   formatNumber,
   formatTenge,
   planPartnerClientDisplay,
@@ -88,7 +89,7 @@ export function Section({
   wideLead,
 }: {
   id: string
-  title: string
+  title?: string
   lead?: string
   children: ReactNode
   tone?: 'alt'
@@ -99,10 +100,14 @@ export function Section({
     <section id={id} className={`section-shell relative ${tone === 'alt' ? 'bg-[#ececec]' : ''}`}>
       <div className="page-columns" aria-hidden />
       <div className="relative z-10 mx-auto w-full max-w-[1200px] px-5 py-16 md:px-8 md:py-24">
-        <h2 className="partners-title mx-auto mb-3 text-center">
-          <Brandify text={title} />
-        </h2>
-        {lead ? <p className={`partners-body mx-auto mb-10 text-center ${wideLead ? 'max-w-[1040px]' : 'max-w-[56ch]'}`}>{lead}</p> : <div className="mb-10" />}
+        {title && (
+          <>
+            <h2 className="partners-title mx-auto mb-3 whitespace-pre-line text-center">
+              <Brandify text={title} />
+            </h2>
+            {lead ? <p className={`partners-body mx-auto mb-10 text-center ${wideLead ? 'max-w-[1040px]' : 'max-w-[56ch]'}`}>{lead}</p> : <div className="mb-10" />}
+          </>
+        )}
         {children}
       </div>
     </section>
@@ -161,15 +166,23 @@ function Ladder() {
   return (
     <div className="grid gap-3 md:grid-cols-3 md:gap-4">
       {PARTNER_PRICING.ladder.map((n, i) => {
-        const main = i === PARTNER_PRICING.ladder.length - 1
+        const main = i === 1
+        const isLast = i === PARTNER_PRICING.ladder.length - 1
+        const earn = calcResale({ solo: 0, pro: n, team: 0, agency: 0 }, 100).leftPerMonth
         return (
           <div
             key={n}
             className={`flex flex-col items-center border p-6 text-center ${main ? 'border-[#111111] bg-[#111111] text-[#f2f2f2]' : 'border-[#111111]/30 bg-[#f3f3f3] text-[#111111]'}`}
           >
-            <p className="font-[family-name:var(--font-brand)] text-[2.5rem] leading-none tracking-[-0.03em]">{n}</p>
-            <p className={`mt-1 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] ${main ? 'text-[#f2f2f2]/70' : 'text-[#6b6b6b]'}`}>{T.ladder.clients}</p>
-            <p className={`mt-5 text-[13px] leading-snug ${main ? 'text-[#f2f2f2]/80' : 'text-[#6b6b6b]'}`}>{T.ladder.hint}</p>
+            <p className="font-[family-name:var(--font-brand)] text-[2.5rem] leading-none tracking-[-0.03em]">
+              {isLast ? `${n}+` : n}
+            </p>
+            <p className={`mt-1 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] ${main ? 'text-[#f2f2f2]/70' : 'text-[#6b6b6b]'}`}>
+              {T.ladder.clients}
+            </p>
+            <p className={`mt-5 font-sans text-[15px] font-medium leading-snug tabular-nums ${main ? 'text-[#f2f2f2]' : 'text-[#111111]'}`}>
+              {T.ladder.perMonthPrefix} {formatTenge(earn)} {T.ladder.perMonthSuffix}
+            </p>
           </div>
         )
       })}
@@ -489,7 +502,7 @@ export function PartnersPage() {
 
       <Section id="partner-ladder" title={tpl(T.ladder.title)} tone="alt">
         <Ladder />
-        <p className="partners-body mx-auto mt-10 max-w-[56ch] text-center">{T.ladder.lead}</p>
+        <p className="partners-body mx-auto mt-10 max-w-[78ch] text-center">{tpl(T.ladder.lead)}</p>
       </Section>
 
       <Section id="partner-sell" title={T.sell.title}>
@@ -540,22 +553,12 @@ export function PartnersPage() {
           </button>
           <p className="partners-body max-w-[48ch] text-center text-[14px]">{T.calcCta.lead}</p>
         </div>
-        <p className="partners-body mx-auto mt-8 max-w-[72ch] text-center text-[12px]">{T.calc.fine}</p>
       </Section>
 
-      <Section id="partner-benefits" title={T.benefits.title} tone="alt">
-        <div className="grid gap-px md:grid-cols-2">
-          {T.benefits.items.map((b) => (
-            <div key={b.t} className="border-t border-[#d6d6d6] py-5 md:pr-10">
-              <p className="mb-2 font-sans text-[14px] font-medium text-[#111111]">{b.t}</p>
-              <p className="partners-body text-[14px]">{tpl(b.d)}</p>
-            </div>
-          ))}
-        </div>
-
+      <Section id="partner-benefits" tone="alt">
         <div
           id="partner-cabinet"
-          className="mt-16 border border-[#111111] bg-[#f7f7f6] p-6 md:p-8"
+          className="border border-[#111111] bg-[#f7f7f6] p-6 md:p-8"
         >
           <p className="mb-2 text-center font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.18em] text-[#6b6b6b]">
             В разработке

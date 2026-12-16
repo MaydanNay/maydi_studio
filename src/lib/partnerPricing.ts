@@ -59,8 +59,8 @@ export const PARTNER_PRICING = {
   ] as ReadonlyArray<PartnerPlanRow>,
   /** Ориентиры стоимости запусков, кредиты. */
   examples: { offerCheck5: 15, autopilot: 262, autopilotReasoning: 512, adTest100: 1000, adTestMinPeople: 100, adCostPerPerson: 10, reasoningCreditsPerAnswer: 2 },
-  /** Ступени «соберите N клиентов» (клиенты на Pro). Главная (в заголовке и выделенная) — последняя. */
-  ladder: [15, 30, 50] as const,
+  /** Ступени «соберите N клиентов» (клиенты на Pro). Центральная (50) выделена. */
+  ladder: [15, 50, 100] as const,
   /** Калькулятор. */
   clientsMin: 0,
   clientsMax: 99,
