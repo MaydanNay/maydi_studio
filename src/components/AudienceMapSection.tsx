@@ -117,7 +117,7 @@ export function AudienceMapSection() {
           </h2>
           <FadeUp delay={0.12}>
             <p className="mx-auto mt-5 max-w-[38rem] font-sans text-[13px] leading-[1.65] text-[#111111]/75 md:text-[15px]">
-              <Brandify text="Сейчас — СНГ и MENA. Далее — APAC, США и Европа, LATAM. Цифры валидации — отдельно, ниже." />
+              <Brandify text="Сейчас — СНГ и MENA. Далее — APAC, США и Европа, LATAM." />
             </p>
           </FadeUp>
         </header>
@@ -327,7 +327,7 @@ export function AudienceMapSection() {
               <div className="border-b border-[#111111]/15 px-4 py-3 md:px-5">
                 <p className="font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.18em] text-[#6b6b6b]">
                   {region.status === 'live'
-                    ? `Активный агент · ${activePlace?.name ?? region.label}`
+                    ? 'Активный AI-человек'
                     : `Блок · ${region.label}`}
                 </p>
               </div>

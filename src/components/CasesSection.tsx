@@ -30,7 +30,7 @@ export function CasesSection() {
       <div className="page-columns" aria-hidden />
 
       <div className="relative z-10 w-full py-14 md:py-20">
-        <header className="mx-auto mb-8 max-w-[44rem] px-5 text-center md:mb-10 md:px-8">
+        <header className="mx-auto mb-8 max-w-[56rem] px-5 text-center md:mb-10 md:px-8">
           <FadeUp delay={0.04}>
             <p className="mb-3 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.2em] text-[#6b6b6b]">
               Почему это работает
@@ -40,7 +40,7 @@ export function CasesSection() {
             <LineReveal delay={0.06}>Сверили с живым трафиком</LineReveal>
           </h2>
           <FadeUp delay={0.12}>
-            <p className="mx-auto mt-5 max-w-[36rem] font-sans text-[13px] leading-[1.7] text-[#111111]/80 md:text-[15px]">
+            <p className="mx-auto mt-5 max-w-[50rem] font-sans text-[13px] leading-[1.7] text-[#111111]/80 md:text-[15px]">
               Не теория и не «магическая» цифра. Прогнали реальные креативы, опросы и сайты — и
               сравнили с тем, что было в рекламе и метрике. Три формата — три отдельные проверки.
             </p>
