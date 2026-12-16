@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { partnersRu as T } from '../../i18n/partners.ru'
 import {
   PARTNER_PRICING,
@@ -129,9 +129,13 @@ export function Bullets({ items }: { items: readonly string[] }) {
 
 function ReferralMap({ steps }: { steps: readonly { title: string; text: string }[] }) {
   return (
-    <ol className="referral-map" aria-label={T.models.switchLabel}>
+    <ol
+      className="referral-map"
+      aria-label={T.models.switchLabel}
+      style={{ '--steps': steps.length } as CSSProperties}
+    >
       {steps.map((step, i) => (
-        <li key={step.title} className="referral-map__item">
+        <li key={`${step.title}-${i}`} className="referral-map__item">
           <div className="referral-map__node">
             <p className="referral-map__title">{step.title}</p>
             <p className="referral-map__text">{tpl(step.text)}</p>
@@ -350,11 +354,10 @@ function tariffCells(row: (typeof PARTNER_PRICING.plans)[number], mode: PartnerM
   }
 }
 
-/** Блок 1: тарифы и сколько вы получаете с одного клиента на тарифе — по выбранной модели. */
+/** Блок 1: тарифы и сколько ты получаешь с одного клиента на тарифе — по выбранной модели. */
 function TariffList({ audience, mode }: { audience: Audience; mode: PartnerMode }) {
   const H = T.tariffs.headers
   const earnA = mode === 'referral' ? tpl(H.promoEarnZero) : tpl(H.resellerPrice)
-  const earnB = mode === 'referral' ? H.promoEarnNote : H.share
   return (
     <div className="partners-tariff-list" data-testid="tariff-table">
       {PARTNER_PRICING.plans.filter((row) => row.audience === audience).map((row) => {
@@ -380,10 +383,12 @@ function TariffList({ audience, mode }: { audience: Audience; mode: PartnerMode 
                 <dt>{earnA}</dt>
                 <dd>{a}</dd>
               </div>
-              <div>
-                <dt>{earnB}</dt>
-                <dd>{b}</dd>
-              </div>
+              {mode === 'resale' && (
+                <div>
+                  <dt>{H.share}</dt>
+                  <dd>{b}</dd>
+                </div>
+              )}
             </dl>
           </article>
         )
@@ -514,7 +519,7 @@ export function PartnersPage() {
               e.preventDefault()
               navigate('/')
             }}
-            className="partners-cta partners-cta--ghost"
+            className="inline-flex items-center font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.12em] text-[#111111] underline underline-offset-4 transition-opacity hover:opacity-60"
           >
             Подробнее о&nbsp;<span className="normal-case">mimora</span>&nbsp;→
           </a>
