@@ -18,7 +18,7 @@ export function HelixaSection() {
       <div className="relative z-10 mx-auto flex max-w-[58rem] flex-col items-center px-5 py-14 text-center md:px-8 md:py-20">
         <FadeUp delay={0.04}>
           <p className="mb-4 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.26em] text-[#6b6b6b]">
-            [ Как устроено ]
+            [ Как устроено Helixa ]
           </p>
         </FadeUp>
 
@@ -31,8 +31,8 @@ export function HelixaSection() {
 
         <FadeUp delay={0.12}>
           <p className="mx-auto max-w-[42rem] font-sans text-[13px] font-normal leading-[1.7] text-[#111111]/80 md:text-[15px]">
-            Собран на базе 50к+ реальных опросов и открытых данных. У AI-людей разные профили и
-            разные реакции — ближе к фокус-группе, чем к одному ответу в чате.
+            Собран на базе 50к+ реальных опросов, решений и открытых данных. У AI-людей разные
+            профили и разные реакции — уникальные личности для фокус-групп, а не обычные AI-запросы.
           </p>
         </FadeUp>
 

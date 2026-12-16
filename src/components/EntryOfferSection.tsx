@@ -40,7 +40,9 @@ export function EntryOfferSection({
               </p>
             </FadeUp>
             <h2 className="font-sans text-[clamp(1.45rem,3.4vw,2.4rem)] font-medium uppercase leading-[1.08] tracking-[0.04em] text-[#111111]">
-              <LineReveal delay={0.06}>Станьте партнёром mimora</LineReveal>
+              <LineReveal delay={0.06}>
+                Станьте партнёром <span className="normal-case">mimora</span>
+              </LineReveal>
             </h2>
             <FadeUp delay={0.1}>
               <p className="mt-4 font-sans text-[13px] leading-[1.7] text-[#111111]/80 md:text-[14px]">
