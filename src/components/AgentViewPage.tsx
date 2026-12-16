@@ -69,7 +69,7 @@ export function AgentViewPage() {
             (разброс 17–25% к реальности)
           </li>
           <li>
-            <strong>Опросы:</strong> 10 000+ прогонов на реальных опросах (включая Psyho101) →
+            <strong>Опросы:</strong> 10 000+ прогонов на реальных опросах (включая Psycho101) →
             общее совпадение <strong>70–80%</strong>, по выбору действия <strong>74%</strong>
           </li>
           <li>
