@@ -297,7 +297,15 @@ export default function App() {
               <MissionStatement />
             </>
           )}
-          {!isForAgents && <FooterCta onBookCall={() => openModal({ source: 'footer' })} />}
+          {!isForAgents && (
+            <FooterCta
+              onBookCall={
+                isCreatives || isRoast || isCustdev || isObjections
+                  ? () => openModal({ source: 'footer' })
+                  : undefined
+              }
+            />
+          )}
         </main>
         {/* На целевых лендингах и партнёрских страницах GEO-switch отвлекает от основного сценария */}
         {!isCreatives &&
