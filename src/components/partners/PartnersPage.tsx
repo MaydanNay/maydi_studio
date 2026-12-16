@@ -549,7 +549,6 @@ export function PartnersPage() {
           </button>
           <p className="partners-body max-w-[48ch] text-center text-[14px]">{T.calcCta.lead}</p>
         </div>
-        <p className="partners-body mx-auto mt-8 max-w-[72ch] text-center text-[12px]">{T.calc.fine}</p>
       </Section>
 
       <Section id="partner-benefits" title={T.benefits.title} tone="alt">
