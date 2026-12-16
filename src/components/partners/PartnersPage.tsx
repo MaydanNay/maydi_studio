@@ -89,7 +89,7 @@ export function Section({
   wideLead,
 }: {
   id: string
-  title: string
+  title?: string
   lead?: string
   children: ReactNode
   tone?: 'alt'
@@ -100,10 +100,14 @@ export function Section({
     <section id={id} className={`section-shell relative ${tone === 'alt' ? 'bg-[#ececec]' : ''}`}>
       <div className="page-columns" aria-hidden />
       <div className="relative z-10 mx-auto w-full max-w-[1200px] px-5 py-16 md:px-8 md:py-24">
-        <h2 className="partners-title mx-auto mb-3 whitespace-pre-line text-center">
-          <Brandify text={title} />
-        </h2>
-        {lead ? <p className={`partners-body mx-auto mb-10 text-center ${wideLead ? 'max-w-[1040px]' : 'max-w-[56ch]'}`}>{lead}</p> : <div className="mb-10" />}
+        {title && (
+          <>
+            <h2 className="partners-title mx-auto mb-3 whitespace-pre-line text-center">
+              <Brandify text={title} />
+            </h2>
+            {lead ? <p className={`partners-body mx-auto mb-10 text-center ${wideLead ? 'max-w-[1040px]' : 'max-w-[56ch]'}`}>{lead}</p> : <div className="mb-10" />}
+          </>
+        )}
         {children}
       </div>
     </section>
@@ -551,19 +555,10 @@ export function PartnersPage() {
         </div>
       </Section>
 
-      <Section id="partner-benefits" title={T.benefits.title} tone="alt">
-        <div className="grid gap-px md:grid-cols-2">
-          {T.benefits.items.map((b) => (
-            <div key={b.t} className="border-t border-[#d6d6d6] py-5 md:pr-10">
-              <p className="mb-2 font-sans text-[14px] font-medium text-[#111111]">{b.t}</p>
-              <p className="partners-body text-[14px]">{tpl(b.d)}</p>
-            </div>
-          ))}
-        </div>
-
+      <Section id="partner-benefits" tone="alt">
         <div
           id="partner-cabinet"
-          className="mt-16 border border-[#111111] bg-[#f7f7f6] p-6 md:p-8"
+          className="border border-[#111111] bg-[#f7f7f6] p-6 md:p-8"
         >
           <p className="mb-2 text-center font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.18em] text-[#6b6b6b]">
             В разработке
