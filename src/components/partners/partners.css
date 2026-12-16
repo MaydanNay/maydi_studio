@@ -41,14 +41,25 @@
 }
 
 .partners-tariff-list {
-  display: grid;
+  display: flex;
   gap: 0.75rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-snap-type: x proximity;
+}
+
+.partners-tariff-list::-webkit-scrollbar {
+  display: none;
 }
 
 .partners-tariff-card {
+  flex: 0 0 310px;
   border: 1px solid #d6d6d6;
   padding: 1rem 1.1rem;
   background: #fbfbfb;
+  scroll-snap-align: start;
 }
 
 .partners-tariff-card__name {
@@ -123,11 +134,11 @@
 
 @media (min-width: 768px) {
   .partners-tariff-list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1rem;
   }
 
   .partners-tariff-card {
+    flex: 0 0 336px;
     padding: 1.15rem 1.2rem;
   }
 }

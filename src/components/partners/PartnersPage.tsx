@@ -6,12 +6,11 @@ import {
   formatTenge,
   planPartnerClientDisplay,
   promoEarnAtZeroDiscount,
-  resellerPrice,
   tpl,
-  type PartnerPlanId,
   type PartnerPlanRow,
 } from '../../lib/partnerPricing'
 import { DIRECTORY_PARTNERS } from '../../data/partnersDirectory'
+import { VALIDATION_DISCLAIMER, VALIDATION_METRICS } from '../../data/validationMetrics'
 import { appHref, navigate } from '../../lib/nav'
 import { track } from '../../lib/analytics'
 import { Brandify } from '../Brand'
@@ -118,7 +117,7 @@ export function Bullets({ items }: { items: readonly string[] }) {
     <ul className="space-y-3">
       {items.map((item) => (
         <li key={item} className="partners-body flex gap-3">
-          <span aria-hidden className="mt-[0.7em] h-px w-4 shrink-0 bg-[#111111]" />
+          <span aria-hidden className="mt-[0.65em] h-1.5 w-1.5 shrink-0 bg-[#111111]" />
           <span>{tpl(item)}</span>
         </li>
       ))}
@@ -284,7 +283,7 @@ function ProofStrip() {
 
 function ModeSwitch({ mode, onChange }: { mode: PartnerMode; onChange: (m: PartnerMode) => void }) {
   return (
-    <div className="partners-switch" role="tablist" aria-label={T.models.switchLabel}>
+    <div className="partners-switch shrink-0" role="tablist" aria-label={T.models.switchLabel}>
       {(['referral', 'resale'] as const).map((id) => (
         <button
           key={id}
@@ -341,7 +340,6 @@ function tariffCells(row: (typeof PARTNER_PRICING.plans)[number], mode: PartnerM
       priceLabel: `${formatNumber(0)}${unit}`,
       compareAt: null as number | null,
       a: T.tariffs.cells.dash,
-      b: T.tariffs.cells.dash,
     }
   }
   if (isCustom) {
@@ -349,7 +347,6 @@ function tariffCells(row: (typeof PARTNER_PRICING.plans)[number], mode: PartnerM
       priceLabel: `${T.tariffs.cells.from} ${formatNumber(PARTNER_PRICING.custom.minPrice)}${unit}`,
       compareAt: null as number | null,
       a: T.tariffs.cells.contract,
-      b: T.tariffs.cells.contract,
     }
   }
   const retail = row.retail as number
@@ -360,26 +357,24 @@ function tariffCells(row: (typeof PARTNER_PRICING.plans)[number], mode: PartnerM
       priceLabel,
       compareAt: d.compareAt,
       a: `${formatNumber(promoEarnAtZeroDiscount(retail))}${unit}`,
-      b: T.tariffs.cells.dash,
     }
   }
-  const reseller = resellerPrice(row.id as PartnerPlanId)
   return {
     priceLabel,
     compareAt: d.compareAt,
-    a: `${formatNumber(reseller)}${unit}`,
-    b: `${formatNumber(retail - reseller)}${unit}`,
+    a: `${formatNumber((d.compareAt ?? retail) - d.price)}${unit}`,
   }
 }
 
 /** Блок 1: тарифы и сколько ты получаешь с одного клиента на тарифе — по выбранной модели. */
-function TariffList({ audience, mode }: { audience: Audience; mode: PartnerMode }) {
+function TariffList({ mode }: { mode: PartnerMode }) {
   const H = T.tariffs.headers
-  const earnA = mode === 'referral' ? tpl(H.promoEarnZero) : tpl(H.resellerPrice)
+  const priceHeading = mode === 'resale' ? H.resalePrice : H.price
+  const earnHeading = mode === 'referral' ? tpl(H.promoEarnZero) : H.share
   return (
     <div className="partners-tariff-list" data-testid="tariff-table">
-      {PARTNER_PRICING.plans.filter((row) => row.audience === audience && row.id !== 'free').map((row) => {
-        const { priceLabel, compareAt, a, b } = tariffCells(row, mode)
+      {PARTNER_PRICING.plans.filter((row) => row.id !== 'free').map((row) => {
+        const { priceLabel, compareAt, a } = tariffCells(row, mode)
         return (
           <article key={row.id} className="partners-tariff-card" data-testid={`tariff-${row.id}`}>
             <h3 className="partners-tariff-card__name">{T.tariffs.planNames[row.id]}</h3>
@@ -389,7 +384,7 @@ function TariffList({ audience, mode }: { audience: Audience; mode: PartnerMode 
                 <dd>{planCell(row.credits)}</dd>
               </div>
               <div>
-                <dt>{H.price}</dt>
+                <dt>{priceHeading}</dt>
                 <dd>
                   {compareAt != null && (
                     <span className="partners-tariff-card__was">{formatTenge(compareAt)}</span>
@@ -398,15 +393,9 @@ function TariffList({ audience, mode }: { audience: Audience; mode: PartnerMode 
                 </dd>
               </div>
               <div>
-                <dt>{earnA}</dt>
+                <dt>{earnHeading}</dt>
                 <dd>{a}</dd>
               </div>
-              {mode === 'resale' && (
-                <div>
-                  <dt>{H.share}</dt>
-                  <dd>{b}</dd>
-                </div>
-              )}
             </dl>
           </article>
         )
@@ -487,9 +476,47 @@ function Faq() {
   )
 }
 
+function PilotSlotsBar() {
+  const { taken, total } = PARTNER_PRICING.pilotSlots
+  const left = Math.max(0, total - taken)
+  const pct = Math.min(100, Math.max(0, Math.round((taken / total) * 100)))
+  return (
+    <div
+      className="mx-auto max-w-[440px] border border-[#111111]/20 bg-[#f7f7f6] px-5 py-4"
+      data-testid="pilot-slots"
+    >
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="font-sans text-[13px] font-medium text-[#111111]">
+          {T.form.slotsPrefix} {total} {T.form.slotsSuffix}
+        </p>
+        <span className="shrink-0 font-[family-name:var(--font-jetbrains)] text-[12px] font-medium tabular-nums text-[#111111]">
+          {taken} / {total}
+        </span>
+      </div>
+      <div
+        role="progressbar"
+        aria-label={`${T.form.slotsPrefix} ${total} ${T.form.slotsSuffix}`}
+        aria-valuenow={taken}
+        aria-valuemin={0}
+        aria-valuemax={total}
+        className="mt-3 h-2 w-full bg-[#111111]/12"
+      >
+        <div className="h-full bg-[#111111] transition-[width] duration-300" style={{ width: `${pct}%` }} />
+      </div>
+      <div className="mt-2 flex justify-between font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.12em] text-[#6b6b6b] tabular-nums">
+        <span>
+          {T.form.slotsTaken}: {taken}
+        </span>
+        <span>
+          {T.form.slotsLeft}: {left}
+        </span>
+      </div>
+    </div>
+  )
+}
+
 export function PartnersPage() {
   const [mode, setMode] = usePartnerMode()
-  const [audience, setAudience] = useState<Audience>('people')
   const text = useMemo(() => tpl(T.meta.description), [])
 
   useEffect(() => {
@@ -530,6 +557,37 @@ export function PartnersPage() {
 
       <Section id="partner-sell" title={T.sell.title}>
         <p className="partners-body mx-auto max-w-[760px] text-center">{T.sell.body}</p>
+        <div className="mx-auto mt-10 grid max-w-[1040px] gap-3 md:grid-cols-3 md:gap-4">
+          {VALIDATION_METRICS.map((m) => (
+            <article
+              key={m.kicker}
+              className="flex flex-col justify-between border border-[#111111]/25 bg-[#f7f7f6] p-5"
+            >
+              <div>
+                <p className="mb-3 flex flex-wrap items-center gap-2 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.16em] text-[#6b6b6b]">
+                  <span>{m.kicker}</span>
+                  {m.beta ? (
+                    <span className="border border-[#111111]/25 px-1.5 py-0.5 text-[9px] tracking-[0.14em] text-[#111111]">
+                      бета
+                    </span>
+                  ) : null}
+                </p>
+                <p className="font-[family-name:var(--font-brand)] text-[2rem] leading-none tracking-[-0.03em] text-[#111111]">
+                  {m.stat}
+                </p>
+                <p className="mt-2 font-sans text-[13px] font-medium leading-[1.35] text-[#111111]">
+                  {m.note}
+                </p>
+              </div>
+              <p className="mt-4 border-t border-[#d6d6d6] pt-3 font-sans text-[13px] leading-[1.55] text-[#111111]/75">
+                {m.body}
+              </p>
+            </article>
+          ))}
+        </div>
+        <p className="mx-auto mt-6 max-w-[44rem] text-center font-sans text-[13px] leading-[1.65] text-[#111111]/75">
+          {VALIDATION_DISCLAIMER}
+        </p>
         <div className="mt-7 flex justify-center">
           <a
             href={appHref('/')}
@@ -545,25 +603,31 @@ export function PartnersPage() {
       </Section>
 
       <Section id="partner-models" title={T.models.title} tone="alt">
-        <div className="flex flex-wrap items-center justify-center gap-3 md:gap-6">
+        <div className="mx-auto flex max-w-[1040px] flex-col items-center justify-between gap-4 md:flex-row md:gap-8">
           <ModeSwitch mode={mode} onChange={changeMode} />
-          <AudienceSwitch audience={audience} onChange={setAudience} className="" />
+          <h3 className="text-center font-[family-name:var(--font-brand)] text-[1.125rem] leading-[1.25] tracking-[-0.02em] text-[#111111] md:text-right md:text-[1.25rem]">
+            {tpl(model.title)}
+          </h3>
         </div>
         <div id="partner-model-panel" role="tabpanel" aria-labelledby={`partner-tab-${mode}`} className="mx-auto mt-10 max-w-[1040px]">
           <div className="mx-auto max-w-[760px]">
-            <h3 className="mb-6 text-center font-[family-name:var(--font-brand)] text-[1.25rem] leading-[1.2] tracking-[-0.02em] text-[#111111]">
-              {tpl(model.title)}
-            </h3>
             <ReferralMap steps={model.flow} />
           </div>
 
           <div className="mt-10">
-            <TariffList audience={audience} mode={mode} />
+            <TariffList mode={mode} />
             <p className="partners-body mx-auto mt-6 max-w-[1040px] whitespace-pre-line text-center text-[13px]">{tpl(T.tariffs.siteNote)}</p>
           </div>
 
-          <div className="mx-auto mt-8 max-w-[760px]">
-            <Bullets items={model.points} />
+          <div className="mx-auto mt-8 max-w-[760px] border border-[#111111]/15 bg-[#f7f7f6] px-5 py-4 text-center">
+            <p className="mb-1.5 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.16em] text-[#6b6b6b]">
+              Кому подходит
+            </p>
+            {model.points.map((point) => (
+              <p key={point} className="partners-body text-[14px] text-[#111111]/85">
+                {tpl(point)}
+              </p>
+            ))}
           </div>
         </div>
       </Section>
@@ -682,7 +746,8 @@ export function PartnersPage() {
       <Faq />
 
       <Section id="partner-apply" title={T.form.title} lead={T.form.ctaLead} tone="alt">
-        <div className="flex justify-center">
+        <PilotSlotsBar />
+        <div className="mt-8 flex justify-center">
           <button type="button" className="partners-cta partners-cta--solid" onClick={openPartnerApply}>
             {T.form.ctaButton}
           </button>
