@@ -475,6 +475,45 @@ function Faq() {
   )
 }
 
+function PilotSlotsBar() {
+  const { taken, total } = PARTNER_PRICING.pilotSlots
+  const left = Math.max(0, total - taken)
+  const pct = Math.min(100, Math.max(0, Math.round((taken / total) * 100)))
+  return (
+    <div
+      className="mx-auto max-w-[440px] border border-[#111111]/20 bg-[#f7f7f6] px-5 py-4"
+      data-testid="pilot-slots"
+    >
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="font-sans text-[13px] font-medium text-[#111111]">
+          {T.form.slotsPrefix} {total} {T.form.slotsSuffix}
+        </p>
+        <span className="shrink-0 font-[family-name:var(--font-jetbrains)] text-[12px] font-medium tabular-nums text-[#111111]">
+          {taken} / {total}
+        </span>
+      </div>
+      <div
+        role="progressbar"
+        aria-label={`${T.form.slotsPrefix} ${total} ${T.form.slotsSuffix}`}
+        aria-valuenow={taken}
+        aria-valuemin={0}
+        aria-valuemax={total}
+        className="mt-3 h-2 w-full bg-[#111111]/12"
+      >
+        <div className="h-full bg-[#111111] transition-[width] duration-300" style={{ width: `${pct}%` }} />
+      </div>
+      <div className="mt-2 flex justify-between font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.12em] text-[#6b6b6b] tabular-nums">
+        <span>
+          {T.form.slotsTaken}: {taken}
+        </span>
+        <span>
+          {T.form.slotsLeft}: {left}
+        </span>
+      </div>
+    </div>
+  )
+}
+
 export function PartnersPage() {
   const [mode, setMode] = usePartnerMode()
   const text = useMemo(() => tpl(T.meta.description), [])
@@ -675,7 +714,8 @@ export function PartnersPage() {
       <Faq />
 
       <Section id="partner-apply" title={T.form.title} lead={T.form.ctaLead} tone="alt">
-        <div className="flex justify-center">
+        <PilotSlotsBar />
+        <div className="mt-8 flex justify-center">
           <button type="button" className="partners-cta partners-cta--solid" onClick={openPartnerApply}>
             {T.form.ctaButton}
           </button>

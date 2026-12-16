@@ -61,6 +61,8 @@ export const PARTNER_PRICING = {
   examples: { offerCheck5: 15, autopilot: 262, autopilotReasoning: 512, adTest100: 1000, adTestMinPeople: 100, adCostPerPerson: 10, reasoningCreditsPerAnswer: 2 },
   /** Ступени «соберите N клиентов» (клиенты на Pro). Центральная (50) выделена. */
   ladder: [15, 50, 100] as const,
+  /** Лимит мест на пилот партнёрской программы (занято / всего). */
+  pilotSlots: { taken: 4, total: 30 },
   /** Калькулятор. */
   clientsMin: 0,
   clientsMax: 99,
