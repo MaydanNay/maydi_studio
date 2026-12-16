@@ -548,8 +548,15 @@ export function PartnersPage() {
             <p className="partners-body mx-auto mt-6 max-w-[1040px] whitespace-pre-line text-center text-[13px]">{tpl(T.tariffs.siteNote)}</p>
           </div>
 
-          <div className="mx-auto mt-8 max-w-[760px]">
-            <Bullets items={model.points} />
+          <div className="mx-auto mt-8 max-w-[760px] border border-[#111111]/15 bg-[#f7f7f6] px-5 py-4 text-center">
+            <p className="mb-1.5 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.16em] text-[#6b6b6b]">
+              Кому подходит
+            </p>
+            {model.points.map((point) => (
+              <p key={point} className="partners-body text-[14px] text-[#111111]/85">
+                {tpl(point)}
+              </p>
+            ))}
           </div>
         </div>
       </Section>
