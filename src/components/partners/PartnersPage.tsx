@@ -350,11 +350,10 @@ function tariffCells(row: (typeof PARTNER_PRICING.plans)[number], mode: PartnerM
   }
 }
 
-/** Блок 1: тарифы и сколько вы получаете с одного клиента на тарифе — по выбранной модели. */
+/** Блок 1: тарифы и сколько ты получаешь с одного клиента на тарифе — по выбранной модели. */
 function TariffList({ audience, mode }: { audience: Audience; mode: PartnerMode }) {
   const H = T.tariffs.headers
   const earnA = mode === 'referral' ? tpl(H.promoEarnZero) : tpl(H.resellerPrice)
-  const earnB = mode === 'referral' ? H.promoEarnNote : H.share
   return (
     <div className="partners-tariff-list" data-testid="tariff-table">
       {PARTNER_PRICING.plans.filter((row) => row.audience === audience).map((row) => {
@@ -380,10 +379,12 @@ function TariffList({ audience, mode }: { audience: Audience; mode: PartnerMode 
                 <dt>{earnA}</dt>
                 <dd>{a}</dd>
               </div>
-              <div>
-                <dt>{earnB}</dt>
-                <dd>{b}</dd>
-              </div>
+              {mode === 'resale' && (
+                <div>
+                  <dt>{H.share}</dt>
+                  <dd>{b}</dd>
+                </div>
+              )}
             </dl>
           </article>
         )

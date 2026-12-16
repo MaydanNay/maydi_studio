@@ -92,7 +92,6 @@ export const partnersRu = {
       compareAtNote: 'цена на сайте без партнёра',
       resellerPrice: 'Ты платишь нам (−{DISCOUNT_PCT} от сетки)',
       promoEarnZero: 'Ориентир при скидке 0% от цены на сайте (не обещание)',
-      promoEarnNote: 'Точную сумму до создания кода показывает кабинет',
       share: 'Твоя доля при розничной цене',
     },
     siteNote:
