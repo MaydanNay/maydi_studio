@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from
 import { partnersRu as T } from '../../i18n/partners.ru'
 import {
   PARTNER_PRICING,
-  calcResale,
   formatNumber,
   formatTenge,
   planPartnerClientDisplay,
@@ -166,13 +165,14 @@ export function Numbered({ items }: { items: readonly string[] }) {
   )
 }
 
+const LADDER_PLANS = ['pro', 'team', 'agency'] as const
+
 function Ladder() {
   return (
     <div className="grid gap-3 md:grid-cols-3 md:gap-4">
       {PARTNER_PRICING.ladder.map((n, i) => {
         const main = i === 1
         const isLast = i === PARTNER_PRICING.ladder.length - 1
-        const earn = calcResale({ solo: 0, pro: n, team: 0, agency: 0 }, 100).leftPerMonth
         return (
           <div
             key={n}
@@ -184,9 +184,27 @@ function Ladder() {
             <p className={`mt-1 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] ${main ? 'text-[#f2f2f2]/70' : 'text-[#6b6b6b]'}`}>
               {T.ladder.clients}
             </p>
-            <p className={`mt-5 font-sans text-[15px] font-medium leading-snug tabular-nums ${main ? 'text-[#f2f2f2]' : 'text-[#111111]'}`}>
-              {T.ladder.perMonthPrefix} {formatTenge(earn)} {T.ladder.perMonthSuffix}
-            </p>
+            <dl
+              className={`mt-5 w-full divide-y text-left ${main ? 'divide-[#f2f2f2]/15 border-t border-[#f2f2f2]/15' : 'divide-[#111111]/12 border-t border-[#111111]/12'}`}
+            >
+              {LADDER_PLANS.map((planId) => {
+                const earn = promoEarnAtZeroDiscount(PARTNER_PRICING.retail[planId]) * n
+                return (
+                  <div key={planId} className="flex items-baseline justify-between gap-3 py-2.5">
+                    <dt
+                      className={`font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.12em] ${main ? 'text-[#f2f2f2]/70' : 'text-[#6b6b6b]'}`}
+                    >
+                      {T.tariffs.planNames[planId]}
+                    </dt>
+                    <dd
+                      className={`font-sans text-[14px] font-medium leading-snug tabular-nums whitespace-nowrap ${main ? 'text-[#f2f2f2]' : 'text-[#111111]'}`}
+                    >
+                      {formatTenge(earn)} {T.ladder.perMonthSuffix}
+                    </dd>
+                  </div>
+                )
+              })}
+            </dl>
           </div>
         )
       })}
@@ -360,7 +378,7 @@ function TariffList({ audience, mode }: { audience: Audience; mode: PartnerMode 
   const earnA = mode === 'referral' ? tpl(H.promoEarnZero) : tpl(H.resellerPrice)
   return (
     <div className="partners-tariff-list" data-testid="tariff-table">
-      {PARTNER_PRICING.plans.filter((row) => row.audience === audience).map((row) => {
+      {PARTNER_PRICING.plans.filter((row) => row.audience === audience && row.id !== 'free').map((row) => {
         const { priceLabel, compareAt, a, b } = tariffCells(row, mode)
         return (
           <article key={row.id} className="partners-tariff-card" data-testid={`tariff-${row.id}`}>
