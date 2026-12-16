@@ -497,6 +497,18 @@ export function PartnersPage() {
 
       <Section id="partner-sell" title={T.sell.title}>
         <p className="partners-body mx-auto max-w-[760px] text-center">{T.sell.body}</p>
+        <div className="mt-7 flex justify-center">
+          <a
+            href={appHref('/')}
+            onClick={(e) => {
+              e.preventDefault()
+              navigate('/')
+            }}
+            className="partners-cta partners-cta--ghost"
+          >
+            Подробнее о&nbsp;<span className="normal-case">mimora</span>&nbsp;→
+          </a>
+        </div>
       </Section>
 
       <Section id="partner-models" title={T.models.title} tone="alt">
