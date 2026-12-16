@@ -284,7 +284,7 @@ function ProofStrip() {
 
 function ModeSwitch({ mode, onChange }: { mode: PartnerMode; onChange: (m: PartnerMode) => void }) {
   return (
-    <div className="partners-switch" role="tablist" aria-label={T.models.switchLabel}>
+    <div className="partners-switch shrink-0" role="tablist" aria-label={T.models.switchLabel}>
       {(['referral', 'resale'] as const).map((id) => (
         <button
           key={id}
@@ -373,12 +373,12 @@ function tariffCells(row: (typeof PARTNER_PRICING.plans)[number], mode: PartnerM
 }
 
 /** Блок 1: тарифы и сколько ты получаешь с одного клиента на тарифе — по выбранной модели. */
-function TariffList({ audience, mode }: { audience: Audience; mode: PartnerMode }) {
+function TariffList({ mode }: { mode: PartnerMode }) {
   const H = T.tariffs.headers
   const earnA = mode === 'referral' ? tpl(H.promoEarnZero) : tpl(H.resellerPrice)
   return (
     <div className="partners-tariff-list" data-testid="tariff-table">
-      {PARTNER_PRICING.plans.filter((row) => row.audience === audience && row.id !== 'free').map((row) => {
+      {PARTNER_PRICING.plans.filter((row) => row.id !== 'free').map((row) => {
         const { priceLabel, compareAt, a, b } = tariffCells(row, mode)
         return (
           <article key={row.id} className="partners-tariff-card" data-testid={`tariff-${row.id}`}>
@@ -489,7 +489,6 @@ function Faq() {
 
 export function PartnersPage() {
   const [mode, setMode] = usePartnerMode()
-  const [audience, setAudience] = useState<Audience>('people')
   const text = useMemo(() => tpl(T.meta.description), [])
 
   useEffect(() => {
@@ -545,20 +544,19 @@ export function PartnersPage() {
       </Section>
 
       <Section id="partner-models" title={T.models.title} tone="alt">
-        <div className="flex flex-wrap items-center justify-center gap-3 md:gap-6">
+        <div className="mx-auto flex max-w-[1040px] flex-col items-center justify-between gap-4 md:flex-row md:gap-8">
           <ModeSwitch mode={mode} onChange={changeMode} />
-          <AudienceSwitch audience={audience} onChange={setAudience} className="" />
+          <h3 className="text-center font-[family-name:var(--font-brand)] text-[1.125rem] leading-[1.25] tracking-[-0.02em] text-[#111111] md:text-right md:text-[1.25rem]">
+            {tpl(model.title)}
+          </h3>
         </div>
         <div id="partner-model-panel" role="tabpanel" aria-labelledby={`partner-tab-${mode}`} className="mx-auto mt-10 max-w-[1040px]">
           <div className="mx-auto max-w-[760px]">
-            <h3 className="mb-6 text-center font-[family-name:var(--font-brand)] text-[1.25rem] leading-[1.2] tracking-[-0.02em] text-[#111111]">
-              {tpl(model.title)}
-            </h3>
             <ReferralMap steps={model.flow} />
           </div>
 
           <div className="mt-10">
-            <TariffList audience={audience} mode={mode} />
+            <TariffList mode={mode} />
             <p className="partners-body mx-auto mt-6 max-w-[1040px] whitespace-pre-line text-center text-[13px]">{tpl(T.tariffs.siteNote)}</p>
           </div>
 
