@@ -100,7 +100,7 @@ export function Section({
     <section id={id} className={`section-shell relative ${tone === 'alt' ? 'bg-[#ececec]' : ''}`}>
       <div className="page-columns" aria-hidden />
       <div className="relative z-10 mx-auto w-full max-w-[1200px] px-5 py-16 md:px-8 md:py-24">
-        <h2 className="partners-title mx-auto mb-3 text-center">
+        <h2 className="partners-title mx-auto mb-3 whitespace-pre-line text-center">
           <Brandify text={title} />
         </h2>
         {lead ? <p className={`partners-body mx-auto mb-10 text-center ${wideLead ? 'max-w-[1040px]' : 'max-w-[56ch]'}`}>{lead}</p> : <div className="mb-10" />}

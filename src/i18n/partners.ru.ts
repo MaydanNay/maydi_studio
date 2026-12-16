@@ -51,7 +51,7 @@ export const partnersRu = {
     perMonthSuffix: '/ мес',
   },
   models: {
-    title: 'Выбирай любую модель заработка',
+    title: 'Выбирай\nлюбую модель заработка',
     switchLabel: 'Модель партнёрства',
     referral: {
       tab: 'Промокод',
