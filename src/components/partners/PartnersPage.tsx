@@ -378,7 +378,7 @@ function TariffList({ audience, mode }: { audience: Audience; mode: PartnerMode 
   const earnA = mode === 'referral' ? tpl(H.promoEarnZero) : tpl(H.resellerPrice)
   return (
     <div className="partners-tariff-list" data-testid="tariff-table">
-      {PARTNER_PRICING.plans.filter((row) => row.audience === audience).map((row) => {
+      {PARTNER_PRICING.plans.filter((row) => row.audience === audience && row.id !== 'free').map((row) => {
         const { priceLabel, compareAt, a, b } = tariffCells(row, mode)
         return (
           <article key={row.id} className="partners-tariff-card" data-testid={`tariff-${row.id}`}>
