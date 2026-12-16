@@ -514,7 +514,7 @@ export function PartnersPage() {
               e.preventDefault()
               navigate('/')
             }}
-            className="partners-cta partners-cta--ghost"
+            className="inline-flex items-center font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.12em] text-[#111111] underline underline-offset-4 transition-opacity hover:opacity-60"
           >
             Подробнее о&nbsp;<span className="normal-case">mimora</span>&nbsp;→
           </a>
