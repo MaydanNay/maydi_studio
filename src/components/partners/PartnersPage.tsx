@@ -6,9 +6,7 @@ import {
   formatTenge,
   planPartnerClientDisplay,
   promoEarnAtZeroDiscount,
-  resellerPrice,
   tpl,
-  type PartnerPlanId,
   type PartnerPlanRow,
 } from '../../lib/partnerPricing'
 import { DIRECTORY_PARTNERS } from '../../data/partnersDirectory'
@@ -341,7 +339,6 @@ function tariffCells(row: (typeof PARTNER_PRICING.plans)[number], mode: PartnerM
       priceLabel: `${formatNumber(0)}${unit}`,
       compareAt: null as number | null,
       a: T.tariffs.cells.dash,
-      b: T.tariffs.cells.dash,
     }
   }
   if (isCustom) {
@@ -349,7 +346,6 @@ function tariffCells(row: (typeof PARTNER_PRICING.plans)[number], mode: PartnerM
       priceLabel: `${T.tariffs.cells.from} ${formatNumber(PARTNER_PRICING.custom.minPrice)}${unit}`,
       compareAt: null as number | null,
       a: T.tariffs.cells.contract,
-      b: T.tariffs.cells.contract,
     }
   }
   const retail = row.retail as number
@@ -360,26 +356,24 @@ function tariffCells(row: (typeof PARTNER_PRICING.plans)[number], mode: PartnerM
       priceLabel,
       compareAt: d.compareAt,
       a: `${formatNumber(promoEarnAtZeroDiscount(retail))}${unit}`,
-      b: T.tariffs.cells.dash,
     }
   }
-  const reseller = resellerPrice(row.id as PartnerPlanId)
   return {
     priceLabel,
     compareAt: d.compareAt,
-    a: `${formatNumber(reseller)}${unit}`,
-    b: `${formatNumber(retail - reseller)}${unit}`,
+    a: `${formatNumber((d.compareAt ?? retail) - d.price)}${unit}`,
   }
 }
 
 /** Блок 1: тарифы и сколько ты получаешь с одного клиента на тарифе — по выбранной модели. */
 function TariffList({ mode }: { mode: PartnerMode }) {
   const H = T.tariffs.headers
-  const earnA = mode === 'referral' ? tpl(H.promoEarnZero) : tpl(H.resellerPrice)
+  const priceHeading = mode === 'resale' ? H.resalePrice : H.price
+  const earnHeading = mode === 'referral' ? tpl(H.promoEarnZero) : H.share
   return (
     <div className="partners-tariff-list" data-testid="tariff-table">
       {PARTNER_PRICING.plans.filter((row) => row.id !== 'free').map((row) => {
-        const { priceLabel, compareAt, a, b } = tariffCells(row, mode)
+        const { priceLabel, compareAt, a } = tariffCells(row, mode)
         return (
           <article key={row.id} className="partners-tariff-card" data-testid={`tariff-${row.id}`}>
             <h3 className="partners-tariff-card__name">{T.tariffs.planNames[row.id]}</h3>
@@ -389,7 +383,7 @@ function TariffList({ mode }: { mode: PartnerMode }) {
                 <dd>{planCell(row.credits)}</dd>
               </div>
               <div>
-                <dt>{H.price}</dt>
+                <dt>{priceHeading}</dt>
                 <dd>
                   {compareAt != null && (
                     <span className="partners-tariff-card__was">{formatTenge(compareAt)}</span>
@@ -398,15 +392,9 @@ function TariffList({ mode }: { mode: PartnerMode }) {
                 </dd>
               </div>
               <div>
-                <dt>{earnA}</dt>
+                <dt>{earnHeading}</dt>
                 <dd>{a}</dd>
               </div>
-              {mode === 'resale' && (
-                <div>
-                  <dt>{H.share}</dt>
-                  <dd>{b}</dd>
-                </div>
-              )}
             </dl>
           </article>
         )
