@@ -54,20 +54,33 @@ export function EntryOfferSection({
           </header>
 
           <div className="grid gap-3 md:grid-cols-3 md:gap-4">
-            {included.map((item) => (
-              <article
-                key={item.num}
-                className="flex flex-col border border-[#111111] bg-[#f2f2f2] p-4 md:p-5"
-              >
-                <p className="mb-3 font-[family-name:var(--font-jetbrains)] text-[10px] tracking-[0.2em] text-[#6b6b6b]">
-                  {item.num}
-                </p>
-                <h3 className="mb-2 font-sans text-[13px] font-medium uppercase tracking-[0.04em] text-[#111111]">
-                  {item.title}
-                </h3>
-                <p className="font-sans text-[13px] leading-[1.55] text-[#111111]/80">{item.body}</p>
-              </article>
-            ))}
+            {included.map((item) => {
+              const accent = item.num === '01'
+              return (
+                <article
+                  key={item.num}
+                  className={
+                    accent
+                      ? 'flex flex-col border border-[#d9411f] bg-[#d9411f]/[0.08] p-4 md:p-5'
+                      : 'flex flex-col border border-[#111111] bg-[#f2f2f2] p-4 md:p-5'
+                  }
+                >
+                  <p
+                    className={
+                      accent
+                        ? 'mb-3 font-[family-name:var(--font-jetbrains)] text-[10px] tracking-[0.2em] text-[#d9411f]'
+                        : 'mb-3 font-[family-name:var(--font-jetbrains)] text-[10px] tracking-[0.2em] text-[#6b6b6b]'
+                    }
+                  >
+                    {item.num}
+                  </p>
+                  <h3 className="mb-2 font-sans text-[13px] font-medium uppercase tracking-[0.04em] text-[#111111]">
+                    {item.title}
+                  </h3>
+                  <p className="font-sans text-[13px] leading-[1.55] text-[#111111]/85">{item.body}</p>
+                </article>
+              )
+            })}
           </div>
 
           <FadeUp delay={0.08}>

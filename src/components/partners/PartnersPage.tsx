@@ -224,29 +224,25 @@ function Hero({ mode }: { mode: PartnerMode }) {
 
 function ProofStrip() {
   const names = DIRECTORY_PARTNERS.map((p) => p.name)
+  if (names.length === 0) return null
   return (
     <div className="mt-10 border border-[#111111]/15 bg-[#f7f7f6] px-5 py-6 text-center md:px-8">
-      <p className="partners-body mx-auto max-w-none text-[14px] md:whitespace-nowrap">
-        {tpl(T.proof.earnings)}
-      </p>
-      {names.length > 0 ? (
-        <div className="mt-5 flex flex-col items-center gap-2">
-          <p className="font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] text-[#6b6b6b]">
-            {T.proof.directoryLead}
-          </p>
-          <p className="font-sans text-[14px] text-[#111111]">{names.join(' · ')}</p>
-          <a
-            href={appHref(PARTNERS_LIST_PATH)}
-            onClick={(e) => {
-              e.preventDefault()
-              navigate(PARTNERS_LIST_PATH)
-            }}
-            className="font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.12em] text-[#111111] underline underline-offset-4"
-          >
-            {T.proof.directoryCta}
-          </a>
-        </div>
-      ) : null}
+      <div className="flex flex-col items-center gap-2">
+        <p className="font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] text-[#6b6b6b]">
+          {T.proof.directoryLead}
+        </p>
+        <p className="font-sans text-[14px] text-[#111111]">{names.join(' · ')}</p>
+        <a
+          href={appHref(PARTNERS_LIST_PATH)}
+          onClick={(e) => {
+            e.preventDefault()
+            navigate(PARTNERS_LIST_PATH)
+          }}
+          className="font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.12em] text-[#111111] underline underline-offset-4"
+        >
+          {T.proof.directoryCta}
+        </a>
+      </div>
     </div>
   )
 }
@@ -362,10 +358,7 @@ function TariffList({ audience, mode }: { audience: Audience; mode: PartnerMode 
                 <dt>{H.price}</dt>
                 <dd>
                   {compareAt != null && (
-                    <>
-                      <span className="partners-tariff-card__was">{formatTenge(compareAt)}</span>
-                      <span className="partners-tariff-card__was-note">{H.compareAtNote}</span>
-                    </>
+                    <span className="partners-tariff-card__was">{formatTenge(compareAt)}</span>
                   )}
                   <span>{priceLabel}</span>
                 </dd>
@@ -501,6 +494,18 @@ export function PartnersPage() {
 
       <Section id="partner-sell" title={T.sell.title}>
         <p className="partners-body mx-auto max-w-[760px] text-center">{T.sell.body}</p>
+        <div className="mt-7 flex justify-center">
+          <a
+            href={appHref('/')}
+            onClick={(e) => {
+              e.preventDefault()
+              navigate('/')
+            }}
+            className="partners-cta partners-cta--ghost"
+          >
+            Подробнее о&nbsp;<span className="normal-case">mimora</span>&nbsp;→
+          </a>
+        </div>
       </Section>
 
       <Section id="partner-models" title={T.models.title} tone="alt">
