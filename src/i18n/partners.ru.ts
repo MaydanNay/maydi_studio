@@ -118,7 +118,7 @@ export const partnersRu = {
     ],
   },
   calc: {
-    title: 'Посчитай, сколько ты заработаешь',
+    title: 'Посчитай\nсколько ты заработаешь',
     plans: { solo: 'Клиентов на Solo', pro: 'Клиентов на Pro', team: 'Клиентов на Team', agency: 'Клиентов на Agency' },
     priceLabel: 'Твоя цена клиенту, % от розницы',
     promoDiscountLabel: 'Скидка клиенту от цены на сайте, %',
