@@ -22,6 +22,7 @@ const links: NavLink[] = [
   { href: '#problem', label: 'Проблема' },
   { href: 'for-who', label: 'Для кого', children: forWhoItems },
   { href: '/pricing', label: 'Тарифы' },
+  { href: '/why-it-works', label: 'Почему это работает' },
   { href: '/manifesto', label: 'Манифест' },
   { href: '/partners', label: partnersRu.nav.label },
   { href: '#faq', label: 'FAQ' },
@@ -259,8 +260,8 @@ export function Navbar() {
                       ),
                     )}
                   </div>
-                  <div className="flex items-center justify-between pr-10 md:pr-14">
-                    {navLinks.slice(2, 3).map((l) => (
+                  <div className="flex items-center justify-between gap-4 pr-14 md:pr-20">
+                    {navLinks.slice(2, 4).map((l) => (
                       <SiteLink
                         key={l.href}
                         hit="nav"
@@ -276,24 +277,24 @@ export function Navbar() {
 
                 <div className="col-span-2 grid grid-cols-2">
                   <div className="flex items-center justify-end pr-5 md:pr-6">
-                    {navLinks[3] && (
-                      <SiteLink
-                        hit="nav"
-                        href={hrefFor(navLinks[3].href)}
-                        label={navLinks[3].label}
-                        onClick={(e) => onNavClick(e, navLinks[3].href)}
-                        className={navLinkClass}
-                        tabIndex={showNav ? 0 : -1}
-                      />
-                    )}
-                  </div>
-                  <div className="flex items-center justify-between gap-5 md:gap-6">
                     {navLinks[4] && (
                       <SiteLink
                         hit="nav"
                         href={hrefFor(navLinks[4].href)}
                         label={navLinks[4].label}
                         onClick={(e) => onNavClick(e, navLinks[4].href)}
+                        className={navLinkClass}
+                        tabIndex={showNav ? 0 : -1}
+                      />
+                    )}
+                  </div>
+                  <div className="flex items-center justify-between gap-5 md:gap-6">
+                    {navLinks[5] && (
+                      <SiteLink
+                        hit="nav"
+                        href={hrefFor(navLinks[5].href)}
+                        label={navLinks[5].label}
+                        onClick={(e) => onNavClick(e, navLinks[5].href)}
                         className={navLinkClass}
                         tabIndex={showNav ? 0 : -1}
                       />

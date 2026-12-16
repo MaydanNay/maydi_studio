@@ -281,7 +281,15 @@ function ProofStrip() {
   )
 }
 
-function ModeSwitch({ mode, onChange }: { mode: PartnerMode; onChange: (m: PartnerMode) => void }) {
+function ModeSwitch({
+  mode,
+  onChange,
+  idPrefix = 'partner-tab',
+}: {
+  mode: PartnerMode
+  onChange: (m: PartnerMode) => void
+  idPrefix?: string
+}) {
   return (
     <div className="partners-switch shrink-0" role="tablist" aria-label={T.models.switchLabel}>
       {(['referral', 'resale'] as const).map((id) => (
@@ -289,7 +297,7 @@ function ModeSwitch({ mode, onChange }: { mode: PartnerMode; onChange: (m: Partn
           key={id}
           type="button"
           role="tab"
-          id={`partner-tab-${id}`}
+          id={`${idPrefix}-${id}`}
           aria-selected={mode === id}
           aria-controls="partner-model-panel"
           onClick={() => onChange(id)}
@@ -555,7 +563,7 @@ export function PartnersPage() {
         <p className="partners-body mx-auto mt-10 max-w-[78ch] text-center">{tpl(T.ladder.lead)}</p>
       </Section>
 
-      <Section id="partner-sell" title={T.sell.title}>
+      <Section id="partner-sell" title={T.sell.title} lead={T.sell.lead}>
         <p className="partners-body mx-auto max-w-[760px] text-center">{T.sell.body}</p>
         <div className="mx-auto mt-10 grid max-w-[1040px] gap-3 md:grid-cols-3 md:gap-4">
           {VALIDATION_METRICS.map((m) => (
@@ -585,7 +593,7 @@ export function PartnersPage() {
             </article>
           ))}
         </div>
-        <p className="mx-auto mt-6 max-w-[44rem] text-center font-sans text-[13px] leading-[1.65] text-[#111111]/75">
+        <p className="mx-auto mt-6 max-w-[1040px] text-center font-sans text-[13px] leading-[1.65] text-[#111111]/75">
           {VALIDATION_DISCLAIMER}
         </p>
         <div className="mt-7 flex justify-center">
@@ -603,20 +611,12 @@ export function PartnersPage() {
       </Section>
 
       <Section id="partner-models" title={T.models.title} tone="alt">
-        <div className="mx-auto flex max-w-[1040px] flex-col items-center justify-between gap-4 md:flex-row md:gap-8">
+        <div className="flex justify-center">
           <ModeSwitch mode={mode} onChange={changeMode} />
-          <h3 className="text-center font-[family-name:var(--font-brand)] text-[1.125rem] leading-[1.25] tracking-[-0.02em] text-[#111111] md:text-right md:text-[1.25rem]">
-            {tpl(model.title)}
-          </h3>
         </div>
         <div id="partner-model-panel" role="tabpanel" aria-labelledby={`partner-tab-${mode}`} className="mx-auto mt-10 max-w-[1040px]">
           <div className="mx-auto max-w-[760px]">
             <ReferralMap steps={model.flow} />
-          </div>
-
-          <div className="mt-10">
-            <TariffList mode={mode} />
-            <p className="partners-body mx-auto mt-6 max-w-[1040px] whitespace-pre-line text-center text-[13px]">{tpl(T.tariffs.siteNote)}</p>
           </div>
 
           <div className="mx-auto mt-8 max-w-[760px] border border-[#111111]/15 bg-[#f7f7f6] px-5 py-4 text-center">
@@ -629,6 +629,18 @@ export function PartnersPage() {
               </p>
             ))}
           </div>
+        </div>
+      </Section>
+
+      <Section id="partner-tariffs" title={tpl(model.title)}>
+        <div className="mx-auto max-w-[1040px]">
+          <div className="mb-8 flex justify-center">
+            <ModeSwitch mode={mode} onChange={changeMode} idPrefix="partner-tariffs-tab" />
+          </div>
+          <TariffList mode={mode} />
+          <p className="partners-body mx-auto mt-6 max-w-[1040px] whitespace-pre-line text-center text-[13px]">
+            {tpl(T.tariffs.siteNote[mode])}
+          </p>
         </div>
       </Section>
 
@@ -675,25 +687,6 @@ export function PartnersPage() {
           </p>
         </div>
 
-        <div className="mt-16 border-t border-[#111111]/15 pt-14">
-          <h3 className="mb-3 text-center font-[family-name:var(--font-brand)] text-[1.25rem] leading-[1.2] tracking-[-0.02em] text-[#111111]">
-            {T.objections.title}
-          </h3>
-          <p className="partners-body mx-auto mb-8 max-w-[48ch] text-center text-[14px]">{T.objections.lead}</p>
-          <ObjectionList items={T.objections.items.slice(0, T.objections.previewCount)} />
-          <div className="mt-8 flex justify-center">
-            <a
-              href={appHref(OBJECTIONS_PATH)}
-              onClick={(e) => {
-                e.preventDefault()
-                navigate(OBJECTIONS_PATH)
-              }}
-              className="partners-cta partners-cta--ghost"
-            >
-              {T.objections.allButton}
-            </a>
-          </div>
-        </div>
         <div className="mt-16 border-t border-[#111111]/15 pt-14">
           <h3 className="mb-8 text-center font-[family-name:var(--font-brand)] text-[1.25rem] leading-[1.2] tracking-[-0.02em] text-[#111111]">
             {T.materials.title}

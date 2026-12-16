@@ -56,6 +56,7 @@ export function FooterCta({ onBookCall }: FooterCtaProps) {
       title: 'mimora',
       links: [
         { href: 'https://labs.mimora.io', label: 'mimora Labs', external: true },
+        { href: '/why-it-works', label: 'Почему это работает' },
         { href: '/manifesto', label: 'Манифест' },
         { href: '/partners', label: partnersRu.nav.label },
         { href: 'https://zero.age.mimora.io', label: 'Zero Age', external: true },
