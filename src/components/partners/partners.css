@@ -48,6 +48,13 @@
   scrollbar-width: none;
   -ms-overflow-style: none;
   scroll-snap-type: x proximity;
+  cursor: grab;
+  user-select: none;
+}
+
+.partners-tariff-list--dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
 }
 
 .partners-tariff-list::-webkit-scrollbar {

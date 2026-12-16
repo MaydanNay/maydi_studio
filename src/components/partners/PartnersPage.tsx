@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react'
 import { partnersRu as T } from '../../i18n/partners.ru'
 import {
   PARTNER_PRICING,
@@ -382,35 +382,123 @@ function TariffList({ mode }: { mode: PartnerMode }) {
   const H = T.tariffs.headers
   const priceHeading = mode === 'resale' ? H.resalePrice : H.price
   const earnHeading = mode === 'referral' ? tpl(H.promoEarnZero) : H.share
+  const listRef = useRef<HTMLDivElement>(null)
+  const dragRef = useRef<{ active: boolean; startX: number; scrollLeft: number }>({
+    active: false,
+    startX: 0,
+    scrollLeft: 0,
+  })
+  const [dragging, setDragging] = useState(false)
+  const [canLeft, setCanLeft] = useState(false)
+  const [canRight, setCanRight] = useState(true)
+
+  useEffect(() => {
+    const el = listRef.current
+    if (!el) return
+    const update = () => {
+      setCanLeft(el.scrollLeft > 4)
+      setCanRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4)
+    }
+    update()
+    el.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      el.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [mode])
+
+  useEffect(() => {
+    const onMove = (e: MouseEvent) => {
+      if (!dragRef.current.active || !listRef.current) return
+      const dx = e.clientX - dragRef.current.startX
+      listRef.current.scrollLeft = dragRef.current.scrollLeft - dx
+    }
+    const onUp = () => {
+      if (!dragRef.current.active) return
+      dragRef.current.active = false
+      setDragging(false)
+    }
+    window.addEventListener('mousemove', onMove)
+    window.addEventListener('mouseup', onUp)
+    return () => {
+      window.removeEventListener('mousemove', onMove)
+      window.removeEventListener('mouseup', onUp)
+    }
+  }, [])
+
+  const onMouseDown = (e: ReactMouseEvent<HTMLDivElement>) => {
+    if (e.button !== 0 || !listRef.current) return
+    dragRef.current = {
+      active: true,
+      startX: e.clientX,
+      scrollLeft: listRef.current.scrollLeft,
+    }
+    setDragging(true)
+  }
+
+  const scrollByCard = (dir: -1 | 1) => {
+    const el = listRef.current
+    if (!el) return
+    el.scrollBy({ left: dir * 352, behavior: 'smooth' })
+  }
+
   return (
-    <div className="partners-tariff-list" data-testid="tariff-table">
-      {PARTNER_PRICING.plans.filter((row) => row.id !== 'free').map((row) => {
-        const { priceLabel, compareAt, a } = tariffCells(row, mode)
-        return (
-          <article key={row.id} className="partners-tariff-card" data-testid={`tariff-${row.id}`}>
-            <h3 className="partners-tariff-card__name">{T.tariffs.planNames[row.id]}</h3>
-            <dl className="partners-tariff-card__grid">
-              <div>
-                <dt>{H.credits}</dt>
-                <dd>{planCell(row.credits)}</dd>
-              </div>
-              <div>
-                <dt>{priceHeading}</dt>
-                <dd>
-                  {compareAt != null && (
-                    <span className="partners-tariff-card__was">{formatTenge(compareAt)}</span>
-                  )}
-                  <span>{priceLabel}</span>
-                </dd>
-              </div>
-              <div>
-                <dt>{earnHeading}</dt>
-                <dd>{a}</dd>
-              </div>
-            </dl>
-          </article>
-        )
-      })}
+    <div>
+      <div className="mb-4 flex items-center justify-end gap-2">
+        <button
+          type="button"
+          aria-label="Предыдущие тарифы"
+          disabled={!canLeft}
+          onClick={() => scrollByCard(-1)}
+          className="inline-flex h-9 w-9 items-center justify-center border border-[#111111] font-[family-name:var(--font-jetbrains)] text-[14px] text-[#111111] transition-opacity hover:opacity-60 disabled:opacity-25"
+        >
+          ←
+        </button>
+        <button
+          type="button"
+          aria-label="Следующие тарифы"
+          disabled={!canRight}
+          onClick={() => scrollByCard(1)}
+          className="inline-flex h-9 w-9 items-center justify-center border border-[#111111] font-[family-name:var(--font-jetbrains)] text-[14px] text-[#111111] transition-opacity hover:opacity-60 disabled:opacity-25"
+        >
+          →
+        </button>
+      </div>
+      <div
+        ref={listRef}
+        onMouseDown={onMouseDown}
+        className={`partners-tariff-list${dragging ? ' partners-tariff-list--dragging' : ''}`}
+        data-testid="tariff-table"
+      >
+        {PARTNER_PRICING.plans.filter((row) => row.id !== 'free').map((row) => {
+          const { priceLabel, compareAt, a } = tariffCells(row, mode)
+          return (
+            <article key={row.id} className="partners-tariff-card" data-testid={`tariff-${row.id}`}>
+              <h3 className="partners-tariff-card__name">{T.tariffs.planNames[row.id]}</h3>
+              <dl className="partners-tariff-card__grid">
+                <div>
+                  <dt>{H.credits}</dt>
+                  <dd>{planCell(row.credits)}</dd>
+                </div>
+                <div>
+                  <dt>{priceHeading}</dt>
+                  <dd>
+                    {compareAt != null && (
+                      <span className="partners-tariff-card__was">{formatTenge(compareAt)}</span>
+                    )}
+                    <span>{priceLabel}</span>
+                  </dd>
+                </div>
+                <div>
+                  <dt>{earnHeading}</dt>
+                  <dd>{a}</dd>
+                </div>
+              </dl>
+            </article>
+          )
+        })}
+      </div>
     </div>
   )
 }
