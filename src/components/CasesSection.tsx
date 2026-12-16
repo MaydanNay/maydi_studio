@@ -1,27 +1,6 @@
 import { FadeUp, LineReveal, motionViewport, staggerContainer, staggerItem } from './MotionText'
 import { motion } from 'framer-motion'
-
-const metrics = [
-  {
-    kicker: 'Реклама и креативы',
-    stat: '500+',
-    note: 'реальных бизнес-креативов от агентств (пакетами по 10)',
-    body: 'Совпадение по кликам с живым трафиком: 75–83% (разброс 17–25% к реальности).',
-  },
-  {
-    kicker: 'Опросы',
-    stat: '10 000+',
-    note: 'прогонов на реальных опросах (включая Psyho101)',
-    body: 'Общее совпадение 70–80%. По выбору действия — 74%.',
-  },
-  {
-    kicker: 'Лендинги',
-    beta: true,
-    stat: '30',
-    note: 'сайтов: блоки отвала и сложные места в тексте',
-    body: 'Совпадение с Яндекс Метрикой ~60%. Ещё тестируем и калибруем.',
-  },
-] as const
+import { VALIDATION_DISCLAIMER, VALIDATION_METRICS } from '../data/validationMetrics'
 
 /** Три раздельные метрики валидации — без смешивания в одну цифру. */
 export function CasesSection() {
@@ -54,7 +33,7 @@ export function CasesSection() {
           variants={staggerContainer}
           className="mx-auto grid w-full max-w-[1100px] gap-3 px-5 md:grid-cols-3 md:gap-4 md:px-8"
         >
-          {metrics.map((m) => (
+          {VALIDATION_METRICS.map((m) => (
             <motion.article
               key={m.kicker}
               variants={staggerItem}
@@ -63,7 +42,7 @@ export function CasesSection() {
               <div>
                 <p className="mb-4 flex flex-wrap items-center gap-2 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.18em] text-[#6b6b6b]">
                   <span>{m.kicker}</span>
-                  {'beta' in m && m.beta ? (
+                  {m.beta ? (
                     <span className="border border-[#111111]/25 px-2 py-0.5 text-[9px] tracking-[0.14em] text-[#111111]">
                       бета
                     </span>
@@ -85,8 +64,7 @@ export function CasesSection() {
 
         <FadeUp delay={0.2}>
           <p className="mx-auto mt-8 max-w-[40rem] px-5 text-center font-sans text-[13px] leading-[1.7] text-[#111111] md:mt-10 md:px-8 md:text-[14px]">
-            Честно: mimora не обещает точный прогноз продаж. Это пре-тест — отсеять откровенно слабое
-            и найти дыры в воронке до покупки трафика.
+            {VALIDATION_DISCLAIMER}
           </p>
         </FadeUp>
       </div>

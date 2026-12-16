@@ -10,6 +10,7 @@ import {
   type PartnerPlanRow,
 } from '../../lib/partnerPricing'
 import { DIRECTORY_PARTNERS } from '../../data/partnersDirectory'
+import { VALIDATION_DISCLAIMER, VALIDATION_METRICS } from '../../data/validationMetrics'
 import { appHref, navigate } from '../../lib/nav'
 import { track } from '../../lib/analytics'
 import { Brandify } from '../Brand'
@@ -556,6 +557,37 @@ export function PartnersPage() {
 
       <Section id="partner-sell" title={T.sell.title}>
         <p className="partners-body mx-auto max-w-[760px] text-center">{T.sell.body}</p>
+        <div className="mx-auto mt-10 grid max-w-[1040px] gap-3 md:grid-cols-3 md:gap-4">
+          {VALIDATION_METRICS.map((m) => (
+            <article
+              key={m.kicker}
+              className="flex flex-col justify-between border border-[#111111]/25 bg-[#f7f7f6] p-5"
+            >
+              <div>
+                <p className="mb-3 flex flex-wrap items-center gap-2 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.16em] text-[#6b6b6b]">
+                  <span>{m.kicker}</span>
+                  {m.beta ? (
+                    <span className="border border-[#111111]/25 px-1.5 py-0.5 text-[9px] tracking-[0.14em] text-[#111111]">
+                      бета
+                    </span>
+                  ) : null}
+                </p>
+                <p className="font-[family-name:var(--font-brand)] text-[2rem] leading-none tracking-[-0.03em] text-[#111111]">
+                  {m.stat}
+                </p>
+                <p className="mt-2 font-sans text-[13px] font-medium leading-[1.35] text-[#111111]">
+                  {m.note}
+                </p>
+              </div>
+              <p className="mt-4 border-t border-[#d6d6d6] pt-3 font-sans text-[13px] leading-[1.55] text-[#111111]/75">
+                {m.body}
+              </p>
+            </article>
+          ))}
+        </div>
+        <p className="mx-auto mt-6 max-w-[44rem] text-center font-sans text-[13px] leading-[1.65] text-[#111111]/75">
+          {VALIDATION_DISCLAIMER}
+        </p>
         <div className="mt-7 flex justify-center">
           <a
             href={appHref('/')}
