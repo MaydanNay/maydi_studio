@@ -676,25 +676,6 @@ export function PartnersPage() {
         </div>
 
         <div className="mt-16 border-t border-[#111111]/15 pt-14">
-          <h3 className="mb-3 text-center font-[family-name:var(--font-brand)] text-[1.25rem] leading-[1.2] tracking-[-0.02em] text-[#111111]">
-            {T.objections.title}
-          </h3>
-          <p className="partners-body mx-auto mb-8 max-w-[48ch] text-center text-[14px]">{T.objections.lead}</p>
-          <ObjectionList items={T.objections.items.slice(0, T.objections.previewCount)} />
-          <div className="mt-8 flex justify-center">
-            <a
-              href={appHref(OBJECTIONS_PATH)}
-              onClick={(e) => {
-                e.preventDefault()
-                navigate(OBJECTIONS_PATH)
-              }}
-              className="partners-cta partners-cta--ghost"
-            >
-              {T.objections.allButton}
-            </a>
-          </div>
-        </div>
-        <div className="mt-16 border-t border-[#111111]/15 pt-14">
           <h3 className="mb-8 text-center font-[family-name:var(--font-brand)] text-[1.25rem] leading-[1.2] tracking-[-0.02em] text-[#111111]">
             {T.materials.title}
           </h3>
