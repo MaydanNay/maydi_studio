@@ -1,6 +1,7 @@
 import { FadeUp, LineReveal, motionViewport, staggerContainer, staggerItem } from './MotionText'
 import { motion } from 'framer-motion'
 import { VALIDATION_DISCLAIMER, VALIDATION_METRICS } from '../data/validationMetrics'
+import { appHref, navigate } from '../lib/nav'
 
 /** Три раздельные метрики валидации — без смешивания в одну цифру. */
 export function CasesSection() {
@@ -66,6 +67,18 @@ export function CasesSection() {
           <p className="mx-auto mt-8 max-w-[40rem] px-5 text-center font-sans text-[13px] leading-[1.7] text-[#111111] md:mt-10 md:px-8 md:text-[14px]">
             {VALIDATION_DISCLAIMER}
           </p>
+          <div className="mt-5 flex justify-center">
+            <a
+              href={appHref('/why-it-works')}
+              onClick={(e) => {
+                e.preventDefault()
+                navigate('/why-it-works')
+              }}
+              className="inline-flex items-center font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.12em] text-[#111111] underline underline-offset-4 transition-opacity hover:opacity-60"
+            >
+              Подробнее о проверке →
+            </a>
+          </div>
         </FadeUp>
       </div>
     </section>

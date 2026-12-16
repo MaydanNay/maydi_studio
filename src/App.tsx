@@ -31,10 +31,12 @@ import { CustdevLandingPage } from './components/landings/CustdevLandingPage'
 import { ObjectionsLandingPage } from './components/landings/ObjectionsLandingPage'
 import { ManifestoPage } from './components/ManifestoPage'
 import { WhitepaperPage } from './components/WhitepaperPage'
+import { WhyItWorksPage } from './components/WhyItWorksPage'
 import { creativesLandingRu } from './i18n/creatives.ru'
 import { roastLandingRu } from './i18n/roast.ru'
 import { custdevLandingRu } from './i18n/custdev.ru'
 import { objectionsLandingRu } from './i18n/objections.ru'
+import { whyItWorksRu } from './i18n/whyItWorks.ru'
 import { navigate, usePath } from './lib/nav'
 
 const AdminPanel = lazy(() =>
@@ -57,6 +59,7 @@ export default function App() {
   const isObjections = path === '/objections'
   const isManifesto = path === '/manifesto'
   const isWhitepaper = path === '/whitepaper'
+  const isWhyItWorks = path === '/why-it-works'
   const isPartners = path === '/partners'
   const isPartnersMaterials = path === '/partners/materials'
   const isPartnersObjections = path === '/partners/objections'
@@ -130,6 +133,11 @@ export default function App() {
                     description:
                       'Техническое описание ядра Helixa: 5-ступенчатый когнитивный цикл, 13-stage DNA, GraphRAG-память, Gatekeeper и Auto-CI.',
                   }
+                : isWhyItWorks
+                  ? {
+                      title: whyItWorksRu.meta.title,
+                      description: whyItWorksRu.meta.description,
+                    }
                 : isPartnersList
                   ? {
                       title: 'Официальные партнёры mimora — фрилансеры и агентства',
@@ -198,6 +206,7 @@ export default function App() {
     isForAgents,
     isManifesto,
     isWhitepaper,
+    isWhyItWorks,
     isPartners,
     isPartnersList,
     isPartnersMaterials,
@@ -269,6 +278,8 @@ export default function App() {
             <ManifestoPage />
           ) : isWhitepaper ? (
             <WhitepaperPage />
+          ) : isWhyItWorks ? (
+            <WhyItWorksPage />
           ) : partnerProfileId !== null ? (
             <PartnerProfilePage id={partnerProfileId} />
           ) : isPartnersList ? (
@@ -312,6 +323,7 @@ export default function App() {
           !isRoast &&
           !isCustdev &&
           !isObjections &&
+          !isWhyItWorks &&
           !isPartners &&
           !isPartnersMaterials &&
           !isPartnersObjections &&
