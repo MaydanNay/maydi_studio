@@ -64,7 +64,7 @@ export function CasesSection() {
         </motion.div>
 
         <FadeUp delay={0.2}>
-          <p className="mx-auto mt-8 max-w-[40rem] px-5 text-center font-sans text-[13px] leading-[1.7] text-[#111111] md:mt-10 md:px-8 md:text-[14px]">
+          <p className="mx-auto mt-8 max-w-[64rem] px-5 text-center font-sans text-[13px] leading-[1.7] text-[#111111] md:mt-10 md:px-8 md:text-[14px]">
             {VALIDATION_DISCLAIMER}
           </p>
           <div className="mt-5 flex justify-center">

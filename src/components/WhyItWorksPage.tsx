@@ -44,7 +44,7 @@ export function WhyItWorksPage() {
         </div>
 
         <div className="mx-auto mt-10 max-w-[1100px] border border-[#111111]/25 bg-[#f7f7f6] px-6 py-6 text-center md:mt-12 md:px-10 md:py-8">
-          <p className="mx-auto max-w-[44rem] font-sans text-[14px] leading-[1.75] text-[#111111] md:text-[15px]">
+          <p className="mx-auto max-w-[62rem] font-sans text-[14px] leading-[1.75] text-[#111111] md:text-[15px]">
             {T.honest}
           </p>
         </div>

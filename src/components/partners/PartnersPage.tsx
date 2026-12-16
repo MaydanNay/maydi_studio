@@ -555,7 +555,7 @@ export function PartnersPage() {
         <p className="partners-body mx-auto mt-10 max-w-[78ch] text-center">{tpl(T.ladder.lead)}</p>
       </Section>
 
-      <Section id="partner-sell" title={T.sell.title}>
+      <Section id="partner-sell" title={T.sell.title} lead={T.sell.lead}>
         <p className="partners-body mx-auto max-w-[760px] text-center">{T.sell.body}</p>
         <div className="mx-auto mt-10 grid max-w-[1040px] gap-3 md:grid-cols-3 md:gap-4">
           {VALIDATION_METRICS.map((m) => (
@@ -585,7 +585,7 @@ export function PartnersPage() {
             </article>
           ))}
         </div>
-        <p className="mx-auto mt-6 max-w-[44rem] text-center font-sans text-[13px] leading-[1.65] text-[#111111]/75">
+        <p className="mx-auto mt-6 max-w-[1040px] text-center font-sans text-[13px] leading-[1.65] text-[#111111]/75">
           {VALIDATION_DISCLAIMER}
         </p>
         <div className="mt-7 flex justify-center">
