@@ -12,7 +12,7 @@ export function WhyItWorksPage() {
             {T.eyebrow}
           </p>
           <h1 className="font-sans text-[clamp(1.75rem,4.6vw,3.5rem)] font-medium uppercase leading-[1.06] tracking-[0.04em] text-[#111111]">
-            Сверили<br />с живым трафиком
+            Мы сверили<br />с живым трафиком
           </h1>
           <p className="mx-auto mt-6 max-w-[50rem] font-sans text-[14px] leading-[1.75] text-[#111111]/80 md:text-[16px]">
             {T.lead}
