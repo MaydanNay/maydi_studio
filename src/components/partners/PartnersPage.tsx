@@ -187,7 +187,7 @@ function Ladder() {
               className={`mt-5 w-full divide-y text-left ${main ? 'divide-[#f2f2f2]/15 border-t border-[#f2f2f2]/15' : 'divide-[#111111]/12 border-t border-[#111111]/12'}`}
             >
               {LADDER_PLANS.map((planId) => {
-                const earn = promoEarnAtZeroDiscount(PARTNER_PRICING.retail[planId]) * n
+                const earn = promoEarnAtZeroDiscount(PARTNER_PRICING.retail[planId]).earnMid * n
                 return (
                   <div key={planId} className="flex items-baseline justify-between gap-3 py-2.5">
                     <dt
@@ -367,7 +367,7 @@ function tariffCells(row: (typeof PARTNER_PRICING.plans)[number], mode: PartnerM
     return {
       priceLabel,
       compareAt: d.compareAt,
-      a: `${formatNumber(promoEarnAtZeroDiscount(retail))}${unit}`,
+      a: `${formatNumber(promoEarnAtZeroDiscount(retail).earnMid)}${unit}`,
     }
   }
   return {
@@ -671,6 +671,7 @@ export function PartnersPage() {
       <Section id="partner-ladder" title={tpl(T.ladder.title)} tone="alt">
         <Ladder />
         <p className="partners-body mx-auto mt-10 max-w-[78ch] text-center">{tpl(T.ladder.lead)}</p>
+        <p className="partners-body mx-auto mt-3 max-w-[78ch] text-center text-[13px] text-[#6b6b6b]">{tpl(T.ladder.promoNote)}</p>
       </Section>
 
       <Section id="partner-sell" title={T.sell.title} lead={T.sell.lead}>

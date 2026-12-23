@@ -2,7 +2,7 @@
  * Единственное место, где живут цифры партнёрской программы.
  * Верстка и тексты берут значения отсюда (см. src/i18n/partners.ru.ts: плейсхолдеры подставляются из этого объекта).
  *
- * Две модели: промокод (скидка 1…DISCOUNT от цены на сайте; заработок как в кабинете через NET_FACTOR)
+ * Две модели: промокод (скидка 1…DISCOUNT от цены на сайте; заработок — процент от чистой оплаты, как в кабинете)
  * и перепродажа для ТОО (закупка retail × (1 − RESELLER_DISCOUNT)). Ссылка /r с фиксированными % — снята.
  */
 export type PartnerPlanId = 'solo' | 'pro' | 'team' | 'agency'
@@ -36,11 +36,13 @@ export const PARTNER_PRICING = {
   PROMO_DISCOUNT_MAX: 30,
   PROMO_DISCOUNT_STEP: 1,
   PROMO_DISCOUNT_DEFAULT: 10,
+  /** Вычеты из оплаты клиента до начисления — как в кабинете: НДС входит в цену, эквайринг берётся от суммы. */
+  deductions: { vatPct: 16, acquiringPct: 3 },
   /**
-   * Нетто после НДС и эквайринга в расчёте промокода — как в кабинете партнёра.
-   * Заработок = (цена клиента − закупка) × NET_FACTOR.
+   * Ставки базового тира, % от чистой оплаты: первый платёж; далее до midMonths месяцев; после.
+   * Ставки тиров настраиваются в кабинете, сайт их не читает: меняете базовый тир — поправьте здесь.
    */
-  NET_FACTOR: 0.832,
+  commission: { firstPct: 50, midPct: 30, afterPct: 10, midMonths: 12 },
   /** Докупка кредитов вне тарифа, ₸ за кредит: розница и для партнёров. По подписке кредит дешевле (см. subscriptionCreditRange). */
   creditPrice: { retail: 5, reseller: 3 },
   creditMinPack: 5000,
@@ -130,53 +132,68 @@ function sumRetail(counts: ClientCounts): number {
   return PLAN_IDS.reduce((acc, id) => acc + counts[id] * PARTNER_PRICING.retail[id], 0)
 }
 
-/** Сумма витринных цен на сайте (publicPrice) по числу клиентов. */
-function sumPublic(counts: ClientCounts): number {
-  return PLAN_IDS.reduce((acc, id) => acc + counts[id] * publicPrice(PARTNER_PRICING.retail[id]), 0)
-}
-
-/** Сумма закупок R×(1−скидка), поштучно через resellerPrice. */
-function sumPurchase(counts: ClientCounts): number {
-  return PLAN_IDS.reduce((acc, id) => acc + counts[id] * resellerPrice(id), 0)
-}
-
 export function totalClients(counts: ClientCounts): number {
   return PLAN_IDS.reduce((acc, id) => acc + counts[id], 0)
 }
 
 export type PromoResult = {
-  /** Цена клиента: publicPrice(R) × (1 − скидка/100), округление до 10 ₸. */
+  /** Цена клиента: publicPrice(R) × (1 − скидка/100), округление до 1 ₸. */
   clientPrice: number
-  /** Закупка R×(1−RESELLER_DISCOUNT), округление до 10 ₸. */
-  purchase: number
-  /** Заработок в месяц: (цена клиента − закупка) × NET_FACTOR, как в кабинете. */
-  earnPerMonth: number
-  earnPerYear: number
+  /** НДС и эквайринг с этой оплаты. */
+  deductions: number
+  /** Вознаграждение с первой оплаты. */
+  earnFirst: number
+  /** Вознаграждение в месяц со 2-го по commission.midMonths-й. */
+  earnMid: number
+  /** Вознаграждение в месяц после commission.midMonths. */
+  earnAfter: number
+  /** Сумма за первые 12 месяцев, если клиент платит каждый месяц. */
+  earnFirstYear: number
 }
 
-/**
- * Промокод: скидка % от цены на сайте (не от розничной сетки R).
- * Заработок = (цена клиента − закупка) × NET_FACTOR — как в кабинете партнёра.
- */
-export function calcPromo(counts: ClientCounts, discountPct: number): PromoResult {
-  const d = clampPromoDiscount(discountPct) / 100
-  const clientPrice = roundTo10(sumPublic(counts) * (1 - d))
-  const purchase = sumPurchase(counts)
-  const earn = Math.round((clientPrice - purchase) * PARTNER_PRICING.NET_FACTOR)
+/** Чистая оплата: сумма минус НДС (внутри суммы) и эквайринг, оба вычета округляются вниз. */
+export function netAmount(gross: number): number {
+  const { vatPct, acquiringPct } = PARTNER_PRICING.deductions
+  return gross - Math.floor((gross * vatPct) / (100 + vatPct)) - Math.floor((gross * acquiringPct) / 100)
+}
+
+/** Один клиент на тарифе: начисления считаются с каждой оплаты отдельно, с округлением вниз. */
+function promoForPlan(retail: number, discountPct: number): PromoResult {
+  const { firstPct, midPct, afterPct, midMonths } = PARTNER_PRICING.commission
+  const clientPrice = Math.round((publicPrice(retail) * (100 - discountPct)) / 100)
+  const net = netAmount(clientPrice)
+  const share = (pct: number) => Math.floor((net * pct) / 100)
+  const earnFirst = share(firstPct)
+  const earnMid = share(midPct)
+  const earnAfter = share(afterPct)
+  const midPayments = Math.max(0, Math.min(midMonths, 12) - 1)
   return {
     clientPrice,
-    purchase,
-    earnPerMonth: earn,
-    earnPerYear: Math.round(earn * 12),
+    deductions: clientPrice - net,
+    earnFirst,
+    earnMid,
+    earnAfter,
+    earnFirstYear: earnFirst + earnMid * midPayments + earnAfter * (11 - midPayments),
   }
 }
 
-/** Ориентир заработка с одного тарифа при скидке 0% — та же формула кабинета. */
-export function promoEarnAtZeroDiscount(retail: number): number {
-  if (retail <= 0) return 0
-  const clientPrice = publicPrice(retail)
-  const purchase = roundTo10(retail * (1 - PARTNER_PRICING.RESELLER_DISCOUNT))
-  return Math.round((clientPrice - purchase) * PARTNER_PRICING.NET_FACTOR)
+function promoSum(counts: ClientCounts, discountPct: number): PromoResult {
+  const total: PromoResult = { clientPrice: 0, deductions: 0, earnFirst: 0, earnMid: 0, earnAfter: 0, earnFirstYear: 0 }
+  for (const id of PLAN_IDS) {
+    const one = promoForPlan(PARTNER_PRICING.retail[id], discountPct)
+    for (const key of Object.keys(total) as (keyof PromoResult)[]) total[key] += one[key] * counts[id]
+  }
+  return total
+}
+
+/** Промокод: скидка % от цены на сайте (не от розничной сетки R), заработок — по ставкам тира. */
+export function calcPromo(counts: ClientCounts, discountPct: number): PromoResult {
+  return promoSum(counts, clampPromoDiscount(discountPct))
+}
+
+/** Ориентир по одному клиенту тарифа при скидке 0%. */
+export function promoEarnAtZeroDiscount(retail: number): PromoResult {
+  return promoForPlan(retail, 0)
 }
 
 export type ResaleResult = {
@@ -258,6 +275,11 @@ export function partnerTokens(): Record<string, string> {
     DISCOUNT_PCT: pct(P.RESELLER_DISCOUNT),
     PROMO_MIN_PCT: String(P.PROMO_DISCOUNT_MIN),
     PROMO_MAX_PCT: String(P.PROMO_DISCOUNT_MAX),
+    RATE_FIRST: `${P.commission.firstPct}%`,
+    RATE_MID: `${P.commission.midPct}%`,
+    RATE_AFTER: `${P.commission.afterPct}%`,
+    MID_MONTHS: String(P.commission.midMonths),
+    AFTER_FROM_MONTH: String(P.commission.midMonths + 1),
     DEMO_CREDITS: formatNumber(P.DEMO_CREDITS_PER_MONTH),
     PRICE_SOLO: formatTenge(P.retail.solo),
     PRICE_PRO: formatTenge(P.retail.pro),
