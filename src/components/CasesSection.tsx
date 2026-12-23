@@ -17,12 +17,14 @@ export function CasesSection() {
             </p>
           </FadeUp>
           <h2 className="font-sans text-[clamp(1.55rem,3.8vw,2.85rem)] font-medium uppercase leading-[1.06] tracking-[0.04em] text-[#111111]">
-            <LineReveal delay={0.06}>Сверили с живым трафиком</LineReveal>
+            <LineReveal delay={0.06}>
+              Сверили<br />с живым трафиком
+            </LineReveal>
           </h2>
           <FadeUp delay={0.12}>
             <p className="mx-auto mt-5 max-w-[50rem] font-sans text-[13px] leading-[1.7] text-[#111111]/80 md:text-[15px]">
               Не теория и не «магическая» цифра. Прогнали реальные креативы, опросы и сайты — и
-              сравнили с тем, что было в рекламе и метрике. Три формата — три отдельные проверки.
+              сравнили с тем, что было в рекламе и метрике.
             </p>
           </FadeUp>
         </header>
