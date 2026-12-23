@@ -1,27 +1,22 @@
 import { ArrowUpRight } from 'lucide-react'
 import { Brandify } from './Brand'
-import { LineReveal, motionViewport, staggerContainer, staggerItem } from './MotionText'
+import { FadeUp, LineReveal, motionViewport, staggerContainer, staggerItem } from './MotionText'
 import { motion } from 'framer-motion'
 import { track } from '../lib/analytics'
 
 const cards = [
   {
     num: '01',
-    title: 'У каждого агента — своя биография',
-    body: 'Благодаря этому реакции, мнения и решения на то, что вы им показываете, разные.',
-  },
-  {
-    num: '02',
     title: 'Агенты видят друг друга',
     body: 'В реальной ленте один лайк меняет мнение десяти. Наши агенты тоже видят, кто что написал — и реагируют как толпа.',
   },
   {
-    num: '03',
+    num: '02',
     title: 'Решения с учётом кошелька',
     body: 'Если на покупку не хватает денег, есть кредит или рассрочка — AI-человек это учтёт: отложит покупку или поищет вариант дешевле.',
   },
   {
-    num: '04',
+    num: '03',
     title: 'Решения с учётом семьи и друзей',
     body: 'Перед покупкой AI-человек может посоветоваться с женой, семьёй или друзьями — как в жизни, когда решение принимают не в одиночку.',
   },
@@ -31,7 +26,6 @@ const cards = [
 export function BehaviorSection() {
   return (
     <section id="behavior" className="section-shell relative">
-      <div className="page-columns" aria-hidden />
 
       <div className="relative z-10 w-full py-14 md:py-20">
         <header className="mx-auto mb-8 max-w-[54rem] px-5 text-center md:mb-10 md:px-8">
@@ -46,6 +40,12 @@ export function BehaviorSection() {
               </span>
             </LineReveal>
           </h2>
+          <FadeUp delay={0.12}>
+            <p className="mx-auto mt-5 max-w-[40rem] font-sans text-[13px] leading-[1.7] text-[#111111]/80 md:text-[15px]">
+              У каждого агента — своя биография. Благодаря этому реакции, мнения и решения на то,
+              что вы им показываете, разные.
+            </p>
+          </FadeUp>
         </header>
 
         <motion.div
@@ -53,7 +53,7 @@ export function BehaviorSection() {
           whileInView="show"
           viewport={motionViewport}
           variants={staggerContainer}
-          className="page-grid w-full gap-y-2 md:gap-y-3"
+          className="grid w-full grid-cols-1 gap-y-2 md:grid-cols-3 md:gap-y-3"
         >
           {cards.map((card) => (
             <motion.article
