@@ -22,7 +22,6 @@ const links: NavLink[] = [
   { href: '#problem', label: 'Проблема' },
   { href: 'for-who', label: 'Для кого', children: forWhoItems },
   { href: '/pricing', label: 'Тарифы' },
-  { href: '/why-it-works', label: 'Почему это работает' },
   { href: '/manifesto', label: 'Манифест' },
   { href: '/partners', label: partnersRu.nav.label },
   { href: '#faq', label: 'FAQ' },
