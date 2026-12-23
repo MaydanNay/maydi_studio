@@ -3,7 +3,8 @@ import { track } from '../lib/analytics'
 import { appHref, navigate } from '../lib/nav'
 
 const tags = [
-  '50к+ опросов',
+  '+100к опросов',
+  '+50к решений',
   'Открытые данные',
   'Свой движок',
   'Не обёртка ChatGPT',
@@ -31,7 +32,7 @@ export function HelixaSection() {
 
         <FadeUp delay={0.12}>
           <p className="mx-auto max-w-[42rem] font-sans text-[13px] font-normal leading-[1.7] text-[#111111]/80 md:text-[15px]">
-            Собран на базе 50к+ реальных опросов, решений и открытых данных. У AI-людей разные
+            Собран на базе +150к реальных опросов, решений и открытых данных. У AI-людей разные
             профили и разные реакции — уникальные личности для фокус-групп, а не обычные AI-запросы.
           </p>
         </FadeUp>
