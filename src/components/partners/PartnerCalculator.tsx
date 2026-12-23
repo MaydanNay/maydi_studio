@@ -156,7 +156,7 @@ export function PartnerCalculator({ mode }: { mode: PartnerMode }) {
         <p className="receipt__head" aria-hidden>mimora · расчёт</p>
         {empty ? (
           <>
-            <ResultRow label={mode === 'resale' ? T.calc.resale.leftMonth : T.calc.promo.earnMonth} value="—" strong />
+            <ResultRow label={mode === 'resale' ? T.calc.resale.leftMonth : tpl(T.calc.promo.earnFirst)} value="—" strong />
             <p className="receipt__note">{T.calc.empty}</p>
           </>
         ) : mode === 'referral' ? (
@@ -166,9 +166,11 @@ export function PartnerCalculator({ mode }: { mode: PartnerMode }) {
               label={`${T.calc.promo.clientDiscount} (${promoDiscount}%)`}
               value={promoDiscountSum > 0 ? `−${formatTenge(promoDiscountSum)}` : formatTenge(0)}
             />
-            <ResultRow label={T.calc.promo.otherFees} value={formatTenge(0)} />
-            <ResultRow label={T.calc.promo.earnMonth} value={formatTenge(promo.earnPerMonth)} strong />
-            <ResultRow label={T.calc.promo.earnYear} value={formatTenge(promo.earnPerYear)} />
+            <ResultRow label={T.calc.promo.otherFees} value={`−${formatTenge(promo.deductions)}`} />
+            <ResultRow label={tpl(T.calc.promo.earnFirst)} value={formatTenge(promo.earnFirst)} strong />
+            <ResultRow label={tpl(T.calc.promo.earnMid)} value={formatTenge(promo.earnMid)} />
+            <ResultRow label={tpl(T.calc.promo.earnAfter)} value={formatTenge(promo.earnAfter)} />
+            <ResultRow label={T.calc.promo.earnYear} value={formatTenge(promo.earnFirstYear)} strong />
           </>
         ) : (
           <>
