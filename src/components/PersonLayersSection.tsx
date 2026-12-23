@@ -50,8 +50,7 @@ export function PersonLayersSection() {
           </FadeUp>
           <h2 className="font-sans text-[clamp(1.55rem,3.8vw,2.85rem)] font-medium uppercase leading-[1.06] tracking-[0.04em] text-[#111111]">
             <LineReveal delay={0.06}>
-              <span className="block">Слои личности,</span>
-              <span className="block">которые делают его человеком.</span>
+              <span className="block">Вот, что делает их AI-людьми.</span>
             </LineReveal>
           </h2>
           <FadeUp delay={0.12}>
