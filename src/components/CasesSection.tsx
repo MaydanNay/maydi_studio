@@ -13,18 +13,17 @@ export function CasesSection() {
         <header className="mx-auto mb-8 max-w-[56rem] px-5 text-center md:mb-10 md:px-8">
           <FadeUp delay={0.04}>
             <p className="mb-3 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.2em] text-[#6b6b6b]">
-              Почему это работает
+              Не теория и не «магическая» цифра.
             </p>
           </FadeUp>
           <h2 className="font-sans text-[clamp(1.55rem,3.8vw,2.85rem)] font-medium uppercase leading-[1.06] tracking-[0.04em] text-[#111111]">
             <LineReveal delay={0.06}>
-              Сверили<br />с живым трафиком
+              Мы сверили<br />с живым трафиком
             </LineReveal>
           </h2>
           <FadeUp delay={0.12}>
             <p className="mx-auto mt-5 max-w-[50rem] font-sans text-[13px] leading-[1.7] text-[#111111]/80 md:text-[15px]">
-              Не теория и не «магическая» цифра. Прогнали реальные креативы, опросы и сайты — и
-              сравнили с тем, что было в рекламе и метрике.
+              Прогнали реальные креативы, опросы и сайты — и сравнили с тем, что было в рекламе и метрике.
             </p>
           </FadeUp>
         </header>
