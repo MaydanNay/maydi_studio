@@ -55,7 +55,7 @@ export function PersonLayersSection() {
           </h2>
           <FadeUp delay={0.12}>
             <p className="mx-auto mt-5 max-w-[36rem] font-sans text-[13px] leading-[1.7] text-[#111111]/80 md:text-[15px]">
-              <Brandify text="У каждого AI-человека mimora — демография, финансы, психология, память с затуханием и окружение. Ниже — из чего он собран." />
+              <Brandify text="У каждого AI-человека mimora — своя личность. Ниже — из чего он собран." />
             </p>
           </FadeUp>
         </header>
