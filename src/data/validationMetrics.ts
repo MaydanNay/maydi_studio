@@ -22,7 +22,6 @@ export const VALIDATION_METRICS: readonly ValidationMetric[] = [
   },
   {
     kicker: 'Лендинги',
-    beta: true,
     stat: '50+',
     note: 'сайтов: блоки отвала и сложные места в тексте',
     body: 'Совпадение с Яндекс Метрикой ~60%. Ещё тестируем и калибруем.',
