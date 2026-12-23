@@ -8,7 +8,7 @@ const cards = [
   {
     num: '01',
     title: 'У каждого агента — своя биография',
-    body: 'У каждого агента — своя демография, кошелёк, психология и память с затуханием. Поэтому реакции на креатив разные, как у разных людей.',
+    body: 'Благодаря этому реакции, мнения и решения на то, что вы им показываете, разные.',
   },
   {
     num: '02',
@@ -17,13 +17,13 @@ const cards = [
   },
   {
     num: '03',
-    title: 'Решения с учётом семьи и кошелька',
-    body: 'Если на покупку не хватает денег, есть кредит или рассрочка — AI-человек это учтёт: отложит покупку, поищет вариант дешевле или решит сначала посоветоваться с женой и семьёй.',
+    title: 'Решения с учётом кошелька',
+    body: 'Если на покупку не хватает денег, есть кредит или рассрочка — AI-человек это учтёт: отложит покупку или поищет вариант дешевле.',
   },
   {
     num: '04',
-    title: 'Каждый тест знает твой бренд',
-    body: 'Brand DNA хранит ЦА, тон и контекст оффера. Настроил один раз — каждая симуляция и подбор аудитории стартуют с профиля бренда.',
+    title: 'Решения с учётом семьи и друзей',
+    body: 'Перед покупкой AI-человек может посоветоваться с женой, семьёй или друзьями — как в жизни, когда решение принимают не в одиночку.',
   },
 ] as const
 
@@ -53,13 +53,13 @@ export function BehaviorSection() {
           whileInView="show"
           viewport={motionViewport}
           variants={staggerContainer}
-          className="page-grid w-full gap-y-3 md:gap-y-4"
+          className="page-grid w-full gap-y-2 md:gap-y-3"
         >
           {cards.map((card) => (
             <motion.article
               key={card.num}
               variants={staggerItem}
-              className="mx-5 flex min-h-[210px] flex-col justify-between border border-[#111111] bg-[#f3f3f3] p-4 md:mx-3 md:p-5"
+              className="mx-5 flex min-h-[210px] flex-col justify-between border border-[#111111] bg-[#f3f3f3] p-4 md:mx-1.5 md:p-5"
             >
               <div>
                 <p className="mb-4 font-[family-name:var(--font-jetbrains)] text-[10px] tracking-[0.2em] text-[#6b6b6b]">
