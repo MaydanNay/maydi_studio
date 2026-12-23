@@ -42,7 +42,7 @@ export function PersonLayersSection() {
       <div className="page-columns" aria-hidden />
 
       <div className="relative z-10 w-full py-14 md:py-20">
-        <header className="mx-auto mb-8 max-w-[48rem] px-5 text-center md:mb-10 md:px-8">
+        <header className="mx-auto mb-8 max-w-[60rem] px-5 text-center md:mb-10 md:px-8">
           <FadeUp delay={0.04}>
             <p className="mb-3 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.2em] text-[#6b6b6b]">
               AI-человек · не AI-агент
@@ -50,7 +50,7 @@ export function PersonLayersSection() {
           </FadeUp>
           <h2 className="font-sans text-[clamp(1.55rem,3.8vw,2.85rem)] font-medium uppercase leading-[1.06] tracking-[0.04em] text-[#111111]">
             <LineReveal delay={0.06}>
-              <span className="block">Вот, что делает их AI-людьми.</span>
+              <span className="block md:whitespace-nowrap">Вот, что делает их AI-людьми.</span>
             </LineReveal>
           </h2>
           <FadeUp delay={0.12}>
