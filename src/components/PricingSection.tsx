@@ -114,6 +114,16 @@ function PlanCard({
           },
           { key: 'ads100', value: planText(row.ads100), label: ads100Label(row.ads100) },
           { key: 'maxPeople', value: planText(row.maxPeople), label: T.card.maxPeople },
+          ...(row.teamSeats
+            ? [
+                { key: 'crm', value: T.card.crm.value, label: T.card.crm.label },
+                {
+                  key: 'teamSeats',
+                  value: typeof row.teamSeats === 'number' ? `${T.card.upTo} ${row.teamSeats}` : T.card.contract,
+                  label: T.card.teamSeats,
+                },
+              ]
+            : []),
         ].map(({ key, value, label }) => (
           <div key={key} className={`border-t pt-3 ${dividerClass}`}>
             <div className="flex items-baseline justify-between gap-4">

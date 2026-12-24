@@ -93,6 +93,14 @@ export function formatAudiencePricingLine(audience: 'people' | 'business'): stri
   return `${title} — ${parts.join(', ')}`
 }
 
+/** CRM и команда бренда: с какого тарифа и сколько людей. */
+export function formatTeamLine(): string {
+  const seats = PARTNER_PRICING.plans.flatMap((p) =>
+    typeof p.teamSeats === 'number' ? [`${PLAN_LABEL[p.id]} до ${p.teamSeats} человек`] : [],
+  )
+  return `CRM (клиенты и сделки) и приглашение сотрудников: ${seats.join(', ')}, Custom по договору`
+}
+
 export function formatTopupLine(): string {
   return `Top-up: ${PARTNER_PRICING.creditPrice.retail} ₸ / credit · Free → https://labs.mimora.io`
 }
@@ -168,6 +176,7 @@ ${table(business)}
 
 ## Notes
 
+- ${formatTeamLine()}
 - Plans are paid manually (invoice or balance top-up); no automatic renewal or card auto-charge.
 - Prices include public markup vs partner grid.
 - Strategic review (entry offer): 15 minutes — material review, test format in mimora, next step. No conversion guarantee.
@@ -184,6 +193,7 @@ export function renderLlmsPricingSection(): string {
 См. https://mimora.io/pricing.md
 - ${formatAudiencePricingLine('people')}
 - ${formatAudiencePricingLine('business')}
+- ${formatTeamLine()}
 - ${formatTopupLine()}
 `
 }

@@ -16,6 +16,8 @@ export type PartnerPlanRow = {
   rounds5: number | 'contract'
   rounds10: number | 'contract' | null
   ads100: number | 'contract'
+  /** CRM и команда бренда входят в тариф: сколько в ней людей вместе с владельцем (как DEFAULT_MEMBER_LIMITS в Labs). */
+  teamSeats?: number | 'contract'
 }
 
 export const PARTNER_PRICING = {
@@ -55,9 +57,9 @@ export const PARTNER_PRICING = {
     { id: 'free', audience: 'people', credits: 1000, retail: 0, maxPeople: 5, rounds5: 200, rounds10: null, ads100: 1 },
     { id: 'solo', audience: 'people', credits: 15000, retail: 14900, maxPeople: 15, rounds5: 3000, rounds10: 1500, ads100: 15 },
     { id: 'pro', audience: 'people', credits: 30000, retail: 27900, maxPeople: 20, rounds5: 6000, rounds10: 3000, ads100: 30 },
-    { id: 'team', audience: 'business', credits: 50000, retail: 44900, maxPeople: 30, rounds5: 10000, rounds10: 5000, ads100: 50 },
-    { id: 'agency', audience: 'business', credits: 100000, retail: 79900, maxPeople: 50, rounds5: 20000, rounds10: 10000, ads100: 100 },
-    { id: 'custom', audience: 'business', credits: 'custom', retail: 'custom', maxPeople: 'contract', rounds5: 'contract', rounds10: 'contract', ads100: 'contract' },
+    { id: 'team', audience: 'business', credits: 50000, retail: 44900, maxPeople: 30, rounds5: 10000, rounds10: 5000, ads100: 50, teamSeats: 25 },
+    { id: 'agency', audience: 'business', credits: 100000, retail: 79900, maxPeople: 50, rounds5: 20000, rounds10: 10000, ads100: 100, teamSeats: 50 },
+    { id: 'custom', audience: 'business', credits: 'custom', retail: 'custom', maxPeople: 'contract', rounds5: 'contract', rounds10: 'contract', ads100: 'contract', teamSeats: 'contract' },
   ] as ReadonlyArray<PartnerPlanRow>,
   /** Ориентиры стоимости запусков, кредиты. */
   examples: { offerCheck5: 15, autopilot: 262, autopilotReasoning: 512, adTest100: 1000, adTestMinPeople: 100, adCostPerPerson: 10, reasoningCreditsPerAnswer: 2 },

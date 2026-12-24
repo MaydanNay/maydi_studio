@@ -184,3 +184,12 @@ test('у партнёра цена клиента = розница, зачёрк
   assert.equal(pro.compareAt, 36300)
   assert.equal(planPartnerClientDisplay(0).compareAt, null)
 })
+
+test('CRM и команда: с Team, на тарифах для частных лиц не обещаем', async () => {
+  const seats = Object.fromEntries(PARTNER_PRICING.plans.map((p) => [p.id, p.teamSeats]))
+  assert.deepEqual(seats, { free: undefined, solo: undefined, pro: undefined, team: 25, agency: 50, custom: 'contract' })
+  const { renderPricingMarkdown, renderLlmsPricingSection } = await import('../src/lib/agentFacts.ts')
+  for (const text of [renderPricingMarkdown(), renderLlmsPricingSection()]) {
+    assert.match(text, /Team до 25 человек, Agency до 50 человек/)
+  }
+})
