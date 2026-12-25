@@ -9,6 +9,7 @@ import artPartners from '../assets/art-partners.webp'
 import peoplePoster from '../assets/auth-people.jpg'
 import peopleSrc from '../assets/auth-people.mp4'
 import { AudienceMapSection } from '../components/AudienceMapSection'
+import { CountryDots } from './CountryDots'
 import { cards } from '../components/BehaviorSection'
 import { Brandify } from '../components/Brand'
 import { ComparisonSection } from '../components/ComparisonSection'
@@ -427,7 +428,9 @@ function V2Home({ onBookCall }: PageProps) {
           <Problem />
           <Solution />
           <Validation />
-          <AudienceMapSection />
+          <AudienceMapSection
+            renderCountry={(code, paths, center) => <CountryDots key={code} paths={paths} center={center} />}
+          />
           <Layers />
           <Helixa />
           <Behavior />
