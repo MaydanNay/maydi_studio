@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   MAP_REGIONS,
@@ -29,8 +29,15 @@ function peopleInPlace(regionId: MapRegionId, placeId: string) {
   return peopleForRegion(regionId).filter((p) => p.placeId === placeId)
 }
 
-/** Блок карты аудитории: СНГ по странам + регионы «скоро». */
-export function AudienceMapSection() {
+/**
+ * Блок карты аудитории: СНГ по странам + регионы «скоро».
+ * renderCountry рисует выбранную страну поверх карты (в v2 это красные точки).
+ */
+export function AudienceMapSection({
+  renderCountry,
+}: {
+  renderCountry?: (code: string, paths: string[], center: { x: number; y: number }) => ReactNode
+} = {}) {
   const [regionId, setRegionId] = useState<MapRegionId>(DEFAULT_REGION)
   const [activeId, setActiveId] = useState(peopleForRegion(DEFAULT_REGION)[0].id)
   const [paused, setPaused] = useState(false)
@@ -217,6 +224,10 @@ export function AudienceMapSection() {
                         ))
                       })}
 
+                      {renderCountry && activePlace && activeCountry
+                        ? renderCountry(activeCountry, countryPaths[activeCountry] ?? [], activePlace)
+                        : null}
+
                       {places.map((place) => {
                         const isActive = place.id === activePlace?.id
                         return (
@@ -263,8 +274,13 @@ export function AudienceMapSection() {
                           transition={{ duration: 0.35 }}
                           className="pointer-events-none absolute z-10 hidden w-[min(240px,46%)] border border-[#111111] bg-[#f3f3f3] p-3 shadow-[4px_4px_0_#111111] sm:block"
                           style={{
-                            left: `${Math.min(72, Math.max(4, (activePlace.x / vbW) * 100 - 8))}%`,
-                            top: `${Math.min(68, Math.max(8, (activePlace.y / vbH) * 100 - 18))}%`,
+                            left: renderCountry
+                              ? `min(${Math.max(4, (activePlace.x / vbW) * 100 - 8)}%, calc(100% - 252px))`
+                              : `${Math.min(72, Math.max(4, (activePlace.x / vbW) * 100 - 8))}%`,
+                            // С точками карточка стоит выше, чтобы не закрывать саму страну.
+                            top: renderCountry
+                              ? `${Math.max(3, (activePlace.y / vbH) * 100 - 30)}%`
+                              : `${Math.min(68, Math.max(8, (activePlace.y / vbH) * 100 - 18))}%`,
                           }}
                         >
                           <p className="font-[family-name:var(--font-jetbrains)] text-[9px] uppercase tracking-[0.16em] text-[#6b6b6b]">

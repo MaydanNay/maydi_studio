@@ -5,7 +5,7 @@ import { partnersRu } from '../i18n/partners.ru'
 import { tpl } from '../lib/partnerPricing'
 import { LineReveal, motionViewport, staggerContainer, staggerItem } from './MotionText'
 
-const faqs = [
+export const faqs = [
   {
     q: 'Что такое mimora?',
     a: 'Пре-тест до трафика: креативы, опросы и лендинги на AI-людях. Получаешь слабые места и возражения — не прогноз продаж.',

@@ -38,6 +38,8 @@ import { custdevLandingRu } from './i18n/custdev.ru'
 import { objectionsLandingRu } from './i18n/objections.ru'
 import { whyItWorksRu } from './i18n/whyItWorks.ru'
 import { navigate, usePath } from './lib/nav'
+import { LEGAL_PAGES, isLegalPath } from './legal/pages'
+import { getV2Page, isV2Path } from './v2/route'
 
 const AdminPanel = lazy(() =>
   import('./components/admin/AdminPanel').then((m) => ({ default: m.AdminPanel })),
@@ -50,8 +52,9 @@ function isRetiredPublicPath(path: string) {
 export default function App() {
   const path = usePath()
   const isHome = path === '/'
+  const isV2 = isV2Path(path)
   const isForAgents = path === '/for-agents'
-  const isPricing = path === '/pricing'
+  const isPricing = path === '/pricing' || path === '/v2/pricing'
   const isAdmin = path === '/admin'
   const isCreatives = path === '/creatives'
   const isRoast = path === '/roast'
@@ -89,7 +92,9 @@ export default function App() {
 
   // canonical, title, description и og:url по текущему маршруту.
   useEffect(() => {
-    const metaByPath: { title: string; description: string } = isCreatives
+    const metaByPath: { title: string; description: string } = isLegalPath(path)
+      ? { title: `${LEGAL_PAGES[path].label} — mimora`, description: LEGAL_PAGES[path].description }
+      : isCreatives
       ? {
           title: creativesLandingRu.meta.title,
           description: creativesLandingRu.meta.description,
@@ -168,7 +173,7 @@ export default function App() {
                         : {
                             title: 'mimora — тестирование офферов, рекламы и сайтов на AI-аудитории',
                             description:
-                              'Synthetic Audience Intelligence: тестируйте офферы, рекламу, сайты и цены на AI-аудитории до запуска. Проверяйте 100–200 гипотез вместо 20–30.',
+                              'Synthetic Audience Intelligence: тестируйте офферы, рекламу, сайты и цены на AI-аудитории до запуска. Проверяйте 200–300 гипотез вместо 20–30.',
                           }
     document.title = metaByPath.title
 
@@ -196,7 +201,7 @@ export default function App() {
     setMeta('name', 'description', metaByPath.description)
     setMeta('property', 'og:title', metaByPath.title)
     setMeta('property', 'og:description', metaByPath.description)
-    setMeta('name', 'robots', path === '/admin' ? 'noindex, nofollow' : 'index, follow')
+    setMeta('name', 'robots', path === '/admin' || path.startsWith('/v2') ? 'noindex, nofollow' : 'index, follow')
   }, [
     path,
     isCreatives,
@@ -248,6 +253,20 @@ export default function App() {
 
   if (isRetiredPublicPath(path)) {
     return <SiteCursor />
+  }
+
+  if (isV2) {
+    const V2Page = getV2Page(path)
+    return (
+      <>
+        <Suspense fallback={null}>
+          <V2Page path={path} onBookCall={openModal} />
+        </Suspense>
+        <div className="v2-modal">
+          <LeadModal open={modalOpen} onClose={closeModal} context={leadContext} />
+        </div>
+      </>
+    )
   }
 
   return (

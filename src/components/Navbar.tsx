@@ -10,7 +10,7 @@ const LOGIN_URL = 'https://labs.mimora.io'
 type ForWhoItem = { href: string; label: string; hint: string }
 
 /** Лендинги под роль: «Для кого» вместо отдельного пункта «Кейсы». */
-const forWhoItems: ForWhoItem[] = [
+export const forWhoItems: ForWhoItem[] = [
   { href: '/creatives', label: 'Таргетологам и агентствам', hint: 'Креативы и реклама' },
   { href: '/roast', label: 'Бизнесу и маркетологам', hint: 'Оффер и лендинг' },
   { href: '/custdev', label: 'Фаундерам и продактам', hint: 'Идеи и кастдев' },
@@ -18,7 +18,7 @@ const forWhoItems: ForWhoItem[] = [
 
 type NavLink = { href: string; label: string; external?: boolean; children?: ForWhoItem[] }
 
-const links: NavLink[] = [
+export const links: NavLink[] = [
   { href: '#problem', label: 'Проблема' },
   { href: 'for-who', label: 'Для кого', children: forWhoItems },
   { href: '/pricing', label: 'Тарифы' },

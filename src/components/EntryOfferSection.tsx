@@ -3,7 +3,7 @@ import { track } from '../lib/analytics'
 import { appHref, navigate } from '../lib/nav'
 import type { LeadContext } from '../lib/leads'
 
-const included = [
+export const included = [
   {
     num: '01',
     title: 'Доля с подписок',

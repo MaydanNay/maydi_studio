@@ -9,6 +9,8 @@ export default defineConfig(({ mode }) => {
 
   return {
     base: '/',
+    // По manifest пререндер находит стили и код отдельных страниц; из dist он потом удаляется.
+    build: { manifest: true },
     plugins: [react(), tailwindcss()],
     server: {
       proxy: {
