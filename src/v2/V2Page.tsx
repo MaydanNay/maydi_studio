@@ -1,6 +1,4 @@
 import '@fontsource-variable/onest'
-import '@fontsource/oswald/cyrillic-700.css'
-import '@fontsource/oswald/latin-700.css'
 import './v2.css'
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
