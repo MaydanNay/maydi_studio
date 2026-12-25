@@ -168,6 +168,10 @@ html:has(.v2) body { background: #f2f2f2; }
 .v2 :is(#audience-map, #comparison) header { max-width: none; margin: 0 0 36px; padding: 24px 0 0; border-top: 1px solid #1a1a1a; text-align: left; }
 .v2 :is(#audience-map, #comparison) header p { margin-left: 0; font-family: var(--font); font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--sub); }
 .v2 :is(#audience-map, #comparison) header h2 { font-size: clamp(28px, 3.4vw, 46px); font-weight: 500; line-height: 1.06; letter-spacing: -0.03em; text-transform: none; }
+.v2 :is(#audience-map, #comparison) { --font-sans: var(--font); --font-jetbrains: var(--font); font-family: var(--font); }
+.v2 :is(#audience-map, #comparison) header p:first-child { margin-bottom: 14px; font-size: 14px; }
+.v2 :is(#audience-map, #comparison) header h2 ~ :is(p, div) { margin-top: 16px; }
+.v2 :is(#audience-map, #comparison) header h2 ~ p, .v2 :is(#audience-map, #comparison) header h2 ~ div p { max-width: 40rem; font-size: 17px; line-height: 1.5; color: #4a4a4a; }
 .v2 #audience-map h2 span + span { color: var(--muted); }
 .v2 #audience-map [role='tablist'] { justify-content: flex-start; max-width: none; padding-left: 0; padding-right: 0; }
 .v2 #audience-map button[role='tab'] { border-radius: 999px; border-color: transparent; font-size: 13px; letter-spacing: 0; text-transform: none; }
@@ -178,7 +182,7 @@ html:has(.v2) body { background: #f2f2f2; }
 .v2 #audience-map [class*='grid-cols-[minmax'] > div { border-radius: 6px; background: var(--soft); box-shadow: none; }
 .v2 #audience-map [class*='shadow-'] { border-radius: 12px; border-color: transparent; background: #fff; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12); }
 .v2 #audience-map [class*='bg-[#111111]'][class*='grid-cols-3'] { background: var(--line); }
-.v2 #audience-map [class*='tracking-'] { letter-spacing: 0.02em; }
+.v2 #audience-map [class*='tracking-']:not(h2) { letter-spacing: 0; }
 .v2 #audience-map > .relative > div:last-child p { max-width: none; padding: 0; text-align: left; }
 .v2 #comparison [class*='overflow-x-auto'] { border: 0; border-top: 1px solid #1a1a1a; background: #fff; }
 .v2 #comparison table { font-family: var(--font); font-size: 15px; }
