@@ -345,6 +345,12 @@ function Solution() {
   )
 }
 
+/** «Совпадение по кликам 75–83%.» → крупная цифра и подпись; тексты общие с другими страницами. */
+function matchOf(body: string) {
+  const value = body.match(/~?\d+(?:–\d+)?%/)?.[0] ?? ''
+  return { value, label: body.replace(value, '').replace(/\s*\.$/, '').trim() }
+}
+
 function Validation() {
   return (
     <section id="validation" className="v2-section">
@@ -362,9 +368,12 @@ function Validation() {
                 {m.kicker}
                 {m.beta ? <em> бета</em> : null}
               </p>
-              <p className="v2-stat">{m.stat}</p>
-              <p className="v2-cell__note">{m.note}</p>
-              <p className="v2-cell__foot">{m.body}</p>
+              <p className="v2-stat">{matchOf(m.body).value}</p>
+              <p className="v2-cell__note">{matchOf(m.body).label}</p>
+              <p className="v2-cell__foot">
+                <b>{m.stat}</b>
+                {m.note}
+              </p>
             </R>
           ))}
         </div>
