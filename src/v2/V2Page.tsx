@@ -8,8 +8,8 @@ import artNetwork from '../assets/art-network.webp'
 import artPartners from '../assets/art-partners.webp'
 import peoplePoster from '../assets/auth-people.jpg'
 import peopleSrc from '../assets/auth-people.mp4'
-import crowd from '../assets/crowd.webp'
 import { AudienceMapSection } from '../components/AudienceMapSection'
+import { CountryDots } from './CountryDots'
 import { cards } from '../components/BehaviorSection'
 import { Brandify } from '../components/Brand'
 import { ComparisonSection } from '../components/ComparisonSection'
@@ -26,7 +26,8 @@ import { solutionTabs } from '../i18n/solutionTabs.ru'
 import { track } from '../lib/analytics'
 import type { LeadContext } from '../lib/leads'
 import { tpl } from '../lib/partnerPricing'
-import { A, Footer, Head, Header, LABS_URL, R, artStyle, scrollMode } from './shared'
+import { CrowdArt, DotArt } from './DotArt'
+import { A, Footer, Head, Header, LABS_URL, R, scrollMode } from './shared'
 import { V2Pricing } from './V2Pricing'
 
 function Hero({ onBookCall }: { onBookCall: () => void }) {
@@ -54,7 +55,7 @@ function Hero({ onBookCall }: { onBookCall: () => void }) {
         </div>
       </MotionConfig>
       <div className="v2-intro">
-      <div className="v2-intro__image" style={{ backgroundImage: `url(${crowd})` }} aria-hidden />
+      <CrowdArt />
       <div className="v2-wrap v2-hero">
         <R className="v2-hero__text">
           <p className="v2-eyebrow">Synthetic Audience Intelligence</p>
@@ -261,7 +262,7 @@ function Helixa() {
         <div className="v2-split">
           <div>
             <Head eyebrow="[ Как устроено Helixa ]" title="Не промпт в ChatGPT." muted="Свой движок." />
-            <img className="v2-art v2-art--helix" style={artStyle(artHelix)} src={artHelix} alt="" loading="lazy" decoding="async" />
+            <DotArt src={artHelix} className="v2-art--helix" />
           </div>
           <R className="v2-split__side" delay={0.09}>
             <p className="v2-lead">
@@ -427,7 +428,9 @@ function V2Home({ onBookCall }: PageProps) {
           <Problem />
           <Solution />
           <Validation />
-          <AudienceMapSection />
+          <AudienceMapSection
+            renderCountry={(code, paths, center) => <CountryDots key={code} paths={paths} center={center} />}
+          />
           <Layers />
           <Helixa />
           <Behavior />
