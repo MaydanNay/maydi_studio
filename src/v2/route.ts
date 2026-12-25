@@ -1,7 +1,11 @@
 import { lazy, type ComponentType } from 'react'
 import type { LeadContext } from '../lib/leads'
 
-type V2PageType = ComponentType<{ onBookCall: (ctx?: LeadContext) => void }>
+type V2PageType = ComponentType<{ path: string; onBookCall: (ctx?: LeadContext) => void }>
+
+export function isV2Path(path: string) {
+  return path === '/v2' || path === '/v2/pricing'
+}
 
 const load = () => import('./V2Page')
 const LazyV2Page = lazy(() => load().then((m) => ({ default: m.V2Page })))

@@ -1,0 +1,147 @@
+import { useState } from 'react'
+import { MotionConfig } from 'framer-motion'
+import artPartners from '../assets/art-partners.webp'
+import { PARTNERS_LIST_PATH } from '../components/PricingSection'
+import { partnersRu } from '../i18n/partners.ru'
+import { pricingRu as T } from '../i18n/pricing.ru'
+import { track } from '../lib/analytics'
+import type { LeadContext } from '../lib/leads'
+import { PARTNER_PRICING, adTestsFor, formatNumber, tpl, type PartnerPlanRow } from '../lib/partnerPricing'
+import { ads100Label, planText, priceText, type Billing } from '../lib/planText'
+import { A, Footer, Head, Header, LABS_URL, R } from './shared'
+
+type Audience = PartnerPlanRow['audience']
+
+const BADGES: Partial<Record<PartnerPlanRow['id'], string>> = {
+  pro: T.card.popularBadge,
+  team: T.card.recommendedBadge,
+  agency: T.card.agencyBadge,
+}
+
+function Plan({ row, billing, onSelect }: { row: PartnerPlanRow; billing: Billing; onSelect: (row: PartnerPlanRow) => void }) {
+  const custom = row.id === 'custom'
+  const free = row.id === 'free'
+  const main = row.id === 'pro' || row.id === 'team'
+  const features = [
+    { key: 'credits', value: planText(row.credits), label: T.card.credits },
+    {
+      key: 'ads10',
+      value: typeof row.credits === 'number' ? formatNumber(adTestsFor(row.credits, 10)) : T.card.contract,
+      label: T.card.ads10,
+    },
+    { key: 'ads100', value: planText(row.ads100), label: ads100Label(row.ads100) },
+    { key: 'maxPeople', value: planText(row.maxPeople), label: T.card.maxPeople },
+  ]
+  return (
+    <article className={`v2-plan ${main ? 'v2-plan--main' : ''}`} data-testid={`plan-${row.id}`}>
+      <div className="v2-plan__top">
+        <h2>{partnersRu.tariffs.planNames[row.id]}</h2>
+        {BADGES[row.id] ? <span>{BADGES[row.id]}</span> : null}
+      </div>
+      <p className="v2-plan__price">{priceText(row, billing)}</p>
+      <p className="v2-plan__period">{custom ? '\u00a0' : billing === 'year' && !free ? T.card.perMonthYearly : T.card.perMonth}</p>
+      <dl>
+        {features.map((f) => (
+          <div key={f.key}>
+            <dt>{f.label}</dt>
+            <dd>{f.value}</dd>
+            {free && f.key === 'ads100' ? <dd className="v2-plan__hint">Тест рекламы идёт отдельно, на 100 людей</dd> : null}
+          </div>
+        ))}
+      </dl>
+      <button type="button" className={`v2-btn ${main ? 'v2-btn--red' : 'v2-btn--line'}`} onClick={() => onSelect(row)}>
+        {free ? T.card.cta.free : custom ? T.card.cta.custom : T.card.cta.select}
+      </button>
+    </article>
+  )
+}
+
+/** Тарифы в стиле /v2. Цены, пакеты и тексты общие с /pricing. */
+export function V2Pricing({ onBookCall }: { onBookCall: (ctx?: LeadContext) => void }) {
+  const [audience, setAudience] = useState<Audience>('people')
+  const [billing, setBilling] = useState<Billing>('month')
+
+  const select = (row: PartnerPlanRow) => {
+    track('pricing_plan_clicked', { plan_id: row.id, audience, billing })
+    if (row.id === 'free') {
+      window.open(LABS_URL, '_blank', 'noopener,noreferrer')
+      return
+    }
+    const billingLabel = billing === 'year' ? `${T.billing.year} ${T.billing.yearDiscount}` : T.billing.month
+    onBookCall({ source: 'booking', plan: `${partnersRu.tariffs.planNames[row.id]} (${T.audience[audience]} · ${billingLabel})` })
+  }
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="v2">
+        <Header />
+        <main>
+          <section id="pricing" className="v2-pricing">
+            <div className="v2-wrap">
+              <R className="v2-pricing__head">
+                <h1>
+                  Тарифы <span className="v2-h1-light">и цены</span>
+                </h1>
+                <div className="v2-pricing__switches">
+                  <div className="v2-switch" role="tablist" aria-label={T.switchLabel}>
+                    {(['people', 'business'] as const).map((id) => (
+                      <button
+                        key={id}
+                        type="button"
+                        role="tab"
+                        aria-selected={audience === id}
+                        onClick={() => {
+                          setAudience(id)
+                          track('pricing_audience_switched', { audience: id })
+                        }}
+                      >
+                        {T.audience[id]}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="v2-switch" role="tablist" aria-label={T.billingLabel}>
+                    {(['month', 'year'] as const).map((id) => (
+                      <button
+                        key={id}
+                        type="button"
+                        role="tab"
+                        aria-selected={billing === id}
+                        onClick={() => {
+                          setBilling(id)
+                          track('pricing_billing_switched', { billing: id })
+                        }}
+                      >
+                        {T.billing[id]}
+                        {id === 'year' ? <em>{T.billing.yearDiscount}</em> : null}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </R>
+              <R className="v2-plans" delay={0.09}>
+                {PARTNER_PRICING.plans
+                  .filter((p) => p.audience === audience)
+                  .map((row) => (
+                    <Plan key={row.id} row={row} billing={billing} onSelect={select} />
+                  ))}
+              </R>
+              <div className="v2-pricing__notes">
+                <p>{tpl(T.topup)}</p>
+                <p>{T.billingNote}</p>
+              </div>
+            </div>
+          </section>
+          <section className="v2-section">
+            <div className="v2-wrap">
+              <Head title="Или используйте mimora" muted="через партнёров" lead={T.viaPartners.body} art={artPartners} />
+              <A href={PARTNERS_LIST_PATH} className="v2-btn v2-btn--ink">
+                {T.viaPartners.button}
+              </A>
+            </div>
+          </section>
+        </main>
+        <Footer onBookCall={() => onBookCall({ source: 'footer' })} />
+      </div>
+    </MotionConfig>
+  )
+}

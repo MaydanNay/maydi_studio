@@ -24,6 +24,13 @@ const ROUTES = [
     noindex: true,
   },
   {
+    path: '/v2/pricing',
+    title: 'Тарифы mimora — тесты на AI-аудитории',
+    description:
+      'Тарифы mimora: кредиты, тесты рекламы и креативов на AI-аудитории, пакеты для фрилансеров и агентств. Цены в тенге.',
+    noindex: true,
+  },
+  {
     path: '/pricing',
     title: 'Тарифы mimora — тесты на AI-аудитории',
     description:
@@ -170,7 +177,7 @@ function applyRouteMeta(template, route) {
   }
 
   // Код и стили /v2 лежат отдельно: подключаем сразу, чтобы страница не мигала без стилей.
-  if (route.path === '/v2') {
+  if (route.path.startsWith('/v2')) {
     const files = fs.readdirSync(path.join(distDir, 'assets')).filter((f) => /^V2Page-.*\.(css|js)$/.test(f))
     const css = files.find((f) => f.endsWith('.css'))
     const js = files.find((f) => f.endsWith('.js'))
