@@ -427,6 +427,7 @@ function V2Home({ onBookCall }: PageProps) {
           <Solution />
           <Validation />
           <AudienceMapSection
+            compact
             renderCountry={(code, paths, center) => <CountryDots key={code} paths={paths} center={center} />}
           />
           <Layers />

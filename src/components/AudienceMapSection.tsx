@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   MAP_REGIONS,
@@ -32,10 +32,13 @@ function peopleInPlace(regionId: MapRegionId, placeId: string) {
 /**
  * Блок карты аудитории: СНГ по странам + регионы «скоро».
  * renderCountry рисует выбранную страну поверх карты (в v2 это красные точки).
+ * compact: без шапок у карточек, страны в одну строку, ответ занимает мало места (v2).
  */
 export function AudienceMapSection({
   renderCountry,
+  compact = false,
 }: {
+  compact?: boolean
   renderCountry?: (code: string, paths: string[], center: { x: number; y: number }) => ReactNode
 } = {}) {
   const [regionId, setRegionId] = useState<MapRegionId>(DEFAULT_REGION)
@@ -73,6 +76,16 @@ export function AudienceMapSection({
     }, ROTATE_MS)
     return () => window.clearInterval(t)
   }, [paused, region.status, regionId, people.length])
+
+  // Строка стран едет за выбранной. Двигаем только её: страница не прокручивается.
+  const chips = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const row = chips.current
+    const chip = row?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (!compact || !row || !chip) return
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    row.scrollTo({ left: chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' })
+  }, [compact, activePlace?.id])
 
   const selectRegion = (id: MapRegionId) => {
     const next = MAP_REGIONS.find((r) => r.id === id)
@@ -174,6 +187,7 @@ export function AudienceMapSection({
             onMouseLeave={() => setPaused(false)}
           >
             <div className="relative overflow-hidden border border-[#111111] bg-[#ececec]">
+              {compact ? null : (
               <div className="flex items-center justify-between border-b border-[#111111]/15 px-4 py-3">
                 <p className="font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.18em] text-[#6b6b6b]">
                   Audience map · {region.short} · {places.length} стран
@@ -182,6 +196,7 @@ export function AudienceMapSection({
                   {region.status === 'live' ? 'AI-панель' : region.agentsLabel}
                 </p>
               </div>
+              )}
 
               {region.status === 'live' ? (
                 <>
@@ -295,11 +310,15 @@ export function AudienceMapSection({
                     ) : null}
                   </div>
 
-                  <div className="flex flex-wrap gap-2 border-t border-[#111111]/15 px-4 py-3">
+                  <div
+                    ref={chips}
+                    className={`flex gap-2 border-t border-[#111111]/15 px-4 py-3 ${compact ? 'v2-map-chips' : 'flex-wrap'}`}
+                  >
                     {places.map((place) => (
                       <button
                         key={place.id}
                         type="button"
+                        aria-pressed={compact ? place.id === activePlace?.id : undefined}
                         onClick={() => selectPlace(place.id, 'chip')}
                         className={`border px-2.5 py-1 font-[family-name:var(--font-jetbrains)] text-[9px] uppercase tracking-[0.12em] transition-colors ${
                           place.id === activePlace?.id
@@ -340,6 +359,7 @@ export function AudienceMapSection({
             </div>
 
             <div className="flex min-h-[320px] flex-col border border-[#111111] bg-[#f3f3f3]">
+              {compact ? null : (
               <div className="border-b border-[#111111]/15 px-4 py-3 md:px-5">
                 <p className="font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.18em] text-[#6b6b6b]">
                   {region.status === 'live'
@@ -347,6 +367,7 @@ export function AudienceMapSection({
                     : `Блок · ${region.label}`}
                 </p>
               </div>
+              )}
 
               {region.status === 'live' && active ? (
                 <AnimatePresence mode="wait">
@@ -356,7 +377,7 @@ export function AudienceMapSection({
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -8 }}
                     transition={{ duration: 0.3 }}
-                    className="flex flex-1 flex-col px-4 py-5 md:px-5"
+                    className={compact ? 'v2-map-answer' : 'flex flex-1 flex-col px-4 py-5 md:px-5'}
                   >
                     <div className="mb-4 flex items-center gap-3">
                       <div
@@ -378,7 +399,13 @@ export function AudienceMapSection({
                     <p className="mb-2 font-[family-name:var(--font-jetbrains)] text-[9px] uppercase tracking-[0.14em] text-[#6b6b6b]">
                       {active.segment}
                     </p>
-                    <blockquote className="flex-1 border-l-2 border-[#111111] pl-3 font-sans text-[13px] leading-[1.6] text-[#111111]/85 md:text-[14px]">
+                    <blockquote
+                      className={
+                        compact
+                          ? 'font-sans'
+                          : 'flex-1 border-l-2 border-[#111111] pl-3 font-sans text-[13px] leading-[1.6] text-[#111111]/85 md:text-[14px]'
+                      }
+                    >
                       «{active.quote}»
                     </blockquote>
                   </motion.div>
@@ -411,7 +438,9 @@ export function AudienceMapSection({
               ) : null}
 
               {region.status === 'live' ? (
-                <div className="grid grid-cols-3 gap-px border-t border-[#111111] bg-[#111111] sm:grid-cols-4">
+                <div
+                  className={`grid grid-cols-3 gap-px border-t border-[#111111] bg-[#111111] ${compact ? 'v2-map-people' : 'sm:grid-cols-4'}`}
+                >
                   {people.map((person) => {
                     const on = person.id === active?.id
                     const place = placeById(regionId, person.placeId)
@@ -433,6 +462,10 @@ export function AudienceMapSection({
                       </button>
                     )
                   })}
+                  {/* Пустые места в последнем ряду того же цвета, что и карточки. */}
+                  {compact
+                    ? Array.from({ length: (3 - (people.length % 3)) % 3 }, (_, i) => <span key={i} className="bg-[#f3f3f3]" />)
+                    : null}
                 </div>
               ) : null}
             </div>
