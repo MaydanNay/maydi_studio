@@ -32,6 +32,7 @@ Generated from partnerPricing (do not edit numbers by hand).
 
 ## Notes
 
+- CRM (клиенты и сделки) и приглашение сотрудников: Team до 25 человек, Agency до 50 человек, Custom по договору
 - Plans are paid manually (invoice or balance top-up); no automatic renewal or card auto-charge.
 - Prices include public markup vs partner grid.
 - Strategic review (entry offer): 15 minutes — material review, test format in mimora, next step. No conversion guarantee.
