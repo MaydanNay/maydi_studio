@@ -38,7 +38,7 @@ import { custdevLandingRu } from './i18n/custdev.ru'
 import { objectionsLandingRu } from './i18n/objections.ru'
 import { whyItWorksRu } from './i18n/whyItWorks.ru'
 import { navigate, usePath } from './lib/nav'
-import { V2Page } from './v2/V2Page'
+import { getV2Page } from './v2/route'
 
 const AdminPanel = lazy(() =>
   import('./components/admin/AdminPanel').then((m) => ({ default: m.AdminPanel })),
@@ -253,9 +253,12 @@ export default function App() {
   }
 
   if (isV2) {
+    const V2Page = getV2Page()
     return (
       <>
-        <V2Page onBookCall={openModal} />
+        <Suspense fallback={null}>
+          <V2Page onBookCall={openModal} />
+        </Suspense>
         <div className="v2-modal">
           <LeadModal open={modalOpen} onClose={closeModal} context={leadContext} />
         </div>

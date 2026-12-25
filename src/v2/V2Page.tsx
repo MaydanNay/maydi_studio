@@ -1,7 +1,7 @@
 import '@fontsource-variable/onest'
 import './v2.css'
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import artBurn from '../assets/art-burn.webp'
 import artHelix from '../assets/art-helix.webp'
 import artNetwork from '../assets/art-network.webp'
@@ -34,11 +34,16 @@ import { tpl } from '../lib/partnerPricing'
 
 const LABS_URL = 'https://labs.mimora.io'
 
+/** Плавная прокрутка, если на устройстве не включено «уменьшить движение». */
+function scrollMode(): ScrollBehavior {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+}
+
 /** Переход по ссылке без перезагрузки; якоря прокручиваются внутри /v2. */
 function go(e: MouseEvent<HTMLAnchorElement>, href: string) {
   if (/^https?:/.test(href) || e.metaKey || e.ctrlKey || e.shiftKey) return
   e.preventDefault()
-  if (href.startsWith('#')) document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' })
+  if (href.startsWith('#')) document.querySelector(href)?.scrollIntoView({ behavior: scrollMode() })
   else navigate(href)
 }
 
@@ -222,22 +227,24 @@ function Hero({ onBookCall }: { onBookCall: () => void }) {
   return (
     <section id="hero">
       {/* Первый экран как в v1: бабочка на весь блок */}
-      <div ref={stageRef} className="v2-butterfly">
-        <HeroVideoReveal revealed videoRef={videoRef} className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center" />
-        <span className="v2-butterfly__label">AI-люди</span>
-        <motion.p
-          className="v2-butterfly__line"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1.2, delay: 1.3 }}
-        >
-          <span>Реакция аудитории</span> <span>до запуска</span>
-        </motion.p>
-        <div className="v2-butterfly__word" aria-hidden>
-          <LetterReveal text="mimora" className="flex w-full items-end justify-between" delay={0.35} />
+      <MotionConfig reducedMotion="never">
+        <div ref={stageRef} className="v2-butterfly">
+          <HeroVideoReveal revealed videoRef={videoRef} className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center" />
+          <span className="v2-butterfly__label">AI-люди</span>
+          <motion.p
+            className="v2-butterfly__line"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 1.2, delay: 1.3 }}
+          >
+            <span>Реакция аудитории</span> <span>до запуска</span>
+          </motion.p>
+          <div className="v2-butterfly__word" aria-hidden>
+            <LetterReveal text="mimora" className="flex w-full items-end justify-between" delay={0.35} />
+          </div>
+          <SmartScanner videoRef={videoRef as RefObject<HTMLVideoElement | null>} containerRef={stageRef as RefObject<HTMLElement | null>} />
         </div>
-        <SmartScanner videoRef={videoRef as RefObject<HTMLVideoElement | null>} containerRef={stageRef as RefObject<HTMLElement | null>} />
-      </div>
+      </MotionConfig>
       <div className="v2-intro">
       <div className="v2-intro__image" style={{ backgroundImage: `url(${crowd})` }} aria-hidden />
       <div className="v2-wrap v2-hero">
@@ -316,7 +323,7 @@ function Solution() {
                 // На телефоне вкладки листаются: выбранную ставим по центру.
                 const tab = e.currentTarget
                 const row = tab.parentElement
-                row?.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2, behavior: 'smooth' })
+                row?.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2, behavior: scrollMode() })
                 track('solution_tab_selected', { tab_id: t.id })
               }}
             >
@@ -598,7 +605,7 @@ const footerSections: { title: string; links: { href: string; label: string }[] 
     title: 'Разделы',
     links: [
       { href: '#problem', label: 'Проблема' },
-      { href: '#validation', label: 'Кейсы' },
+      { href: '#validation', label: 'Точность' },
       { href: '#partner-offer', label: 'Партнёрам' },
       { href: '/pricing', label: 'Тарифы' },
       { href: '#faq', label: 'FAQ' },
@@ -682,22 +689,24 @@ function Footer({ onBookCall }: { onBookCall: () => void }) {
 export function V2Page({ onBookCall }: { onBookCall: (ctx?: LeadContext) => void }) {
   const book = () => onBookCall({ source: 'booking' })
   return (
-    <div className="v2">
-      <Header />
-      <main>
-        <Hero onBookCall={book} />
-        <Problem />
-        <Solution />
-        <Validation />
-        <AudienceMapSection />
-        <Layers />
-        <Helixa />
-        <Behavior />
-        <ComparisonSection />
-        <Partner onBookCall={onBookCall} />
-        <Faq />
-      </main>
-      <Footer onBookCall={() => onBookCall({ source: 'footer' })} />
-    </div>
+    <MotionConfig reducedMotion="user">
+      <div className="v2">
+        <Header />
+        <main>
+          <Hero onBookCall={book} />
+          <Problem />
+          <Solution />
+          <Validation />
+          <AudienceMapSection />
+          <Layers />
+          <Helixa />
+          <Behavior />
+          <ComparisonSection />
+          <Partner onBookCall={onBookCall} />
+          <Faq />
+        </main>
+        <Footer onBookCall={() => onBookCall({ source: 'footer' })} />
+      </div>
+    </MotionConfig>
   )
 }

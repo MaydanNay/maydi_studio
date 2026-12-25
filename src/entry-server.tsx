@@ -3,6 +3,10 @@ import { renderToString } from 'react-dom/server'
 import App from './App.tsx'
 import { ProjectsProvider } from './context/ProjectsContext.tsx'
 import { setSsrPath } from './lib/nav.ts'
+import { setV2Page } from './v2/route.ts'
+import { V2Page } from './v2/V2Page.tsx'
+
+setV2Page(V2Page)
 
 /** Рендерит приложение в статический HTML для заданного публичного маршрута. */
 export function renderRoute(path: string): string {

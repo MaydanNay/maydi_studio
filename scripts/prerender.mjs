@@ -169,6 +169,18 @@ function applyRouteMeta(template, route) {
     html = html.replace('<meta charset="UTF-8" />', '<meta charset="UTF-8" />\n    <meta name="robots" content="noindex, nofollow" />')
   }
 
+  // Код и стили /v2 лежат отдельно: подключаем сразу, чтобы страница не мигала без стилей.
+  if (route.path === '/v2') {
+    const files = fs.readdirSync(path.join(distDir, 'assets')).filter((f) => /^V2Page-.*\.(css|js)$/.test(f))
+    const css = files.find((f) => f.endsWith('.css'))
+    const js = files.find((f) => f.endsWith('.js'))
+    if (!css || !js) throw new Error('не найдены файлы V2Page в dist/assets')
+    html = html.replace(
+      '</head>',
+      `  <link rel="modulepreload" crossorigin href="/assets/${js}">\n    <link rel="stylesheet" crossorigin href="/assets/${css}">\n  </head>`,
+    )
+  }
+
   // GEO: не тащить home FAQ/Software JSON-LD на /for-agents
   if (route.path === '/for-agents') {
     const ld = JSON.stringify(agentWebPageJsonLd(route))
