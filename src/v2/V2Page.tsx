@@ -10,18 +10,18 @@ import artNetwork from '../assets/art-network.webp'
 import artPartners from '../assets/art-partners.webp'
 import peoplePoster from '../assets/auth-people.jpg'
 import peopleSrc from '../assets/auth-people.mp4'
+import butterflyFooter from '../assets/butterfly_footer.webp'
 import crowd from '../assets/crowd.webp'
 import { AudienceMapSection } from '../components/AudienceMapSection'
 import { AudienceModeSwitch } from '../components/AudienceModeSwitch'
 import { cards } from '../components/BehaviorSection'
 import { Brandify } from '../components/Brand'
 import { ComparisonSection } from '../components/ComparisonSection'
+import { ContactsHover } from '../components/ContactsHover'
 import { included } from '../components/EntryOfferSection'
 import { faqs } from '../components/Faq'
-import { FooterCta } from '../components/FooterCta'
 import { HeroVideoReveal } from '../components/HeroVideoReveal'
 import { LetterReveal } from '../components/MotionText'
-import { MissionStatement } from '../components/MissionStatement'
 import { SmartScanner } from '../components/SmartScanner'
 import { tags } from '../components/HelixaSection'
 import { links } from '../components/Navbar'
@@ -579,26 +579,88 @@ function Faq() {
   )
 }
 
-/** Подвал из v1 (бабочка). Вне .v2, чтобы его стили остались как на главной. */
-function V1Footer({ onBookCall }: { onBookCall: () => void }) {
-  // Якорные ссылки подвала ведут на `/#…`; здесь прокручиваем внутри /v2.
-  const keepOnPage = (e: MouseEvent<HTMLDivElement>) => {
-    const href = (e.target as HTMLElement).closest('a')?.getAttribute('href')
-    if (!href?.startsWith('/#')) return
-    e.preventDefault()
-    e.stopPropagation()
-    const hash = href.slice(1)
-    document.querySelector(hash === '#cases' ? '#validation' : hash)?.scrollIntoView({ behavior: 'smooth' })
-  }
+const footerSections: { title: string; links: { href: string; label: string }[] }[] = [
+  {
+    title: 'Разделы',
+    links: [
+      { href: '#problem', label: 'Проблема' },
+      { href: '#validation', label: 'Кейсы' },
+      { href: '#partner-offer', label: 'Партнёрам' },
+      { href: '/pricing', label: 'Тарифы' },
+      { href: '#faq', label: 'FAQ' },
+    ],
+  },
+  {
+    title: 'mimora',
+    links: [
+      { href: LABS_URL, label: 'mimora Labs' },
+      { href: '/why-it-works', label: 'Почему это работает' },
+      { href: '/manifesto', label: 'Манифест' },
+      { href: '/partners', label: partnersRu.nav.label },
+      { href: 'https://zero.age.mimora.io', label: 'Zero Age' },
+    ],
+  },
+  {
+    title: 'Документы',
+    links: [
+      { href: 'https://mimora.io/terms', label: 'Публичная оферта' },
+      { href: 'https://mimora.io/privacy', label: 'Конфиденциальность' },
+      { href: 'https://mimora.io/payment', label: 'Оплата и возврат' },
+      { href: 'https://support.mimora.io/', label: 'Справка' },
+    ],
+  },
+]
 
+/** Подвал: миссия крупно, ссылки по сетке секций, бабочка закрывает страницу. */
+function Footer({ onBookCall }: { onBookCall: () => void }) {
   return (
-    <div className="blueprint relative overflow-x-clip text-[#111111]" onClickCapture={keepOnPage}>
-      <MissionStatement />
-      <FooterCta onBookCall={onBookCall} />
-      <div className="absolute inset-x-0 bottom-4 z-30 flex justify-center md:bottom-6">
-        <AudienceModeSwitch />
+    <footer id="contact" className="v2-footer">
+      <div className="v2-wrap">
+        <R className="v2-footer__top">
+          <div>
+            <p className="v2-eyebrow">mimora · mission</p>
+            <p className="v2-footer__mission">
+              Мы делаем будущее <span className="v2-t2">прогнозируемым</span>
+            </p>
+          </div>
+          <div className="v2-ctas">
+            <button
+              type="button"
+              className="v2-btn v2-btn--ink"
+              onClick={() => {
+                track('footer_cta_clicked', { action: 'booking' })
+                onBookCall()
+              }}
+            >
+              Забронировать разбор
+            </button>
+            <ContactsHover variant="text" />
+          </div>
+        </R>
+        <nav className="v2-footer__cols" aria-label="Подвал">
+          {footerSections.map((section) => (
+            <div key={section.title}>
+              <p className="v2-eyebrow">{section.title}</p>
+              <ul>
+                {section.links.map((link) => (
+                  <li key={link.href}>
+                    <A href={link.href}>
+                      {link.label}
+                      {link.href.startsWith('http') ? <span aria-hidden> ↗</span> : null}
+                    </A>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+        <div className="v2-footer__bottom">
+          <p>© 2026 mimora</p>
+          <AudienceModeSwitch />
+        </div>
       </div>
-    </div>
+      <img className="v2-footer__butterfly" src={butterflyFooter} alt="" loading="lazy" decoding="async" draggable={false} />
+    </footer>
   )
 }
 
@@ -606,7 +668,6 @@ function V1Footer({ onBookCall }: { onBookCall: () => void }) {
 export function V2Page({ onBookCall }: { onBookCall: (ctx?: LeadContext) => void }) {
   const book = () => onBookCall({ source: 'booking' })
   return (
-    <>
     <div className="v2">
       <Header />
       <main>
@@ -622,8 +683,7 @@ export function V2Page({ onBookCall }: { onBookCall: (ctx?: LeadContext) => void
         <Partner onBookCall={onBookCall} />
         <Faq />
       </main>
+      <Footer onBookCall={() => onBookCall({ source: 'footer' })} />
     </div>
-    <V1Footer onBookCall={() => onBookCall({ source: 'footer' })} />
-    </>
   )
 }
