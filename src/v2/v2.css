@@ -441,6 +441,7 @@ html:has(.v2) .contacts-drawer__close { width: 40px; height: 40px; border: 0; bo
 .v2 .v2-plan dt { color: var(--sub); }
 .v2 .v2-plan dd { margin: 0; font-weight: 500; }
 .v2 .v2-plan dd.v2-plan__hint { flex-basis: 100%; font-size: 13px; font-weight: 400; color: var(--sub); }
+.v2 .v2-plan.v2-plan--main dd.v2-plan__hint { color: rgba(255, 255, 255, 0.72); }
 .v2 .v2-plan .v2-btn { width: 100%; margin-top: auto; }
 .v2 .v2-btn--line { border: 1px solid var(--ink); transition: background 0.2s, color 0.2s, transform 0.2s; }
 .v2 .v2-btn--line:hover { background: var(--ink); color: #fff; }
