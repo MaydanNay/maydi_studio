@@ -1,9 +1,5 @@
-import { useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
+import { useEffect, useState, type MouseEvent, type ReactNode } from 'react'
 import { motion } from 'framer-motion'
-import artBurn from '../assets/art-burn.webp'
-import artHelix from '../assets/art-helix.webp'
-import artNetwork from '../assets/art-network.webp'
-import artPartners from '../assets/art-partners.webp'
 import butterflyFooter from '../assets/butterfly_footer.webp'
 import { AudienceModeSwitch } from '../components/AudienceModeSwitch'
 import { Brandify } from '../components/Brand'
@@ -12,6 +8,7 @@ import { links } from '../components/Navbar'
 import { partnersRu } from '../i18n/partners.ru'
 import { track } from '../lib/analytics'
 import { appHref, getPath, navigate } from '../lib/nav'
+import { DotArt } from './DotArt'
 
 export const LABS_URL = 'https://labs.mimora.io'
 
@@ -52,18 +49,6 @@ export function A({ href, className, children }: { href: string; className?: str
       {children}
     </a>
   )
-}
-
-/** Пропорции картинок: место занято до загрузки, иначе переходы по якорям промахиваются. */
-const ART_RATIO: Record<string, string> = {
-  [artBurn]: '1048 / 738',
-  [artHelix]: '1158 / 511',
-  [artNetwork]: '1060 / 714',
-  [artPartners]: '1200 / 725',
-}
-
-export function artStyle(src: string) {
-  return { '--ratio': ART_RATIO[src] } as CSSProperties
 }
 
 export function R({ children, className, delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
@@ -107,7 +92,7 @@ export function Head({ eyebrow, title, muted, lead, art }: { eyebrow?: string; t
         </p>
       ) : null}
       </div>
-      {art ? <img className="v2-art" style={artStyle(art)} src={art} alt="" loading="lazy" decoding="async" /> : null}
+      {art ? <DotArt src={art} /> : null}
     </R>
   )
 }
