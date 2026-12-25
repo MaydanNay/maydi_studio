@@ -22,6 +22,36 @@ const ROUTES = [
     description:
       'Synthetic Audience Intelligence: тестируйте офферы, рекламу, сайты и цены на AI-аудитории до запуска. Проверяйте 200–300 гипотез вместо 20–30.',
     noindex: true,
+    chunk: 'src/v2/V2Page.tsx',
+  },
+  {
+    path: '/v2/pricing',
+    title: 'Тарифы mimora — тесты на AI-аудитории',
+    description:
+      'Тарифы mimora: кредиты, тесты рекламы и креативов на AI-аудитории, пакеты для фрилансеров и агентств. Цены в тенге.',
+    noindex: true,
+    chunk: 'src/v2/V2Page.tsx',
+  },
+  {
+    path: '/terms',
+    title: 'Публичная оферта — mimora',
+    description:
+      'Публичная оферта ТОО «Mimora»: предмет договора, цены в тенге, порядок оплаты, возврат и реквизиты.',
+    chunk: 'src/v2/LegalPage.tsx',
+  },
+  {
+    path: '/payment',
+    title: 'Оплата и возврат — mimora',
+    description:
+      'Как оплатить mimora: карты и безнал в тенге, порядок заказа, сроки, отмена, замена и возврат, реквизиты.',
+    chunk: 'src/v2/LegalPage.tsx',
+  },
+  {
+    path: '/privacy',
+    title: 'Конфиденциальность — mimora',
+    description:
+      'Какие данные собирает mimora, как использует и защищает, кому передаёт и какие у вас права.',
+    chunk: 'src/v2/LegalPage.tsx',
   },
   {
     path: '/pricing',
@@ -116,6 +146,26 @@ const ROUTES = [
   },
 ]
 
+/** Ссылки на код и стили страницы, которых ещё нет в общем шаблоне. */
+function chunkLinks(entry) {
+  const manifest = JSON.parse(fs.readFileSync(path.join(distDir, '.vite', 'manifest.json'), 'utf-8'))
+  const js = new Set()
+  const css = new Set()
+  const walk = (key) => {
+    const item = manifest[key]
+    if (!item) throw new Error(`нет ${key} в manifest`)
+    if (item.isEntry || js.has(item.file)) return
+    js.add(item.file)
+    for (const file of item.css ?? []) css.add(file)
+    for (const dep of item.imports ?? []) walk(dep)
+  }
+  walk(entry)
+  return [
+    ...[...js].map((f) => `<link rel="modulepreload" crossorigin href="/${f}">`),
+    ...[...css].map((f) => `<link rel="stylesheet" crossorigin href="/${f}">`),
+  ]
+}
+
 function escapeAttr(str) {
   return str.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
@@ -169,16 +219,9 @@ function applyRouteMeta(template, route) {
     html = html.replace('<meta charset="UTF-8" />', '<meta charset="UTF-8" />\n    <meta name="robots" content="noindex, nofollow" />')
   }
 
-  // Код и стили /v2 лежат отдельно: подключаем сразу, чтобы страница не мигала без стилей.
-  if (route.path === '/v2') {
-    const files = fs.readdirSync(path.join(distDir, 'assets')).filter((f) => /^V2Page-.*\.(css|js)$/.test(f))
-    const css = files.find((f) => f.endsWith('.css'))
-    const js = files.find((f) => f.endsWith('.js'))
-    if (!css || !js) throw new Error('не найдены файлы V2Page в dist/assets')
-    html = html.replace(
-      '</head>',
-      `  <link rel="modulepreload" crossorigin href="/assets/${js}">\n    <link rel="stylesheet" crossorigin href="/assets/${css}">\n  </head>`,
-    )
+  // Код и стили нового дизайна лежат отдельно: подключаем сразу, чтобы страница не мигала без стилей.
+  if (route.chunk) {
+    html = html.replace('</head>', `  ${chunkLinks(route.chunk).join('\n    ')}\n  </head>`)
   }
 
   // GEO: не тащить home FAQ/Software JSON-LD на /for-agents
@@ -215,6 +258,7 @@ async function main() {
   }
 
   fs.rmSync(ssrDir, { recursive: true, force: true })
+  fs.rmSync(path.join(distDir, '.vite'), { recursive: true, force: true })
 }
 
 main().catch((err) => {

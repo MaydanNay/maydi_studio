@@ -4,7 +4,7 @@ import './index.css'
 import App from './App.tsx'
 import { ProjectsProvider } from './context/ProjectsContext.tsx'
 import { getPath } from './lib/nav.ts'
-import { preloadV2Page } from './v2/route.ts'
+import { isV2Path, preloadV2Page } from './v2/route.ts'
 
 const rootEl = document.getElementById('root')!
 const tree = (
@@ -23,5 +23,5 @@ function mount() {
   }
 }
 
-if (getPath() === '/v2') void preloadV2Page().then(mount)
+if (isV2Path(getPath())) void preloadV2Page(getPath()).then(mount)
 else mount()

@@ -4,13 +4,11 @@ import { partnersRu } from '../i18n/partners.ru'
 import {
   PARTNER_PRICING,
   adTestsFor,
-  annualMonthlyPrice,
   formatNumber,
-  formatTenge,
-  publicPrice,
   tpl,
   type PartnerPlanRow,
 } from '../lib/partnerPricing'
+import { ads100Label, planText, priceText, type Billing } from '../lib/planText'
 import { appHref, navigate } from '../lib/nav'
 import { track } from '../lib/analytics'
 import type { LeadContext } from '../lib/leads'
@@ -19,29 +17,6 @@ import './partners/partners.css'
 export const PARTNERS_LIST_PATH = '/partners/list'
 
 type Audience = 'people' | 'business'
-type Billing = 'month' | 'year'
-
-function planText(value: number | 'contract' | 'custom'): string {
-  if (value === 'contract') return T.card.contract
-  if (value === 'custom') return `${T.card.from} ${formatNumber(PARTNER_PRICING.custom.minCredits)}`
-  return formatNumber(value)
-}
-
-function priceText(row: PartnerPlanRow, billing: Billing): string {
-  const calc = billing === 'year' ? annualMonthlyPrice : publicPrice
-  if (row.retail === 'custom') return `${T.card.from} ${formatTenge(calc(PARTNER_PRICING.custom.minPrice))}`
-  return formatTenge(calc(row.retail))
-}
-
-function ads100Label(value: number | 'contract' | 'custom'): string {
-  if (typeof value === 'number') {
-    const mod10 = value % 10
-    const mod100 = value % 100
-    if (mod10 === 1 && mod100 !== 11) return 'тест на 100 людей'
-    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'теста на 100 людей'
-  }
-  return T.card.ads100
-}
 
 function PlanCard({
   row,
