@@ -372,7 +372,7 @@ function Validation() {
               <p className="v2-cell__note">{matchOf(m.body).label}</p>
               <p className="v2-cell__foot">
                 <b>{m.stat}</b>
-                {m.note}
+                {m.stat === '50+' ? 'реальных сайтов' : m.note}
               </p>
             </R>
           ))}
