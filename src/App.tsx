@@ -37,7 +37,7 @@ import { roastLandingRu } from './i18n/roast.ru'
 import { custdevLandingRu } from './i18n/custdev.ru'
 import { objectionsLandingRu } from './i18n/objections.ru'
 import { whyItWorksRu } from './i18n/whyItWorks.ru'
-import { navigate, usePath } from './lib/nav'
+import { isV1Path, navigate, usePath } from './lib/nav'
 import { LEGAL_PAGES, isLegalPath } from './legal/pages'
 import { getV2Page, isV2Path } from './v2/route'
 
@@ -51,10 +51,11 @@ function isRetiredPublicPath(path: string) {
 
 export default function App() {
   const path = usePath()
-  const isHome = path === '/'
+  /** Главная старой версии; новая рендерится через isV2. */
+  const isV1Home = path === '/v1'
   const isV2 = isV2Path(path)
   const isForAgents = path === '/for-agents'
-  const isPricing = path === '/pricing' || path === '/v2/pricing'
+  const isPricing = path === '/pricing' || path === '/v1/pricing'
   const isAdmin = path === '/admin'
   const isCreatives = path === '/creatives'
   const isRoast = path === '/roast'
@@ -69,8 +70,8 @@ export default function App() {
   const isPartnersList = path === '/partners/list'
   const partnerProfileId = path.startsWith('/partners/p/') ? decodeURIComponent(path.slice('/partners/p/'.length)) : null
 
-  const [loading, setLoading] = useState(() => isHome)
-  const [heroRevealed, setHeroRevealed] = useState(() => !isHome)
+  const [loading, setLoading] = useState(() => isV1Home)
+  const [heroRevealed, setHeroRevealed] = useState(() => !isV1Home)
   const [modalOpen, setModalOpen] = useState(false)
   const [leadContext, setLeadContext] = useState<LeadContext | null>(null)
 
@@ -201,7 +202,7 @@ export default function App() {
     setMeta('name', 'description', metaByPath.description)
     setMeta('property', 'og:title', metaByPath.title)
     setMeta('property', 'og:description', metaByPath.description)
-    setMeta('name', 'robots', path === '/admin' || path.startsWith('/v2') ? 'noindex, nofollow' : 'index, follow')
+    setMeta('name', 'robots', path === '/admin' || isV1Path(path) ? 'noindex, nofollow' : 'index, follow')
   }, [
     path,
     isCreatives,
@@ -221,7 +222,7 @@ export default function App() {
   useEffect(() => {
     const hash = window.location.hash
     if (!hash) {
-      if (!isHome) window.scrollTo(0, 0)
+      if (!isV1Home) window.scrollTo(0, 0)
       return
     }
     let tries = 0
@@ -231,14 +232,14 @@ export default function App() {
         target.scrollIntoView({ behavior: 'smooth' })
         return
       }
-      if (tries < 15) {
+      if (tries < 50) {
         tries += 1
         timer = window.setTimeout(tryScroll, 60)
       }
     }
     let timer = window.setTimeout(tryScroll, 40)
     return () => window.clearTimeout(timer)
-  }, [isHome, path])
+  }, [isV1Home, path])
 
   if (isAdmin) {
     return (

@@ -33,6 +33,20 @@ export function getPath() {
   return path === '' ? '/' : path
 }
 
+/** Старая версия сайта: /v1 и /v1/pricing. */
+export function isV1Path(path: string) {
+  return path === '/v1' || path.startsWith('/v1/')
+}
+
+/** Ссылки внутри старой версии остаются в ней: главная, её якоря и тарифы. С других страниц ничего не меняет. */
+export function siteHref(to: string): string {
+  const path = getPath()
+  if (!isV1Path(path)) return to.startsWith('#') && path !== '/' ? `/${to}` : to
+  if (to === '/') return '/v1'
+  if (to === '/pricing') return '/v1/pricing'
+  return to.startsWith('#') ? `/v1${to}` : to
+}
+
 /** In-app href for anchors (respects Vite base). */
 export function appHref(to: string): string {
   if (!to || /^(https?:|mailto:|tel:)/i.test(to)) return to

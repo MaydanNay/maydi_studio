@@ -5,9 +5,9 @@ import type { LeadContext } from '../lib/leads'
 export type V2PageType = ComponentType<{ path: string; onBookCall: (ctx?: LeadContext) => void }>
 type Kind = 'v2' | 'legal'
 
-/** Страницы нового дизайна: черновик /v2 и юридические. Код каждой группы лежит отдельным файлом. */
+/** Страницы нового дизайна: главная, тарифы и юридические. Код каждой группы лежит отдельным файлом. */
 function kindOf(path: string): Kind | null {
-  if (path === '/v2' || path === '/v2/pricing') return 'v2'
+  if (path === '/' || path === '/pricing') return 'v2'
   return isLegalPath(path) ? 'legal' : null
 }
 
