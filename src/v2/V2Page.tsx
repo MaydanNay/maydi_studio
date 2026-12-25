@@ -2,7 +2,7 @@ import '@fontsource-variable/onest'
 import '@fontsource/oswald/cyrillic-700.css'
 import '@fontsource/oswald/latin-700.css'
 import './v2.css'
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode, type RefObject } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import artBurn from '../assets/art-burn.webp'
 import artHelix from '../assets/art-helix.webp'
@@ -58,6 +58,18 @@ function A({ href, className, children }: { href: string; className?: string; ch
   )
 }
 
+/** Пропорции картинок: место занято до загрузки, иначе переходы по якорям промахиваются. */
+const ART_RATIO: Record<string, string> = {
+  [artBurn]: '1048 / 738',
+  [artHelix]: '1158 / 511',
+  [artNetwork]: '1060 / 714',
+  [artPartners]: '1200 / 725',
+}
+
+function artStyle(src: string) {
+  return { '--ratio': ART_RATIO[src] } as CSSProperties
+}
+
 function R({ children, className, delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
   return (
     <motion.div
@@ -99,7 +111,7 @@ function Head({ eyebrow, title, muted, lead, art }: { eyebrow?: string; title: s
         </p>
       ) : null}
       </div>
-      {art ? <img className="v2-art" src={art} alt="" loading="lazy" decoding="async" /> : null}
+      {art ? <img className="v2-art" style={artStyle(art)} src={art} alt="" loading="lazy" decoding="async" /> : null}
     </R>
   )
 }
@@ -110,12 +122,32 @@ function Header() {
 
   // Как в v1: на первом экране шапки нет, появляется после прокрутки.
   const [scrolled, setScrolled] = useState(false)
+  const [dark, setDark] = useState(false)
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 48)
+    const onScroll = () => {
+      setScrolled(window.scrollY > 48)
+      // Над чёрной секцией шапка тоже чёрная.
+      const people = document.getElementById('person-layers')?.getBoundingClientRect()
+      setDark(!!people && people.top <= 32 && people.bottom > 32)
+    }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setOpen(false)
+      setForWho(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
   }, [])
 
   const close = () => {
@@ -124,7 +156,7 @@ function Header() {
   }
 
   return (
-    <header className={`v2-header ${scrolled || open ? 'is-visible' : ''}`}>
+    <header className={`v2-header ${scrolled || open ? 'is-visible' : ''} ${dark ? 'is-dark' : ''}`}>
       <div className="v2-wrap v2-header__row">
         <A href="#hero" className="v2-logo">
           mimora
@@ -134,7 +166,10 @@ function Header() {
             l.children ? (
               <div key={l.href} className="v2-drop" onMouseLeave={() => setForWho(false)}>
                 <button type="button" aria-expanded={forWho} onClick={() => setForWho((v) => !v)}>
-                  {l.label} <span aria-hidden>▾</span>
+                  {l.label}
+                  <svg viewBox="0 0 10 6" width="10" height="6" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden>
+                    <path d="M1 1l4 4 4-4" />
+                  </svg>
                 </button>
                 <div className={`v2-drop__menu ${forWho ? 'is-open' : ''}`}>
                   {l.children.map((c) => (
@@ -176,7 +211,7 @@ function Header() {
           aria-label={open ? 'Закрыть меню' : 'Открыть меню'}
           onClick={() => setOpen((v) => !v)}
         >
-          {open ? '×' : '≡'}
+          <span aria-hidden />
         </button>
       </div>
     </header>
@@ -400,7 +435,7 @@ function Helixa() {
         <div className="v2-split">
           <div>
             <Head eyebrow="[ Как устроено Helixa ]" title="Не промпт в ChatGPT." muted="Свой движок." />
-            <img className="v2-art v2-art--helix" src={artHelix} alt="" loading="lazy" decoding="async" />
+            <img className="v2-art v2-art--helix" style={artStyle(artHelix)} src={artHelix} alt="" loading="lazy" decoding="async" />
           </div>
           <R className="v2-split__side" delay={0.09}>
             <p className="v2-lead">
