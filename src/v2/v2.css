@@ -472,3 +472,52 @@ html:has(.v2) .contacts-drawer__close { width: 40px; height: 40px; border: 0; bo
   .v2 .v2-pricing h1 { font-size: 40px; }
   .v2 .v2-switch button { height: 44px; padding: 0 16px; }
 }
+
+/* оферта, оплата, политика */
+.v2 .v2-legal { padding: 148px 0 112px; }
+.v2 .v2-legal h1 { margin: 0; }
+.v2 .v2-legal h1 > span { display: inline; }
+.v2 .v2-legal__docs { display: flex; flex-wrap: wrap; gap: 8px; margin: 32px 0 48px; }
+.v2 .v2-legal__docs > * { display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border-radius: 999px; background: #f1f1f0; font-size: 15px; font-weight: 500; transition: background 0.2s, color 0.2s; }
+.v2 .v2-legal__docs > a:hover { background: #e4e3e0; }
+.v2 .v2-legal__docs > [aria-current] { background: var(--ink); color: #fff; }
+.v2 .v2-legal__grid { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 720px); justify-content: space-between; gap: 64px; padding-top: 28px; border-top: 1px solid #1a1a1a; }
+.v2 .v2-legal__toc { position: sticky; top: 96px; align-self: start; max-height: calc(100svh - 128px); overflow-y: auto; }
+.v2 .v2-legal__toc ol { margin: 0; padding: 0; list-style: none; }
+.v2 .v2-legal__toc a { display: block; padding: 5px 0; font-size: 15px; line-height: 1.4; color: var(--sub); transition: color 0.2s; }
+.v2 .v2-legal__toc a:hover { color: var(--red); }
+.v2 .v2-legal__text { overflow-wrap: break-word; }
+.v2 .v2-legal__text > p { margin-bottom: 14px; font-size: 17px; line-height: 1.6; color: #333; }
+.v2 .v2-legal__text > p.v2-eyebrow { margin-bottom: 20px; font-size: 14px; color: var(--sub); }
+.v2 .v2-legal__text h2 { margin: 56px 0 16px; padding-top: 24px; border-top: 1px solid var(--line); font-size: clamp(24px, 2.4vw, 32px); line-height: 1.15; scroll-margin-top: 84px; }
+.v2 .v2-legal__text h3 { margin: 32px 0 10px; scroll-margin-top: 84px; }
+.v2 .v2-legal__text :is(p, li, dd) a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.v2 .v2-legal__text :is(p, li, dd) a:hover { color: var(--red); }
+.v2 .v2-legal__text > :is(ul:not(.v2-paycards), ol) { margin: 0 0 18px; padding-left: 20px; font-size: 17px; line-height: 1.55; color: #333; }
+.v2 .v2-legal__text > ul:not(.v2-paycards) { list-style: disc; }
+.v2 .v2-legal__text > ol { list-style: decimal; }
+.v2 .v2-legal__text > :is(ul, ol) li + li { margin-top: 8px; }
+.v2 .v2-legal__text li::marker { color: var(--muted); }
+.v2 .v2-legal__text > p.v2-legal__status { padding: 16px 20px; border-left: 2px solid var(--red); background: var(--soft); color: var(--ink); }
+.v2 .v2-paycards { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px !important; }
+.v2 .v2-legal__text > .v2-paycards li { display: flex; align-items: center; margin: 0; height: 64px; padding: 0 18px; border: 1px solid var(--line); border-radius: 12px; }
+.v2 .v2-paycards a { font-size: 15px; font-weight: 500; }
+.v2 .v2-req { margin: 0 0 24px; border-top: 1px solid var(--line); font-size: 16px; }
+.v2 .v2-req > div { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.v2 .v2-req dt { color: var(--sub); }
+.v2 .v2-req dd { margin: 0; font-weight: 500; }
+.v2 .v2-legal__text table { width: 100%; margin-bottom: 18px; border-collapse: collapse; font-size: 16px; }
+.v2 .v2-legal__text :is(th, td) { padding: 12px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.v2 .v2-legal__text :is(th, td):last-child { width: 30%; padding-left: 20px; }
+.v2 .v2-legal__text th { font-size: 14px; font-weight: 400; color: var(--sub); }
+.v2 .v2-legal__text td:last-child { font-weight: 500; }
+.v2 .v2-legal__text pre { margin: 0; padding: 20px; border-radius: 12px; background: var(--soft); font-family: var(--font); font-size: 15px; line-height: 1.6; white-space: pre-wrap; }
+@media (max-width: 900px) {
+  .v2 .v2-legal { padding: 108px 0 72px; }
+  .v2 .v2-legal__docs { margin: 24px 0 32px; }
+  .v2 .v2-legal__grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .v2 .v2-legal__toc { display: none; }
+  .v2 .v2-legal__text > p, .v2 .v2-legal__text > :is(ul:not(.v2-paycards), ol) { font-size: 16px; }
+  .v2 .v2-legal__text h2 { margin-top: 40px; }
+  .v2 .v2-req > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}

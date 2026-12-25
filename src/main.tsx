@@ -23,5 +23,5 @@ function mount() {
   }
 }
 
-if (isV2Path(getPath())) void preloadV2Page().then(mount)
+if (isV2Path(getPath())) void preloadV2Page(getPath()).then(mount)
 else mount()

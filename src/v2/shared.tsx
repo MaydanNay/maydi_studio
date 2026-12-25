@@ -1,3 +1,5 @@
+import '@fontsource-variable/onest'
+import './v2.css'
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import butterflyFooter from '../assets/butterfly_footer.webp'
@@ -17,8 +19,13 @@ export function scrollMode(): ScrollBehavior {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
 }
 
-/** Ссылки внутри /v2: якоря ведут на главную /v2, тарифы на новую страницу. */
+/** Внутри черновика /v2 ссылки остаются в /v2; с публичных страниц (оферта и др.) ведут на обычный сайт. */
 function v2Href(href: string) {
+  if (!getPath().startsWith('/v2')) {
+    if (href === '#hero') return '/'
+    if (href === '#validation') return '/why-it-works'
+    return href.startsWith('#') ? `/${href}` : href
+  }
   if (href === '/pricing') return '/v2/pricing'
   return href.startsWith('#') && getPath() !== '/v2' ? `/v2${href}` : href
 }
@@ -224,9 +231,9 @@ const footerSections: { title: string; links: { href: string; label: string }[] 
   {
     title: 'Документы',
     links: [
-      { href: 'https://mimora.io/terms', label: 'Публичная оферта' },
-      { href: 'https://mimora.io/privacy', label: 'Конфиденциальность' },
-      { href: 'https://mimora.io/payment', label: 'Оплата и возврат' },
+      { href: '/terms', label: 'Публичная оферта' },
+      { href: '/privacy', label: 'Конфиденциальность' },
+      { href: '/payment', label: 'Оплата и возврат' },
       { href: 'https://support.mimora.io/', label: 'Справка' },
     ],
   },
