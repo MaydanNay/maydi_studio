@@ -169,7 +169,7 @@ html:has(.v2) body { background: #f2f2f2; }
 .v2 :is(#audience-map, #comparison) header p { margin-left: 0; font-family: var(--font); font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--sub); }
 .v2 :is(#audience-map, #comparison) header h2 { font-size: clamp(28px, 3.4vw, 46px); font-weight: 500; line-height: 1.06; letter-spacing: -0.03em; text-transform: none; }
 .v2 :is(#audience-map, #comparison) { --font-sans: var(--font); --font-jetbrains: var(--font); font-family: var(--font); }
-.v2 :is(#audience-map, #comparison) header p:first-child { margin-bottom: 14px; font-size: 14px; }
+.v2 :is(#audience-map, #comparison) header > p:first-child { margin-bottom: 14px; font-size: 14px; }
 .v2 :is(#audience-map, #comparison) header h2 ~ :is(p, div) { margin-top: 16px; }
 .v2 :is(#audience-map, #comparison) header h2 ~ p, .v2 :is(#audience-map, #comparison) header h2 ~ div p { max-width: 40rem; font-size: 17px; line-height: 1.5; color: #4a4a4a; }
 .v2 #audience-map h2 span + span { color: var(--muted); }
