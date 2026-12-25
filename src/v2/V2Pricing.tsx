@@ -45,7 +45,7 @@ function Plan({ row, billing, onSelect }: { row: PartnerPlanRow; billing: Billin
           <div key={f.key}>
             <dt>{f.label}</dt>
             <dd>{f.value}</dd>
-            {row.audience === 'people' && f.key === 'ads100' ? <dd className="v2-plan__hint">Тест рекламы идёт отдельно, на 100 людей</dd> : null}
+            {f.key === 'ads100' && typeof row.ads100 === 'number' ? <dd className="v2-plan__hint">Тест рекламы идёт отдельно, на 100 людей</dd> : null}
           </div>
         ))}
       </dl>
