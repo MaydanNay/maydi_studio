@@ -364,7 +364,8 @@ function Layers() {
 
   return (
     <section id="person-layers" className="v2-section v2-people">
-      {/* Видео со страницы входа в Labs */}
+      {/* Сначала человек крупно (видео со страницы входа в Labs), слои — ниже на чистом фоне */}
+      <div className="v2-people__stage">
       <video ref={videoRef} className="v2-people__video" src={peopleSrc} poster={peoplePoster} muted loop playsInline preload="none" aria-hidden />
       <div className="v2-people__shade" aria-hidden />
       <div className="v2-wrap">
@@ -374,6 +375,9 @@ function Layers() {
           muted="AI-людьми."
           lead="У каждого AI-человека mimora — своя личность, своя жизнь, свои данные"
         />
+      </div>
+      </div>
+      <div className="v2-wrap">
         <div className="v2-row v2-row--3 v2-row--grid">
           {layers.map((layer, i) => (
             <R key={layer.num} className="v2-cell" delay={(i % 3) * 0.09}>
