@@ -192,6 +192,14 @@ function Hero({ onBookCall }: { onBookCall: () => void }) {
       <div ref={stageRef} className="v2-butterfly">
         <HeroVideoReveal revealed videoRef={videoRef} className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center" />
         <span className="v2-butterfly__label">AI-люди</span>
+        <motion.p
+          className="v2-butterfly__line"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1.2, delay: 1.3 }}
+        >
+          <span>Реакция аудитории</span> <span>до запуска</span>
+        </motion.p>
         <div className="v2-butterfly__word" aria-hidden>
           <LetterReveal text="mimora" className="flex w-full items-end justify-between" delay={0.35} />
         </div>
