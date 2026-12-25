@@ -210,6 +210,11 @@ html:has(.v2) body { background: #f3f2ef; }
 .v2 #audience-map [class*='shadow-'] { border-radius: 12px; border-color: transparent; background: #fff; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12); }
 .v2 #audience-map [class*='bg-[#111111]'][class*='grid-cols-3'] { background: var(--line); }
 .v2 #audience-map [class*='tracking-']:not(h2) { letter-spacing: 0; }
+.v2-country__edge { fill: #fff; stroke: #d9411f; stroke-width: 1.6; stroke-linejoin: round; }
+.v2-country__ring { fill: none; stroke: #d9411f; stroke-linecap: round; animation: v2-country-in 0.5s ease-out backwards; }
+.v2-country ~ g circle[fill='none'] { stroke: #d9411f; stroke-width: 2; }
+@keyframes v2-country-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .v2-country__ring { animation: none; } }
 .v2 #audience-map > .relative > div:last-child p { max-width: none; padding: 0; text-align: left; }
 .v2 #comparison [class*='overflow-x-auto'] { border: 0; border-top: 1px solid #1a1a1a; background: #fff; }
 .v2 #comparison table { font-family: var(--font); font-size: 15px; }
