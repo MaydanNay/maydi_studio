@@ -31,7 +31,7 @@ function Plan({ row, billing, onSelect }: { row: PartnerPlanRow; billing: Billin
     },
     { key: 'ads100', value: planText(row.ads100), label: ads100Label(row.ads100) },
     { key: 'maxPeople', value: planText(row.maxPeople), label: T.card.maxPeople },
-    // Подпись здесь слева, поэтому «CRM» это подпись, а не значение, как на /pricing.
+    // Подпись здесь слева, поэтому «CRM» это подпись, а не значение, как на /v1/pricing.
     ...(row.teamSeats
       ? [
           { key: 'crm', value: T.card.crm.label, label: T.card.crm.value },
@@ -67,7 +67,7 @@ function Plan({ row, billing, onSelect }: { row: PartnerPlanRow; billing: Billin
   )
 }
 
-/** Тарифы в стиле /v2. Цены, пакеты и тексты общие с /pricing. */
+/** Тарифы. Цены, пакеты и тексты общие с /v1/pricing. */
 export function V2Pricing({ onBookCall }: { onBookCall: (ctx?: LeadContext) => void }) {
   const [audience, setAudience] = useState<Audience>('people')
   const [billing, setBilling] = useState<Billing>('month')

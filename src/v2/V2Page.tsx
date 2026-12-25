@@ -409,12 +409,12 @@ function Faq() {
 
 type PageProps = { onBookCall: (ctx?: LeadContext) => void }
 
-/** Страницы нового дизайна: главная /v2 и тарифы /v2/pricing. */
+/** Страницы нового дизайна: главная / и тарифы /pricing. */
 export function V2Page({ path, onBookCall }: PageProps & { path: string }) {
-  return path === '/v2/pricing' ? <V2Pricing onBookCall={onBookCall} /> : <V2Home onBookCall={onBookCall} />
+  return path === '/pricing' ? <V2Pricing onBookCall={onBookCall} /> : <V2Home onBookCall={onBookCall} />
 }
 
-/** Второй вариант дизайна главной (/v2). Тексты те же, что на `/`. */
+/** Главная. Прежний дизайн лежит на /v1, тексты общие. */
 function V2Home({ onBookCall }: PageProps) {
   const book = () => onBookCall({ source: 'booking' })
   return (

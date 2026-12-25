@@ -60,7 +60,7 @@ const HERO_TOP_HIDE_PX = 48
  */
 export function AudienceModeSwitchFixed() {
   const path = usePath()
-  const isHome = path === '/'
+  const isHome = path === '/v1'
   const [hideOnHeroTop, setHideOnHeroTop] = useState(isHome)
 
   useEffect(() => {

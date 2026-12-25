@@ -19,15 +19,10 @@ export function scrollMode(): ScrollBehavior {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
 }
 
-/** Внутри черновика /v2 ссылки остаются в /v2; с публичных страниц (оферта и др.) ведут на обычный сайт. */
+/** Якоря секций есть только на главной: с других страниц ведём на неё. */
 function v2Href(href: string) {
-  if (!getPath().startsWith('/v2')) {
-    if (href === '#hero') return '/'
-    if (href === '#validation') return '/why-it-works'
-    return href.startsWith('#') ? `/${href}` : href
-  }
-  if (href === '/pricing') return '/v2/pricing'
-  return href.startsWith('#') && getPath() !== '/v2' ? `/v2${href}` : href
+  if (!href.startsWith('#') || getPath() === '/') return href
+  return href === '#hero' ? '/' : `/${href}`
 }
 
 function linkHref(href: string) {
@@ -35,7 +30,7 @@ function linkHref(href: string) {
   return target.startsWith('#') ? target : appHref(target)
 }
 
-/** Переход по ссылке без перезагрузки; якоря прокручиваются внутри /v2. */
+/** Переход по ссылке без перезагрузки; якоря на главной прокручиваются. */
 export function go(e: MouseEvent<HTMLAnchorElement>, href: string) {
   if (/^https?:/.test(href) || e.metaKey || e.ctrlKey || e.shiftKey) return
   e.preventDefault()
@@ -109,7 +104,7 @@ export function Header() {
   const [forWho, setForWho] = useState(false)
 
   // На главной первый экран без шапки, она появляется после прокрутки; на остальных видна сразу.
-  const solid = getPath() !== '/v2'
+  const solid = getPath() !== '/'
   const [scrolled, setScrolled] = useState(false)
   const [dark, setDark] = useState(false)
 

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { ChevronDown, Menu, X } from 'lucide-react'
 import { SiteLink } from './SiteLink'
 import { partnersRu } from '../i18n/partners.ru'
-import { navigate, usePath, appHref } from '../lib/nav'
+import { navigate, usePath, appHref, siteHref } from '../lib/nav'
 
 const LOGIN_URL = 'https://labs.mimora.io'
 
@@ -36,11 +36,11 @@ const navBtnClass =
 function SiteLogo({ label, onNavigate }: { label: string; onNavigate?: () => void }) {
   return (
     <a
-      href={appHref('/')}
+      href={appHref(siteHref('/'))}
       onClick={(e) => {
         e.preventDefault()
         onNavigate?.()
-        navigate('/')
+        navigate(siteHref('/'))
       }}
       className="site-header__logo pointer-events-auto absolute left-1/2 top-1/2 inline-flex -translate-x-1/2 -translate-y-1/2 items-center font-[family-name:var(--font-brand)] text-sm font-semibold leading-none tracking-[-0.03em] text-white transition-opacity duration-300 sm:text-base"
       aria-label="mimora"
@@ -145,8 +145,7 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [pastHero, setPastHero] = useState(false)
   const [open, setOpen] = useState(false)
-  const isHome = path === '/'
-  const isHeroPage = isHome
+  const isHeroPage = path === '/v1'
   /** CRO: на целевых лендингах — только лого + Labs, без полной навигации хаба. */
   const isLanding = path === '/roast' || path === '/creatives' || path === '/custdev'
   const navLinks = isLanding ? [] : links
@@ -174,17 +173,13 @@ export function Navbar() {
 
   const showNav = scrolled || open || !isHeroPage || isLanding
 
-  const hrefFor = (href: string) => {
-    if (href.startsWith('#') && !isHome) return appHref(`/${href}`)
-    return appHref(href)
-  }
+  const hrefFor = (href: string) => appHref(siteHref(href))
 
   const onNavClick = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
     if (href.startsWith('http')) return
     event.preventDefault()
     setOpen(false)
-    if (href.startsWith('#')) navigate(isHome ? href : `/${href}`)
-    else navigate(href)
+    navigate(siteHref(href))
   }
 
   return (

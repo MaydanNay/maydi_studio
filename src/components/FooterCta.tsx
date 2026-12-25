@@ -4,7 +4,7 @@ import { ContactsHover } from './ContactsHover'
 import { SiteLink } from './SiteLink'
 import { Brandify } from './Brand'
 import { partnersRu } from '../i18n/partners.ru'
-import { navigate, appHref } from '../lib/nav'
+import { navigate, appHref, siteHref } from '../lib/nav'
 import { track } from '../lib/analytics'
 import { MediaReveal, Reveal, motionViewport, staggerContainer, staggerItem } from './MotionText'
 
@@ -23,14 +23,14 @@ function FooterLink({
 }) {
   return (
     <SiteLink
-      href={appHref(href)}
+      href={appHref(siteHref(href))}
       hit="default"
       label={`${label}${external ? ' ↗' : ''}`}
       {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
       onClick={(e) => {
         if (external || href.startsWith('http')) return
         e.preventDefault()
-        navigate(href)
+        navigate(siteHref(href))
       }}
       className="font-sans text-[12px] font-medium uppercase tracking-[0.06em] text-[#111111] md:text-[13px]"
     />

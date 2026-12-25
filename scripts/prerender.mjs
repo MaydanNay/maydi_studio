@@ -15,22 +15,21 @@ const ROUTES = [
     title: 'mimora — тестирование офферов, рекламы и сайтов на AI-аудитории',
     description:
       'Synthetic Audience Intelligence: тестируйте офферы, рекламу, сайты и цены на AI-аудитории до запуска. Проверяйте 200–300 гипотез вместо 20–30.',
+    chunk: 'src/v2/V2Page.tsx',
   },
   {
-    path: '/v2',
+    path: '/v1',
     title: 'mimora — тестирование офферов, рекламы и сайтов на AI-аудитории',
     description:
       'Synthetic Audience Intelligence: тестируйте офферы, рекламу, сайты и цены на AI-аудитории до запуска. Проверяйте 200–300 гипотез вместо 20–30.',
     noindex: true,
-    chunk: 'src/v2/V2Page.tsx',
   },
   {
-    path: '/v2/pricing',
+    path: '/v1/pricing',
     title: 'Тарифы mimora — тесты на AI-аудитории',
     description:
       'Тарифы mimora: кредиты, тесты рекламы и креативов на AI-аудитории, пакеты для фрилансеров и агентств. Цены в тенге.',
     noindex: true,
-    chunk: 'src/v2/V2Page.tsx',
   },
   {
     path: '/terms',
@@ -58,6 +57,7 @@ const ROUTES = [
     title: 'Тарифы mimora — тесты на AI-аудитории',
     description:
       'Тарифы mimora: кредиты, тесты рекламы и креативов на AI-аудитории, пакеты для фрилансеров и агентств. Цены в тенге.',
+    chunk: 'src/v2/V2Page.tsx',
   },
   {
     path: '/for-agents',
@@ -186,6 +186,25 @@ function agentWebPageJsonLd(route) {
   }
 }
 
+/** Новый дизайн жил на /v2, пока был черновиком: старые ссылки ведут на постоянные адреса. */
+const MOVED = { '/v2': '/', '/v2/pricing': '/pricing' }
+
+function movedPage(to) {
+  return `<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>mimora</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="${ORIGIN}${to}" />
+    <script>location.replace('${to}' + location.search + location.hash)</script>
+    <noscript><meta http-equiv="refresh" content="0; url=${to}" /></noscript>
+  </head>
+  <body><a href="${to}">mimora.io</a></body>
+</html>
+`
+}
+
 function applyRouteMeta(template, route) {
   const url = `${ORIGIN}${route.path}`
   const title = escapeAttr(route.title)
@@ -214,7 +233,7 @@ function applyRouteMeta(template, route) {
       `<link rel="canonical" href="${url}" />`,
     )
 
-  // Черновой вариант дизайна не должен попадать в поиск.
+  // Старая версия сайта (/v1) не должна дублировать главную в поиске.
   if (route.noindex) {
     html = html.replace('<meta charset="UTF-8" />', '<meta charset="UTF-8" />\n    <meta name="robots" content="noindex, nofollow" />')
   }
@@ -255,6 +274,13 @@ async function main() {
     fs.mkdirSync(path.dirname(outPath), { recursive: true })
     fs.writeFileSync(outPath, finalHtml, 'utf-8')
     console.log(`[prerender] ${route.path} -> ${path.relative(distDir, outPath)} (${finalHtml.length} bytes)`)
+  }
+
+  for (const [from, to] of Object.entries(MOVED)) {
+    const outPath = path.join(distDir, from.slice(1), 'index.html')
+    fs.mkdirSync(path.dirname(outPath), { recursive: true })
+    fs.writeFileSync(outPath, movedPage(to), 'utf-8')
+    console.log(`[prerender] ${from} => ${to}`)
   }
 
   fs.rmSync(ssrDir, { recursive: true, force: true })
