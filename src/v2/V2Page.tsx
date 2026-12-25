@@ -467,6 +467,9 @@ function Helixa() {
   )
 }
 
+/** На /v2 герои — AI-люди, а не агенты; общие тексты v1 не меняем. */
+const toPeople = (text: string) => text.replace('Наши агенты', 'Наши AI-люди').replace('Агенты', 'AI-люди')
+
 function Behavior() {
   return (
     <section id="behavior" className="v2-section">
@@ -476,14 +479,14 @@ function Behavior() {
           title="Один AI даёт мнение."
           muted="mimora — поведение."
           art={artNetwork}
-          lead="У каждого агента — своя биография. Благодаря этому реакции, мнения и решения на то, что вы им показываете, разные."
+          lead="У каждого AI-человека — своя биография. Благодаря этому реакции, мнения и решения на то, что вы им показываете, разные."
         />
         <div className="v2-row v2-row--3">
           {cards.map((card, i) => (
             <R key={card.num} className="v2-cell" delay={i * 0.09}>
               <p className="v2-index">{card.num}</p>
-              <h3>{card.title}</h3>
-              <p>{card.body}</p>
+              <h3>{toPeople(card.title)}</h3>
+              <p>{toPeople(card.body)}</p>
             </R>
           ))}
         </div>
