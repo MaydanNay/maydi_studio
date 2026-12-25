@@ -77,11 +77,6 @@ def partners():
     save('partners', size, dots, (dots[:, 0] > size[0] / 2).astype(int))
 
 
-def crowd():
-    size, dots = find_dots('crowd', background=(243, 242, 239), crop=(950, 370))
-    save('crowd', size, dots, np.zeros(len(dots), int))
-
-
 def network():
     size, dots = find_dots('art-network')
     thin = dots[:, 2] < 2.6
@@ -145,5 +140,4 @@ def network():
 if __name__ == '__main__':
     burn()
     partners()
-    crowd()
     network()

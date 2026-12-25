@@ -3,9 +3,10 @@ import artBurn from '../assets/art-burn.webp'
 import artHelix from '../assets/art-helix.webp'
 import artNetwork from '../assets/art-network.webp'
 import artPartners from '../assets/art-partners.webp'
-import crowd from '../assets/crowd.webp'
+import crowd from '../assets/crowd-walk.webp'
 import { useScene } from './dots'
-import { SCENES, crowdScene } from './scenes'
+import { SCENES } from './scenes'
+import { crowdScene } from './walkers'
 
 /** Пропорции картинок: место занято до загрузки, иначе переходы по якорям промахиваются. */
 const ART_RATIO: Record<string, string> = {

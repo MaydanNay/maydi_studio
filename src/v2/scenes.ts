@@ -3,11 +3,10 @@ import artHelix from '../assets/art-helix.webp'
 import artNetwork from '../assets/art-network.webp'
 import artPartners from '../assets/art-partners.webp'
 import burnDots from '../assets/dots/burn.bin?url'
-import crowdDots from '../assets/dots/crowd.bin?url'
 import networkDots from '../assets/dots/network.bin?url'
 import links from '../assets/dots/network-links.json'
 import partnersDots from '../assets/dots/partners.bin?url'
-import { circle, clamp, css, layers, loadDots, mix, seeded, smooth, type Dot, type RGB, type Scene } from './dots'
+import { circle, clamp, css, layers, loadDots, mix, seeded, smooth, type RGB, type Scene } from './dots'
 
 const RED: RGB = [217, 65, 31]
 const wave = (v: number) => (1 + Math.sin(v)) / 2
@@ -128,50 +127,6 @@ async function partners(): Promise<Scene> {
   }
 }
 
-/** Аудитория: толпа проявляется волной слева направо, потом едва мерцает. */
-async function crowd(): Promise<Scene> {
-  const { w, h, colors, dots } = await loadDots(crowdDots)
-  const names = colors.map(css)
-  const paint = layers(names)
-  const REVEAL = 2600
-  const late = (d: Dot) => (d.x / w) * 1500 + d.a * 450
-  // Мерцает каждая шестая точка, остальные рисуем один раз и держим готовым слоем.
-  const moving = dots.filter((d) => d.b < 0.17)
-  const still = dots.filter((d) => d.b >= 0.17)
-  let layer: HTMLCanvasElement | null = null
-  return {
-    w,
-    h,
-    reveal: REVEAL,
-    fps: 30,
-    draw: (ctx, t) => {
-      if (t < REVEAL) {
-        for (const d of dots) {
-          const p = smooth((t - late(d)) / 650)
-          paint.add(d.color, d.x - (1 - p) * 26, d.y, d.r * p)
-        }
-        paint.paint(ctx)
-        return
-      }
-      const { width, height } = ctx.canvas
-      if (!layer || layer.width !== width) {
-        layer = document.createElement('canvas')
-        layer.width = width
-        layer.height = height
-        const own = layer.getContext('2d')
-        if (!own) return
-        own.setTransform(ctx.getTransform())
-        for (const d of still) paint.add(d.color, d.x, d.y, d.r)
-        paint.paint(own)
-      }
-      ctx.drawImage(layer, 0, 0, w, (height * w) / width)
-      const on = smooth((t - REVEAL) / 1200)
-      for (const d of moving) paint.add(d.color, d.x, d.y, d.r * (1 - 0.75 * on * wave(t / 900 - d.x / 130 + d.a * 5) ** 2))
-      paint.paint(ctx)
-    },
-  }
-}
-
 /** Движок Helixa: спираль вращается. Размеры сняты с картинки, начинаем с той же позы. */
 function helix(): Scene {
   const W = 1158
@@ -239,8 +194,6 @@ function helix(): Scene {
     },
   }
 }
-
-export const crowdScene = crowd
 
 export const SCENES: Record<string, () => Scene | Promise<Scene>> = {
   [artBurn]: burn,
