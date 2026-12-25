@@ -38,6 +38,7 @@ import { custdevLandingRu } from './i18n/custdev.ru'
 import { objectionsLandingRu } from './i18n/objections.ru'
 import { whyItWorksRu } from './i18n/whyItWorks.ru'
 import { navigate, usePath } from './lib/nav'
+import { LEGAL_PAGES, isLegalPath } from './legal/pages'
 import { getV2Page, isV2Path } from './v2/route'
 
 const AdminPanel = lazy(() =>
@@ -91,7 +92,9 @@ export default function App() {
 
   // canonical, title, description и og:url по текущему маршруту.
   useEffect(() => {
-    const metaByPath: { title: string; description: string } = isCreatives
+    const metaByPath: { title: string; description: string } = isLegalPath(path)
+      ? { title: `${LEGAL_PAGES[path].label} — mimora`, description: LEGAL_PAGES[path].description }
+      : isCreatives
       ? {
           title: creativesLandingRu.meta.title,
           description: creativesLandingRu.meta.description,
@@ -198,7 +201,7 @@ export default function App() {
     setMeta('name', 'description', metaByPath.description)
     setMeta('property', 'og:title', metaByPath.title)
     setMeta('property', 'og:description', metaByPath.description)
-    setMeta('name', 'robots', path === '/admin' || isV2Path(path) ? 'noindex, nofollow' : 'index, follow')
+    setMeta('name', 'robots', path === '/admin' || path.startsWith('/v2') ? 'noindex, nofollow' : 'index, follow')
   }, [
     path,
     isCreatives,
@@ -253,7 +256,7 @@ export default function App() {
   }
 
   if (isV2) {
-    const V2Page = getV2Page()
+    const V2Page = getV2Page(path)
     return (
       <>
         <Suspense fallback={null}>

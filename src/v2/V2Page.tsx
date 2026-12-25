@@ -1,5 +1,3 @@
-import '@fontsource-variable/onest'
-import './v2.css'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import artBurn from '../assets/art-burn.webp'
