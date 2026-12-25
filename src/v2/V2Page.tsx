@@ -313,8 +313,12 @@ function Solution() {
               type="button"
               role="tab"
               aria-selected={tab.id === t.id}
-              onClick={() => {
+              onClick={(e) => {
                 setActive(t.id)
+                // На телефоне вкладки листаются: выбранную ставим по центру.
+                const tab = e.currentTarget
+                const row = tab.parentElement
+                row?.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2, behavior: 'smooth' })
                 track('solution_tab_selected', { tab_id: t.id })
               }}
             >
@@ -422,7 +426,7 @@ function Layers() {
       </div>
       </div>
       <div className="v2-wrap">
-        <div className="v2-row v2-row--3 v2-row--grid">
+        <div className="v2-row v2-row--3 v2-row--grid v2-swipe">
           {layers.map((layer, i) => (
             <R key={layer.num} className="v2-cell" delay={(i % 3) * 0.09}>
               <p className="v2-index">{layer.num}</p>
