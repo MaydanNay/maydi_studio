@@ -38,6 +38,7 @@ import { custdevLandingRu } from './i18n/custdev.ru'
 import { objectionsLandingRu } from './i18n/objections.ru'
 import { whyItWorksRu } from './i18n/whyItWorks.ru'
 import { navigate, usePath } from './lib/nav'
+import { V2Page } from './v2/V2Page'
 
 const AdminPanel = lazy(() =>
   import('./components/admin/AdminPanel').then((m) => ({ default: m.AdminPanel })),
@@ -50,6 +51,7 @@ function isRetiredPublicPath(path: string) {
 export default function App() {
   const path = usePath()
   const isHome = path === '/'
+  const isV2 = path === '/v2'
   const isForAgents = path === '/for-agents'
   const isPricing = path === '/pricing'
   const isAdmin = path === '/admin'
@@ -196,7 +198,7 @@ export default function App() {
     setMeta('name', 'description', metaByPath.description)
     setMeta('property', 'og:title', metaByPath.title)
     setMeta('property', 'og:description', metaByPath.description)
-    setMeta('name', 'robots', path === '/admin' ? 'noindex, nofollow' : 'index, follow')
+    setMeta('name', 'robots', path === '/admin' || path === '/v2' ? 'noindex, nofollow' : 'index, follow')
   }, [
     path,
     isCreatives,
@@ -248,6 +250,17 @@ export default function App() {
 
   if (isRetiredPublicPath(path)) {
     return <SiteCursor />
+  }
+
+  if (isV2) {
+    return (
+      <>
+        <V2Page onBookCall={openModal} />
+        <div className="v2-modal">
+          <LeadModal open={modalOpen} onClose={closeModal} context={leadContext} />
+        </div>
+      </>
+    )
   }
 
   return (

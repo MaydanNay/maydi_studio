@@ -4,7 +4,7 @@ import { FadeUp, LineReveal, motionViewport, staggerContainer, staggerItem } fro
 import { motion } from 'framer-motion'
 import { track } from '../lib/analytics'
 
-const cards = [
+export const cards = [
   {
     num: '01',
     title: 'Агенты видят друг друга',

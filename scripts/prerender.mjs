@@ -17,6 +17,13 @@ const ROUTES = [
       'Synthetic Audience Intelligence: тестируйте офферы, рекламу, сайты и цены на AI-аудитории до запуска. Проверяйте 100–200 гипотез вместо 20–30.',
   },
   {
+    path: '/v2',
+    title: 'mimora — тестирование офферов, рекламы и сайтов на AI-аудитории',
+    description:
+      'Synthetic Audience Intelligence: тестируйте офферы, рекламу, сайты и цены на AI-аудитории до запуска. Проверяйте 100–200 гипотез вместо 20–30.',
+    noindex: true,
+  },
+  {
     path: '/pricing',
     title: 'Тарифы mimora — тесты на AI-аудитории',
     description:
@@ -156,6 +163,11 @@ function applyRouteMeta(template, route) {
       /<link\s+rel="canonical"\s+href="[^"]*"\s*\/>/,
       `<link rel="canonical" href="${url}" />`,
     )
+
+  // Черновой вариант дизайна не должен попадать в поиск.
+  if (route.noindex) {
+    html = html.replace('<meta charset="UTF-8" />', '<meta charset="UTF-8" />\n    <meta name="robots" content="noindex, nofollow" />')
+  }
 
   // GEO: не тащить home FAQ/Software JSON-LD на /for-agents
   if (route.path === '/for-agents') {

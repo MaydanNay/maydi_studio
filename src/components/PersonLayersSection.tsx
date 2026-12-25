@@ -2,7 +2,7 @@ import { FadeUp, LineReveal, motionViewport, staggerContainer, staggerItem } fro
 import { motion } from 'framer-motion'
 import { Brandify } from './Brand'
 
-const layers = [
+export const layers = [
   {
     num: '01',
     title: 'Демография',

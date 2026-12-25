@@ -2,7 +2,7 @@ import { FadeUp, LineReveal } from './MotionText'
 import { track } from '../lib/analytics'
 import { appHref, navigate } from '../lib/nav'
 
-const tags = [
+export const tags = [
   '+100к опросов',
   '+50к решений',
   'Открытые данные',
