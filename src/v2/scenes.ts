@@ -1,0 +1,250 @@
+import artBurn from '../assets/art-burn.webp'
+import artHelix from '../assets/art-helix.webp'
+import artNetwork from '../assets/art-network.webp'
+import artPartners from '../assets/art-partners.webp'
+import burnDots from '../assets/dots/burn.bin?url'
+import crowdDots from '../assets/dots/crowd.bin?url'
+import networkDots from '../assets/dots/network.bin?url'
+import links from '../assets/dots/network-links.json'
+import partnersDots from '../assets/dots/partners.bin?url'
+import { circle, clamp, css, layers, loadDots, mix, seeded, smooth, type Dot, type RGB, type Scene } from './dots'
+
+const RED: RGB = [217, 65, 31]
+const wave = (v: number) => (1 + Math.sin(v)) / 2
+
+/** Бюджет сгорает: красные точки отрываются от квадрата и улетают. */
+async function burn(): Promise<Scene> {
+  const { w, h, colors, dots } = await loadDots(burnDots)
+  const paint = layers(colors.map(css))
+  const cloud = dots.map((d) => {
+    const x = d.x - 215
+    const y = d.y - 470
+    const far = Math.hypot(x, y) || 1
+    const length = 70 + d.a * 90
+    return { dx: ((x / far) * 0.75 + 0.35) * length, dy: ((y / far) * 0.75 - 0.2) * length, from: 0.1 + d.b * 0.8, turn: 9000 + d.a * 7000 }
+  })
+  return {
+    w,
+    h,
+    draw: (ctx, t) => {
+      const on = smooth(t / 1000)
+      dots.forEach((d, i) => {
+        if (d.group === 0) return paint.add(d.color, d.x, d.y, d.r)
+        if (d.group === 2) return paint.add(d.color, d.x, d.y, d.r * (1 - 0.45 * on * wave(t / 700 - d.x / 45 + d.a * 2)))
+        const c = cloud[i]
+        const p = (c.from + t / c.turn) % 1
+        const x = d.x + c.dx * (p - c.from)
+        const y = d.y + c.dy * (p - c.from)
+        const alive = Math.min(smooth(p / 0.1), smooth((1 - p) / 0.22), smooth((w - 6 - x) / 40), smooth((y - 6) / 40))
+        paint.add(d.color, x, y, d.r * (1 - on + on * alive * 1.15))
+      })
+      paint.paint(ctx)
+    },
+  }
+}
+
+/** Поведение: по связям бегут точки, люди по очереди загораются. */
+async function network(): Promise<Scene> {
+  const { w, h, colors, dots } = await loadDots(networkDots)
+  const STEPS = 6
+  const NEXT = 1300
+  const LIT = 3600
+  const paint = layers(Array.from({ length: STEPS }, (_, s) => colors.map((c) => css(mix(c, RED, s / (STEPS - 1))))).flat())
+  const people = new Map<number, { top: number; bottom: number }>()
+  for (const d of dots) {
+    if (d.group >= 100) continue
+    const man = people.get(d.group) ?? { top: d.y, bottom: d.y }
+    people.set(d.group, { top: Math.min(man.top, d.y), bottom: Math.max(man.bottom, d.y) })
+  }
+  const count = people.size
+  // Загораются вразброс, а не подряд.
+  const rnd = seeded(7)
+  const order = Array.from({ length: count }, (_, i) => ({ i, at: rnd() })).sort((a, b) => a.at - b.at)
+  const place = new Map(order.map((o, n) => [o.i, n]))
+  const cycle = count * NEXT
+  return {
+    w,
+    h,
+    draw: (ctx, t) => {
+      for (const red of [0, 1]) {
+        ctx.fillStyle = red ? 'rgb(240 172 154)' : 'rgb(150 150 150)'
+        ctx.beginPath()
+        for (const [ax, ay, bx, by, n, isRed] of links) {
+          if (isRed !== red) continue
+          const step = Math.hypot(bx - ax, by - ay) / (n - 1)
+          const shift = ((t * 0.014) / step + 0.5) % 1
+          for (let i = 0; i < n; i++) {
+            const at = i + shift
+            const k = (at - 0.5) / (n - 1)
+            circle(ctx, ax + (bx - ax) * k, ay + (by - ay) * k, 2.2 * Math.min(1, at * 2, (n - at) * 2))
+          }
+        }
+        ctx.fill()
+      }
+      for (const d of dots) {
+        let step = 0
+        const man = people.get(d.group)
+        if (man) {
+          // Цвет поднимается снизу вверх.
+          const late = ((man.bottom - d.y) / (man.bottom - man.top)) * 700
+          const passed = (t - 600 - place.get(d.group)! * NEXT - late + cycle * 2) % cycle
+          if (t > 600 + place.get(d.group)! * NEXT + late) {
+            step = Math.round(Math.min(smooth(passed / 500), smooth((LIT - passed) / 900)) * (STEPS - 1))
+          }
+        }
+        paint.add(step * colors.length + d.color, d.x, d.y, d.r)
+      }
+      paint.paint(ctx)
+    },
+  }
+}
+
+/** Партнёры: профили собираются из точек, потом от рукопожатия расходятся волны. */
+async function partners(): Promise<Scene> {
+  const { w, h, colors, dots } = await loadDots(partnersDots)
+  const paint = layers(colors.map(css))
+  const REVEAL = 2600
+  const own = dots.map((d) => {
+    const far = Math.hypot(d.x - w / 2, d.y - h * 0.86)
+    return { far, side: d.group ? 1 : -1, late: clamp(1 - far / 760) * 900 + d.a * 500 }
+  })
+  return {
+    w,
+    h,
+    reveal: REVEAL,
+    draw: (ctx, t) => {
+      const on = smooth((t - REVEAL) / 1500)
+      dots.forEach((d, i) => {
+        const o = own[i]
+        const p = clamp((t - o.late) / 1200)
+        const near = 1 - (1 - p) ** 3
+        const breath = 1.08 - 0.2 * on * wave(o.far / 48 - (t - REVEAL) / 750)
+        const x = d.x + o.side * (1 - near) * (50 + d.b * 130)
+        const y = d.y + (1 - near) * (d.a - 0.5) * 90
+        paint.add(d.color, x, y, d.r * near * breath)
+      })
+      paint.paint(ctx)
+    },
+  }
+}
+
+/** Аудитория: толпа проявляется волной слева направо, потом едва мерцает. */
+async function crowd(): Promise<Scene> {
+  const { w, h, colors, dots } = await loadDots(crowdDots)
+  const names = colors.map(css)
+  const paint = layers(names)
+  const REVEAL = 2600
+  const late = (d: Dot) => (d.x / w) * 1500 + d.a * 450
+  // Мерцает каждая шестая точка, остальные рисуем один раз и держим готовым слоем.
+  const moving = dots.filter((d) => d.b < 0.17)
+  const still = dots.filter((d) => d.b >= 0.17)
+  let layer: HTMLCanvasElement | null = null
+  return {
+    w,
+    h,
+    reveal: REVEAL,
+    fps: 30,
+    draw: (ctx, t) => {
+      if (t < REVEAL) {
+        for (const d of dots) {
+          const p = smooth((t - late(d)) / 650)
+          paint.add(d.color, d.x - (1 - p) * 26, d.y, d.r * p)
+        }
+        paint.paint(ctx)
+        return
+      }
+      const { width, height } = ctx.canvas
+      if (!layer || layer.width !== width) {
+        layer = document.createElement('canvas')
+        layer.width = width
+        layer.height = height
+        const own = layer.getContext('2d')
+        if (!own) return
+        own.setTransform(ctx.getTransform())
+        for (const d of still) paint.add(d.color, d.x, d.y, d.r)
+        paint.paint(own)
+      }
+      ctx.drawImage(layer, 0, 0, w, (height * w) / width)
+      const on = smooth((t - REVEAL) / 1200)
+      for (const d of moving) paint.add(d.color, d.x, d.y, d.r * (1 - 0.75 * on * wave(t / 900 - d.x / 130 + d.a * 5) ** 2))
+      paint.paint(ctx)
+    },
+  }
+}
+
+/** Движок Helixa: спираль вращается. Размеры сняты с картинки, начинаем с той же позы. */
+function helix(): Scene {
+  const W = 1158
+  const H = 511
+  const CENTER = 251
+  const AMPLITUDE = 228
+  const HALF_TURN = 256
+  const FIRST_CROSS = 13
+  const RED_FROM = 768
+  const TURN_MS = 16000
+  const DEPTHS = 14
+  const SIDES = 3
+  // Цвета по глубине: сзади, сбоку, спереди.
+  const ink: RGB[] = [[158, 158, 158], [92, 92, 92], [17, 17, 17]]
+  const red: RGB[] = [[240, 172, 154], [229, 118, 92], RED]
+  const shade = (side: number, z: number) => {
+    const at = (c: RGB[]) => (z < 0 ? mix(c[1], c[0], -z) : mix(c[1], c[2], z))
+    return css(mix(at(ink), at(red), side / (SIDES - 1)))
+  }
+  const names = Array.from({ length: DEPTHS }, (_, d) =>
+    Array.from({ length: SIDES }, (_, side) => shade(side, (d / (DEPTHS - 1)) * 2 - 1)),
+  ).flat()
+  const half = (DEPTHS / 2) * SIDES
+  const back = layers(names.slice(0, half))
+  const front = layers(names.slice(half))
+  const rungColors = ['rgb(140 140 140)', 'rgb(186 152 143)', 'rgb(236 160 141)']
+
+  const rnd = seeded(20)
+  const sideOf = (x: number) => {
+    const t = (x - RED_FROM) / 24
+    return t < -0.5 ? 0 : t > 0.5 ? 2 : 1
+  }
+  const dots: { x: number; dx: number; dy: number; size: number; strand: number; side: number }[] = []
+  for (const strand of [1, -1]) {
+    for (let x = 19; x < W - 19; x += 2.5) {
+      dots.push({ x, dx: (rnd() - 0.5) * 13, dy: (rnd() - 0.5) * 17, size: 0.8 + rnd() * 0.4, strand, side: sideOf(x + (rnd() - 0.5) * 18) })
+    }
+  }
+  const rungs: { x: number; side: number }[] = []
+  for (let x = 53; x < W - 20; x += 35.7) rungs.push({ x, side: sideOf(x) })
+
+  return {
+    w: W,
+    h: H,
+    draw: (ctx, t) => {
+      const angle = (x: number) => (Math.PI * (x - FIRST_CROSS)) / HALF_TURN - (t / TURN_MS) * Math.PI * 2
+      for (const d of dots) {
+        const a = angle(d.x)
+        const near = (d.strand * Math.cos(a) + 1) / 2
+        const r = (3.4 + 6.4 * Math.min(1, near * 1.35)) * d.size
+        const color = Math.round(near * (DEPTHS - 1)) * SIDES + d.side
+        const y = CENTER + d.strand * AMPLITUDE * Math.sin(a) + d.dy
+        if (color < half) back.add(color, d.x + d.dx, y, r)
+        else front.add(color - half, d.x + d.dx, y, r)
+      }
+      back.paint(ctx)
+      for (const g of rungs) {
+        const reach = (AMPLITUDE - 14) * Math.sin(angle(g.x))
+        ctx.fillStyle = rungColors[g.side]
+        ctx.beginPath()
+        for (let i = 0; i < 14; i++) circle(ctx, g.x, CENTER + reach * ((i / 13) * 2 - 1), 3.2)
+        ctx.fill()
+      }
+      front.paint(ctx)
+    },
+  }
+}
+
+export const crowdScene = crowd
+
+export const SCENES: Record<string, () => Scene | Promise<Scene>> = {
+  [artBurn]: burn,
+  [artHelix]: helix,
+  [artNetwork]: network,
+  [artPartners]: partners,
+}
