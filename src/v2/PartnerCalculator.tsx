@@ -130,7 +130,8 @@ export function PartnerCalculator({ mode }: { mode: PartnerMode }) {
 
       <div className="v2-calc__result" aria-live="polite" data-testid="calc-result">
         <p className="v2-calc__head" aria-hidden>
-          mimora · расчёт
+          <b>mimora</b>
+          <span>расчёт партнёра</span>
         </p>
         <dl>
           {empty ? (
@@ -157,7 +158,8 @@ export function PartnerCalculator({ mode }: { mode: PartnerMode }) {
             </>
           )}
         </dl>
-        {empty ? <p>{T.calc.empty}</p> : null}
+        {empty ? <p className="v2-calc__empty">{T.calc.empty}</p> : null}
+        <i className="v2-calc__barcode" aria-hidden />
       </div>
     </div>
   )
