@@ -63,12 +63,12 @@ const ROAST_URL = API_BASE
   : '/api/v1/tools/roast'
 const CLIENT_TIMEOUT_MS = 90_000
 
-const CONNECTION_ERROR = 'Нет соединения с сервером. Проверьте интернет и попробуйте ещё раз.'
-const UPSTREAM_ERROR = 'Не получилось запустить прожарку. Попробуйте ещё раз через минуту.'
-const GENERIC_ERROR = 'Не получилось запустить прожарку. Попробуйте ещё раз.'
+const CONNECTION_ERROR = 'Нет соединения с сервером. Проверь интернет и попробуй ещё раз.'
+const UPSTREAM_ERROR = 'Не получилось запустить прожарку. Попробуй ещё раз через минуту.'
+const GENERIC_ERROR = 'Не получилось запустить прожарку. Попробуй ещё раз.'
 const ABORTED_ERROR = 'Запрос отменён.'
-const TOO_LARGE_ERROR = 'Файл слишком большой. Загрузите картинку до 20 МБ.'
-const RATE_LIMIT_ERROR = 'Слишком много запусков за короткое время. Попробуйте позже.'
+const TOO_LARGE_ERROR = 'Файл слишком большой. Загрузи картинку до 20 МБ.'
+const RATE_LIMIT_ERROR = 'Слишком много запусков за короткое время. Попробуй позже.'
 
 const ROAST_IMAGE_MAX_SIDE = 2000
 const ROAST_IMAGE_MAX_UPLOAD_BYTES = 20 * 1024 * 1024
@@ -180,7 +180,7 @@ async function roastOffer(
     .filter((obj): obj is RoastObjection => obj !== null)
 
   if (!objections.length) {
-    throw new RoastRequestError('Прожарка не вернула возражения. Попробуйте ещё раз.')
+    throw new RoastRequestError('Прожарка не вернула возражения. Попробуй ещё раз.')
   }
 
   return {
@@ -291,7 +291,7 @@ function buildMarkdownReport(
   }
 
   lines.push('---', '')
-  lines.push('Устраните 95% возражений ДО запуска трафика: https://mimora.io')
+  lines.push('Устрани 95% возражений ДО запуска трафика: https://mimora.io')
   lines.push('')
 
   return lines.join('\n')
@@ -653,7 +653,7 @@ export function AiRoaster({ onBookCall, modal = false, onClose }: AiRoasterProps
     const file = attachedFile
 
     if (!trimmed && !file) {
-      setError('Введите ссылку или оффер, либо прикрепите картинку.')
+      setError('Введи ссылку или оффер, либо прикрепи картинку.')
       return
     }
 
@@ -689,7 +689,7 @@ export function AiRoaster({ onBookCall, modal = false, onClose }: AiRoasterProps
       if (file) {
         imageDataUrl = await prepareCreativeForRoast(file)
         if (!imageDataUrl.startsWith('data:image/')) {
-          throw new RoastRequestError('Не получилось прочитать картинку. Попробуйте другой файл.')
+          throw new RoastRequestError('Не получилось прочитать картинку. Попробуй другой файл.')
         }
       }
 
@@ -716,7 +716,7 @@ export function AiRoaster({ onBookCall, modal = false, onClose }: AiRoasterProps
         setError(
           err instanceof RoastRequestError && err.message === ABORTED_ERROR
             ? ABORTED_ERROR
-            : 'Прожарка заняла слишком много времени. Попробуйте ещё раз.',
+            : 'Прожарка заняла слишком много времени. Попробуй ещё раз.',
         )
       } else {
         const message = err instanceof RoastRequestError ? err.message : GENERIC_ERROR
@@ -733,7 +733,7 @@ export function AiRoaster({ onBookCall, modal = false, onClose }: AiRoasterProps
   const handleRoast = async () => {
     const trimmed = input.trim()
     if (!trimmed && !attachedFile) {
-      setError('Введите ссылку или оффер, либо прикрепите картинку.')
+      setError('Введи ссылку или оффер, либо прикрепи картинку.')
       return
     }
     track('roast_started', {
@@ -768,7 +768,7 @@ export function AiRoaster({ onBookCall, modal = false, onClose }: AiRoasterProps
       <div className="relative z-10 w-full py-16 md:py-24">
         <div className="page-grid items-start">
           <h2 className="px-5 font-sans text-[clamp(1.85rem,4.6vw,3.4rem)] font-medium uppercase leading-[1.02] tracking-[0.04em] text-[#111111] md:col-span-2 md:row-start-1 md:px-8">
-            <WordReveal text="Сомневаетесь в конверсии?" delay={0.05} stagger={0.045} />
+            <WordReveal text="Сомневаешься в конверсии?" delay={0.05} stagger={0.045} />
           </h2>
 
           <Reveal delay={0.05} y={24} className="mt-8 flex flex-col md:col-span-2 md:row-start-2 md:mt-10 md:px-8 md:pl-8 md:pr-8">
@@ -778,7 +778,7 @@ export function AiRoaster({ onBookCall, modal = false, onClose }: AiRoasterProps
                 htmlFor={inputId}
                 className="mb-3 block font-sans text-[11px] font-medium uppercase tracking-[0.08em] text-[#6b6b6b] md:text-[12px]"
               >
-                Вставьте ссылку, оффер или прикрепите фото — можно всё вместе
+                Вставь ссылку, оффер или прикрепи фото — можно всё вместе
               </label>
 
               <RoastFileAttachRow

@@ -171,7 +171,7 @@ export default function App() {
                         : {
                             title: 'mimora — тестирование офферов, рекламы и сайтов на AI-аудитории',
                             description:
-                              'Synthetic Audience Intelligence: тестируйте офферы, рекламу, сайты и цены на AI-аудитории до запуска. Проверяйте 200–300 гипотез вместо 20–30.',
+                              'Synthetic Audience Intelligence: тестируй офферы, рекламу, сайты и цены на AI-аудитории до запуска. Проверяй 200–300 гипотез вместо 20–30.',
                           }
     document.title = metaByPath.title
 

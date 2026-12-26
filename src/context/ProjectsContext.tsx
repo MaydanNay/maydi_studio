@@ -72,8 +72,8 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
   const upsertProject = useCallback(
     async (project: Project, previousSlug?: string) => {
       const slug = slugify(project.slug || project.name)
-      if (!slug) return { ok: false as const, error: 'Укажите название или slug' }
-      if (!project.name.trim()) return { ok: false as const, error: 'Укажите название проекта' }
+      if (!slug) return { ok: false as const, error: 'Укажи название или slug' }
+      if (!project.name.trim()) return { ok: false as const, error: 'Укажи название проекта' }
       if (!project.hero.trim()) return { ok: false as const, error: 'Нужна обложка (фото или видео)' }
 
       try {

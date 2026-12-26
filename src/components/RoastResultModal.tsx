@@ -79,11 +79,11 @@ export function RoastResultModal({
     const contact = leadContact.trim()
     const email = leadEmail.trim()
     if (!name || !contact) {
-      setLeadError('Введите имя и контакт')
+      setLeadError('Введи имя и контакт')
       return
     }
     if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-      setLeadError('Проверьте адрес электронной почты')
+      setLeadError('Проверь адрес электронной почты')
       return
     }
     setLeadSubmitting(true)
@@ -105,7 +105,7 @@ export function RoastResultModal({
       track('lead_submitted', { source: 'ai_roaster', niche })
       // TODO: здесь нужно запустить фоновый расширенный AI-анализ (endpoint + задержка отправки email- уточнить у команды)
     } catch {
-      setLeadError('Не удалось отправить. Откройте форму разбора или напишите в Telegram.')
+      setLeadError('Не удалось отправить. Открой форму разбора или напиши в Telegram.')
     } finally {
       setLeadSubmitting(false)
     }
@@ -179,7 +179,7 @@ export function RoastResultModal({
                       </div>
                       {locked ? (
                         <p className="font-mono text-xs text-zinc-500">
-                          Детали и рекомендации скрыты — оставьте контакт справа, чтобы открыть полный разбор.
+                          Детали и рекомендации скрыты — оставь контакт справа, чтобы открыть полный разбор.
                         </p>
                       ) : (
                         <p className="text-sm leading-relaxed text-zinc-400">{obj.detail}</p>
@@ -231,17 +231,17 @@ export function RoastResultModal({
                   next_step // устранить возражения
                 </p>
                 <h3 className="mb-3 text-base font-semibold tracking-tight text-zinc-50">
-                  {unlocked ? 'Разбор по вашему аудиту' : 'Открыть все возражения и скачать отчёт'}
+                  {unlocked ? 'Разбор по твоему аудиту' : 'Открыть все возражения и скачать отчёт'}
                 </h3>
                 <p className="mb-6 text-sm leading-relaxed text-zinc-400">
                   {unlocked
-                    ? 'Оставьте контакт — бесплатно разберём эти возражения на 15-минутном созвоне с фаундерами. Плюс пришлём на почту расширенный AI-разбор вашего сайта.'
-                    : 'Оставьте контакт — сразу откроем все возражения и скачивание .MD-отчёта, а также поможем с правками на 15-минутном созвоне.'}
+                    ? 'Оставь контакт — бесплатно разберём эти возражения на 15-минутном созвоне с фаундерами. Плюс пришлём на почту расширенный AI-разбор твоего сайта.'
+                    : 'Оставь контакт — сразу откроем все возражения и скачивание .MD-отчёта, а также поможем с правками на 15-минутном созвоне.'}
                 </p>
 
                 {leadDone ? (
                   <p className="font-mono text-sm text-zinc-50">
-                    ✓ Заявка принята! Мы свяжемся с вами в Telegram/WhatsApp.
+                    ✓ Заявка принята! Мы свяжемся с тобой в Telegram/WhatsApp.
                     {leadEmail ? ' Расширенный AI-разбор придёт на почту в течение часа.' : ''}
                   </p>
                 ) : (
