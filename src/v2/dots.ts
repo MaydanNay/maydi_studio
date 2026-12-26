@@ -12,6 +12,8 @@ export type Scene = {
   /** Сколько длится появление. Если картинка уже на экране, его пропускаем. */
   reveal?: number
   fps?: number
+  /** Потолок чёткости холста. */
+  dpr?: number
 }
 
 /** Постоянный «случайный» разброс: рисунок одинаковый при каждом открытии. */
@@ -104,7 +106,7 @@ export function useScene(ref: RefObject<HTMLCanvasElement | null>, load: () => S
     const paint = () => {
       if (!scene) return
       // Рисуем в координатах исходной картинки, размер берём с экрана.
-      const width = Math.round(canvas.clientWidth * Math.min(window.devicePixelRatio || 1, 2))
+      const width = Math.round(canvas.clientWidth * Math.min(window.devicePixelRatio || 1, scene.dpr ?? 2))
       if (!width) return
       if (canvas.width !== width) {
         canvas.width = width

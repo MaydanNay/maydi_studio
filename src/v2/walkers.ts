@@ -321,7 +321,9 @@ function plan(p: Plan, seed: number) {
 
 /** Аудитория в движении: толпа проявляется слева направо и идёт без остановки. */
 export function crowdScene(): Scene {
-  const plans = PLANS.map((p, i) => plan(p, 11 + i))
+  // На телефоне сетка реже и холст мельче: пикселей на кадр меньше, и слабый процессор успевает.
+  const coarse = window.matchMedia('(max-width: 600px)').matches ? 1.4 : 1
+  const plans = PLANS.map((p, i) => plan({ ...p, step: p.step * coarse, dot: p.dot * (coarse > 1 ? 1.25 : 1) }, 11 + i))
   const REVEAL = 1800
   let to: Screen | null = null
   return {
@@ -329,6 +331,7 @@ export function crowdScene(): Scene {
     h: H,
     reveal: REVEAL,
     fps: 30,
+    dpr: coarse > 1 ? 1.5 : 2,
     draw: (ctx, t) => {
       const shown = t >= REVEAL ? () => 1 : (x: number) => smooth(clamp((t - (x / W) * 1000) / 800))
       if (!to || to.width !== ctx.canvas.width) to = screen(ctx)
