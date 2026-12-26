@@ -16,7 +16,8 @@ const tree = (
 )
 
 function mount() {
-  if (rootEl.hasChildNodes()) {
+  // На /admin сервер отдаёт index.html главной: чужую разметку гидрировать нельзя (React #418).
+  if (rootEl.hasChildNodes() && getPath() !== '/admin') {
     hydrateRoot(rootEl, tree)
   } else {
     createRoot(rootEl).render(tree)
