@@ -257,7 +257,6 @@ export function Footer({ onBookCall }: { onBookCall: () => void }) {
             >
               Забронировать разбор
             </button>
-            <ContactsHover variant="text" />
           </div>
         </R>
         <nav className="v2-footer__cols" aria-label="Подвал">
@@ -278,7 +277,10 @@ export function Footer({ onBookCall }: { onBookCall: () => void }) {
           ))}
         </nav>
         <div className="v2-footer__bottom">
-          <p>© 2026 mimora</p>
+          <div className="v2-footer__legal">
+            <p>© 2026 mimora</p>
+            <ContactsHover variant="text" />
+          </div>
           <AudienceModeSwitch />
         </div>
       </div>
