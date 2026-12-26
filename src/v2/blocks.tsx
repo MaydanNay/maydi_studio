@@ -54,7 +54,8 @@ export function Validation() {
   )
 }
 
-export function FaqSection({ title, items }: { title: string; items: readonly { q: string; a: string }[] }) {
+export function FaqSection({ title, items, first }: { title: string; items: readonly { q: string; a: string }[]; first?: number }) {
+  const [all, setAll] = useState(false)
   const [openIndex, setOpenIndex] = useState<number | null>(0)
   return (
     <section id="faq" className="v2-section">
@@ -64,7 +65,7 @@ export function FaqSection({ title, items }: { title: string; items: readonly { 
           {items.map((item, i) => {
             const isOpen = openIndex === i
             return (
-              <div key={item.q} className={`v2-faq__item ${isOpen ? 'is-open' : ''}`}>
+              <div key={item.q} className={`v2-faq__item ${isOpen ? 'is-open' : ''}`} hidden={!all && first !== undefined && i >= first}>
                 <button type="button" aria-expanded={isOpen} onClick={() => setOpenIndex(isOpen ? null : i)}>
                   <span>
                     <Brandify text={item.q} />
@@ -80,6 +81,11 @@ export function FaqSection({ title, items }: { title: string; items: readonly { 
             )
           })}
         </div>
+        {first !== undefined && !all && items.length > first ? (
+          <button type="button" className="v2-link v2-faq__all" onClick={() => setAll(true)}>
+            Показать все вопросы
+          </button>
+        ) : null}
       </div>
     </section>
   )
