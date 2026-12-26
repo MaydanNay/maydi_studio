@@ -30,6 +30,10 @@ def _telegram_text(lead_id: str, body: LeadRequest) -> str:
         f"name: {body.name}",
         f"contact: {body.contact}",
     ]
+    if body.email:
+        lines.append(f"email: {body.email}")
+    if body.plan:
+        lines.append(f"plan: {body.plan}")
     if body.roast_source:
         lines.append(f"roast: {body.roast_source}")
     if body.niche:
@@ -87,8 +91,8 @@ async def save_lead(body: LeadRequest, settings: Settings, *, ip: str) -> dict[s
                 """
                 INSERT INTO leads (
                   id, created_at, ip, name, contact, source, roast_source,
-                  objection_titles, niche, buyer_role, note, partner_mode
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                  objection_titles, niche, buyer_role, note, partner_mode, plan, email
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     lead_id,
@@ -103,6 +107,8 @@ async def save_lead(body: LeadRequest, settings: Settings, *, ip: str) -> dict[s
                     body.buyer_role,
                     body.note,
                     body.partner_mode,
+                    body.plan,
+                    body.email,
                 ),
             )
             conn.commit()
@@ -143,6 +149,8 @@ def list_leads(settings: Settings, *, limit: int = 200) -> list[dict[str, Any]]:
                 "buyerRole": row["buyer_role"],
                 "note": row["note"],
                 "partnerMode": row["partner_mode"],
+                "plan": row["plan"],
+                "email": row["email"],
             }
         )
     return out

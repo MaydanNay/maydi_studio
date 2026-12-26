@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, Download, Copy, Check, Loader2 } from 'lucide-react'
-import { captureLead, type LeadContext } from '../lib/leads'
+import { submitLead, telegramLeadUrl, type LeadContext, type LeadPayload } from '../lib/leads'
 import { track } from '../lib/analytics'
 import { hasRoastContact, markRoastContact } from './RoastContactModal'
 import type { RoastResult } from '../lib/roastStorage'
@@ -39,6 +39,7 @@ export function RoastResultModal({
   const [leadSubmitting, setLeadSubmitting] = useState(false)
   const [leadDone, setLeadDone] = useState(false)
   const [leadError, setLeadError] = useState<string | null>(null)
+  const [failedLead, setFailedLead] = useState<LeadPayload | null>(null)
   const [unlocked, setUnlocked] = useState(() => hasRoastContact())
 
   useEffect(() => {
@@ -58,6 +59,7 @@ export function RoastResultModal({
     if (!open || !result) return
     setLeadDone(false)
     setLeadError(null)
+    setFailedLead(null)
     setLeadName('')
     setLeadContact('')
     setLeadEmail('')
@@ -82,30 +84,37 @@ export function RoastResultModal({
       setLeadError('Введи имя и контакт')
       return
     }
+    if (contact.length < 2) {
+      setLeadError('Проверь контакт')
+      return
+    }
     if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
       setLeadError('Проверь адрес электронной почты')
       return
     }
     setLeadSubmitting(true)
     setLeadError(null)
+    setFailedLead(null)
+    const payload: LeadPayload = {
+      name,
+      contact,
+      email: email || undefined,
+      source: 'ai_roaster',
+      roast_source: result.source,
+      objection_titles: result.objections.map((o) => o.title),
+      niche,
+      buyer_role: buyerRole,
+    }
     try {
-      await captureLead({
-        name,
-        contact,
-        email: email || undefined,
-        source: 'ai_roaster',
-        roast_source: result.source,
-        objection_titles: result.objections.map((o) => o.title),
-        niche,
-        buyer_role: buyerRole,
-      })
+      await submitLead(payload)
       markRoastContact()
       setUnlocked(true)
       setLeadDone(true)
       track('lead_submitted', { source: 'ai_roaster', niche })
-      // TODO: здесь нужно запустить фоновый расширенный AI-анализ (endpoint + задержка отправки email- уточнить у команды)
+      // Расширенный разбор на почту пока отправляет команда вручную: email приходит в заявке.
     } catch {
-      setLeadError('Не удалось отправить. Открой форму разбора или напиши в Telegram.')
+      setLeadError('Заявка не отправилась. Попробуй ещё раз или')
+      setFailedLead(payload)
     } finally {
       setLeadSubmitting(false)
     }
@@ -242,7 +251,7 @@ export function RoastResultModal({
                 {leadDone ? (
                   <p className="font-mono text-sm text-zinc-50">
                     ✓ Заявка принята! Мы свяжемся с тобой в Telegram/WhatsApp.
-                    {leadEmail ? ' Расширенный AI-разбор придёт на почту в течение часа.' : ''}
+                    {leadEmail ? ` Расширенный разбор пришлём на ${leadEmail.trim()}.` : ''}
                   </p>
                 ) : (
                   <div className="flex flex-1 flex-col gap-3">
@@ -273,6 +282,23 @@ export function RoastResultModal({
                     {leadError && (
                       <p className="font-mono text-xs text-zinc-400" role="alert">
                         {leadError}
+                        {failedLead && (
+                          <>
+                            {' '}
+                            <a
+                              href={telegramLeadUrl(failedLead)}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="underline"
+                              onClick={() => {
+                                markRoastContact()
+                                setUnlocked(true)
+                              }}
+                            >
+                              отправь её в Telegram
+                            </a>
+                          </>
+                        )}
                       </p>
                     )}
                     <button

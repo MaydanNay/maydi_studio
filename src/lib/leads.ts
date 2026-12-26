@@ -61,9 +61,9 @@ export function buildTelegramLeadMessage(payload: LeadPayload): string {
   return lines.join('\n')
 }
 
-export function openTelegramLead(payload: LeadPayload) {
-  const text = encodeURIComponent(buildTelegramLeadMessage(payload))
-  window.open(`${TELEGRAM_BOOKING_URL}?text=${text}`, '_blank', 'noopener,noreferrer')
+/** Ссылка на Telegram с готовым текстом: открывает сам человек, поэтому браузер её не заблокирует. */
+export function telegramLeadUrl(payload: LeadPayload): string {
+  return `${TELEGRAM_BOOKING_URL}?text=${encodeURIComponent(buildTelegramLeadMessage(payload))}`
 }
 
 export async function submitLead(payload: LeadPayload): Promise<{ id: string }> {
@@ -84,16 +84,6 @@ export async function submitLead(payload: LeadPayload): Promise<{ id: string }> 
   }
   const data = (await res.json()) as { id: string }
   return { id: data.id }
-}
-
-/** Persist lead (best-effort) then open Telegram with roast context. */
-export async function captureLead(payload: LeadPayload): Promise<void> {
-  try {
-    await submitLead(payload)
-  } catch (err) {
-    console.warn('lead persist failed, still opening telegram', err)
-  }
-  openTelegramLead(payload)
 }
 
 /** Заявка на партнёрскую программу: только сохраняем на сервере (Telegram не открываем). */
