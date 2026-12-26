@@ -126,7 +126,7 @@ export function RoastResultModal({
             role="dialog"
             aria-modal="true"
             aria-labelledby="roast-result-title"
-            className="relative flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden border border-zinc-800 bg-[#1D1D1D] sm:max-h-[90vh]"
+            className="roast-result relative flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden border border-zinc-800 bg-[#1D1D1D] sm:max-h-[90vh]"
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 16 }}
@@ -139,7 +139,7 @@ export function RoastResultModal({
                 </p>
                 <h2
                   id="roast-result-title"
-                  className="truncate text-lg font-semibold tracking-tight text-zinc-50 sm:text-xl"
+                  className="roast-result__title truncate text-lg font-semibold tracking-tight text-zinc-50 sm:text-xl"
                 >
                   AI-аудит: {result.objections.length} возражения
                 </h2>
@@ -157,9 +157,9 @@ export function RoastResultModal({
               </button>
             </div>
 
-            <div className="grid min-h-0 flex-1 lg:grid-cols-[1.4fr_0.85fr]">
+            <div className="roast-result__body min-h-0 flex-1 overflow-y-auto lg:grid lg:grid-cols-[1.4fr_0.85fr] lg:overflow-hidden">
               {/* Left: objections */}
-              <div className="min-h-0 space-y-3 overflow-y-auto border-b border-zinc-800 px-5 py-5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:px-6 lg:border-b-0 lg:border-r lg:border-zinc-800">
+              <div className="space-y-3 border-b border-zinc-800 px-5 py-5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:px-6 lg:min-h-0 lg:overflow-y-auto lg:border-b-0 lg:border-r lg:border-zinc-800">
                 {result.objections.map((obj, i) => {
                   const locked = !unlocked && i > 0
                   return (
@@ -179,7 +179,7 @@ export function RoastResultModal({
                       </div>
                       {locked ? (
                         <p className="font-mono text-xs text-zinc-500">
-                          Детали и рекомендации скрыты — оставь контакт справа, чтобы открыть полный разбор.
+                          Детали и рекомендации скрыты — оставь контакт, чтобы открыть полный разбор.
                         </p>
                       ) : (
                         <p className="text-sm leading-relaxed text-zinc-400">{obj.detail}</p>
@@ -226,7 +226,7 @@ export function RoastResultModal({
               </div>
 
               {/* Right: lead panel */}
-              <aside className="flex min-h-0 flex-col bg-zinc-950/80 px-5 py-5 sm:px-6 lg:overflow-y-auto lg:[scrollbar-width:none] lg:[-ms-overflow-style:none] lg:[&::-webkit-scrollbar]:hidden">
+              <aside className="flex flex-col bg-zinc-950/80 px-5 py-5 sm:px-6 lg:min-h-0 lg:overflow-y-auto lg:[scrollbar-width:none] lg:[-ms-overflow-style:none] lg:[&::-webkit-scrollbar]:hidden">
                 <p className="mb-1 font-mono text-[11px] uppercase tracking-wider text-zinc-600">
                   next_step // устранить возражения
                 </p>
@@ -267,7 +267,7 @@ export function RoastResultModal({
                       value={leadEmail}
                       onChange={(e) => setLeadEmail(e.target.value)}
                       disabled={leadSubmitting}
-                      placeholder="Email — пришлём расширенный AI-разбор (необязательно)"
+                      placeholder="Email для разбора (необязательно)"
                       className="w-full border border-zinc-700 bg-[#1D1D1D] px-3 py-3 font-mono text-sm text-zinc-50 placeholder:text-zinc-600 focus:border-zinc-500 focus:outline-none disabled:opacity-60"
                     />
                     {leadError && (

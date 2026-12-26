@@ -67,10 +67,13 @@ export default function App() {
   const isPartnersList = path === '/partners/list'
   const partnerProfileId = path.startsWith('/partners/p/') ? decodeURIComponent(path.slice('/partners/p/'.length)) : null
 
-  const [loading, setLoading] = useState(() => isV1Home)
+  const [loading, setLoading] = useState(() => isV1Home || path === '/')
   const [heroRevealed, setHeroRevealed] = useState(() => !isV1Home)
   const [modalOpen, setModalOpen] = useState(false)
   const [leadContext, setLeadContext] = useState<LeadContext | null>(null)
+
+  const revealNothing = useCallback(() => {}, [])
+  const finishLoading = useCallback(() => setLoading(false), [])
 
   const openModal = useCallback((ctx?: LeadContext) => {
     const nextCtx = ctx ?? { source: 'booking' }
@@ -257,6 +260,8 @@ export default function App() {
     const V2Page = getV2Page(path)
     return (
       <>
+        {/* Та же заставка, что на /v1: только при заходе на главную. */}
+        {loading && path === '/' && <PageLoader onReveal={revealNothing} onComplete={finishLoading} />}
         <Suspense fallback={null}>
           <V2Page path={path} onBookCall={openModal} />
         </Suspense>
