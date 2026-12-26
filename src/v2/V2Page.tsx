@@ -293,7 +293,7 @@ function Partner({ onBookCall }: { onBookCall: (ctx: LeadContext) => void }) {
           art={artPartners}
           title="Станьте партнёром"
           muted="mimora"
-          lead="Мы развиваемся через партнёров: агентства и специалисты приводят клиентов и получают долю с их подписок. Клиенты могут тестировать сами в Labs, а с партнёрами работаем напрямую."
+          lead="Мы развиваемся через партнёров: агентства и специалисты приводят клиентов и получают долю с их подписок."
         />
         <div className="v2-row v2-row--3">
           {included.map((item, i) => (
@@ -318,20 +318,20 @@ function Partner({ onBookCall }: { onBookCall: (ctx: LeadContext) => void }) {
           <A href="/partners" className="v2-link">
             Условия партнёрства
           </A>
+          <p className="v2-note v2-ctas__side">
+            Вы клиент и нужен разбор своего оффера?{' '}
+            <button
+              type="button"
+              className="v2-inline"
+              onClick={() => {
+                track('entry_offer_cta_clicked', { action: 'client_review' })
+                onBookCall({ source: 'booking' })
+              }}
+            >
+              Запишитесь на 15 минут
+            </button>
+          </p>
         </div>
-        <p className="v2-note">
-          Вы клиент и нужен разбор своего оффера?{' '}
-          <button
-            type="button"
-            className="v2-inline"
-            onClick={() => {
-              track('entry_offer_cta_clicked', { action: 'client_review' })
-              onBookCall({ source: 'booking' })
-            }}
-          >
-            Запишитесь на 15 минут
-          </button>
-        </p>
       </div>
     </section>
   )

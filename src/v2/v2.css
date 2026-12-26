@@ -348,10 +348,10 @@ html:has(.v2) body { background: #f3f2ef; }
 .v2 .v2-footer__mission { max-width: 11em; font-size: clamp(36px, 5.2vw, 76px); font-weight: 500; line-height: 1; letter-spacing: -0.04em; }
 .v2 .v2-footer__top .v2-ctas { margin: 0; }
 .v2 .v2-footer__top .v2-btn:hover { background: var(--red); }
-.v2 .v2-footer__top .v2-ctas > div button { padding-bottom: 3px; border-bottom: 1.5px solid currentColor; font-size: 15px; font-weight: 500; }
+.v2 .v2-footer__legal > div button { padding-bottom: 3px; border-bottom: 1.5px solid currentColor; font-size: 15px; font-weight: 500; }
 /* второй экземпляр подписи нужен только анимации v1 */
-.v2 .v2-footer__top .site-link__text-line[aria-hidden] { display: none; }
-.v2 .v2-footer__top :is(.site-link__text, .site-link__text-inner) { height: auto; overflow: visible; transform: none; line-height: inherit; }
+.v2 .v2-footer__legal .site-link__text-line[aria-hidden] { display: none; }
+.v2 .v2-footer__legal :is(.site-link__text, .site-link__text-inner) { height: auto; overflow: visible; transform: none; line-height: inherit; }
 .v2 .v2-footer__cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid #1a1a1a; }
 .v2 .v2-footer__cols > div { padding: 24px 24px 56px; border-left: 1px solid #d9d7d1; }
 .v2 .v2-footer__cols > div:first-child { padding-left: 0; border-left: 0; }
@@ -427,8 +427,8 @@ html:has(.v2) .contacts-drawer__close { width: 40px; height: 40px; border: 0; bo
 
 /* палец: зона нажатия не ниже 44px, внешний вид тот же */
 @media (pointer: coarse) {
-  .v2 :is(.v2-logo, .v2-login, .v2-link, .v2-inline, .v2-tabs button, .v2-footer__bottom [role='tab'], .v2-footer__top .v2-ctas > div button), .v2 #audience-map button:is([role='tab'], [class*='px-2.5']:not([class*='flex-col'])) { position: relative; }
-  .v2 :is(.v2-logo, .v2-login, .v2-link, .v2-inline, .v2-tabs button, .v2-footer__bottom [role='tab'], .v2-footer__top .v2-ctas > div button)::before, .v2 #audience-map button:is([role='tab'], [class*='px-2.5']:not([class*='flex-col']))::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+  .v2 :is(.v2-logo, .v2-login, .v2-link, .v2-inline, .v2-tabs button, .v2-footer__bottom [role='tab'], .v2-footer__legal > div button), .v2 #audience-map button:is([role='tab'], [class*='px-2.5']:not([class*='flex-col'])) { position: relative; }
+  .v2 :is(.v2-logo, .v2-login, .v2-link, .v2-inline, .v2-tabs button, .v2-footer__bottom [role='tab'], .v2-footer__legal > div button)::before, .v2 #audience-map button:is([role='tab'], [class*='px-2.5']:not([class*='flex-col']))::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
   /* в листаемом ряду зоне нужно место по высоте */
   .v2 .v2-tabs { padding-top: 2px; padding-bottom: 2px; margin-top: -2px; margin-bottom: 18px; }
   .v2 .v2-after .v2-link { z-index: 1; }
@@ -672,3 +672,12 @@ html:has(.v2) .contacts-drawer__close { width: 40px; height: 40px; border: 0; bo
 }
 /* Открытое окно прожарки накрывает и шапку. */
 .v2 .v2-roaster:has([role='dialog']) { position: relative; z-index: 60; }
+
+/* Партнёрам: приписка для клиента в одном ряду с кнопками, справа. */
+.v2 .v2-ctas > p.v2-ctas__side { margin: 0 0 0 auto; }
+.v2 .v2-footer__legal { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; }
+.v2 .v2-footer__legal > div button { color: var(--ink); }
+.v2 #solution .v2-head { margin-bottom: 16px; }
+@media (max-width: 900px) {
+  .v2 .v2-ctas > p.v2-ctas__side { margin-left: 0; }
+}
