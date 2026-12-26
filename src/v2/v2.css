@@ -588,6 +588,9 @@ html:has(.v2) .contacts-drawer__close { width: 40px; height: 40px; border: 0; bo
 .v2 .v2-roaster .page-grid > div:nth-child(n+3) p { counter-increment: roast; display: grid; grid-template-columns: 64px minmax(0, 1fr); margin: 0; padding: 20px 0; border-top: 1px solid var(--line); font-size: 16px; line-height: 1.55; }
 .v2 .v2-roaster .page-grid > div:nth-child(n+3) p::before { content: counter(roast, decimal-leading-zero); font-size: 28px; font-weight: 300; line-height: 1; letter-spacing: -0.04em; }
 .v2 .v2-roaster .page-grid > div:nth-child(4) p { border-bottom: 1px solid var(--line); }
+@media (max-width: 900px) {
+  .v2 .v2-roaster .page-grid > div:nth-child(3) { margin-top: 32px; }
+}
 @media (min-width: 901px) {
   .v2 .v2-roaster .page-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 72px; align-items: start; }
   .v2 .v2-roaster .page-grid > h2 { grid-column: 1 / -1; grid-row: 1; }
