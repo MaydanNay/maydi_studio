@@ -97,6 +97,7 @@ const ROUTES = [
     title: 'Манифест mimora — эпоха поведения',
     description:
       'Манифест mimora: зачем симулировать реальность до запуска, как устроена синтетическая аудитория и философия продукта.',
+    chunk: 'src/v2/V2Manifesto.tsx',
   },
   {
     path: '/whitepaper',
