@@ -68,7 +68,7 @@ export function R({ children, className, delay = 0 }: { children: ReactNode; cla
 }
 
 /** Шапка секции: тонкая черта, подпись и двухцветный заголовок по левому краю. */
-export function Head({ eyebrow, title, muted, lead, art }: { eyebrow?: string; title: string; muted?: string; lead?: string; art?: string }) {
+export function Head({ eyebrow, title, muted, lead, art, children }: { eyebrow?: string; title: string; muted?: string; lead?: string; art?: string; children?: ReactNode }) {
   return (
     <R className={`v2-head ${art ? 'v2-head--art' : ''}`}>
       <div>
@@ -93,6 +93,7 @@ export function Head({ eyebrow, title, muted, lead, art }: { eyebrow?: string; t
           <Brandify text={lead} />
         </p>
       ) : null}
+      {children}
       </div>
       {art ? <DotArt src={art} /> : null}
     </R>

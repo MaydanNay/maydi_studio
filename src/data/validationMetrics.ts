@@ -17,7 +17,7 @@ export const VALIDATION_METRICS: readonly ValidationMetric[] = [
   {
     kicker: 'Опросы и решения',
     stat: '+150к',
-    note: 'прогонов на реальных опросах',
+    note: 'реальных опросов и решений, по 20–30 тестов на каждый',
     body: 'Общее совпадение 73–81%.',
   },
   {
