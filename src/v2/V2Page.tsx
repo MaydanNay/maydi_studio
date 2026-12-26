@@ -56,8 +56,7 @@ function Hero({ onBookCall }: { onBookCall: () => void }) {
             <span className="v2-h1-light">на AI-аудитории до запуска</span>
           </h1>
           <div className="v2-hero__copy">
-            <p>Симулируем поведение и реакции людей: что поняли, что зацепило, чему не поверили и что остановит решение.</p>
-            <p>Находи слабые места в маркетинге, продукте и коммуникации до того, как потратишь деньги.</p>
+            <p>Симулируем поведение и реакции людей. Находи слабые места и дорабатывай до того, как потратишь деньги.</p>
           </div>
           <div className="v2-ctas">
             <a
@@ -182,7 +181,7 @@ function Solution() {
               aria-selected={tab.id === t.id}
               onClick={(e) => {
                 setActive(t.id)
-                // На телефоне вкладки стоят в одну строку и листаются: выбранную ставим по центру.
+                // Вкладки стоят в одну строку и листаются: выбранную ставим по центру.
                 const tab = e.currentTarget
                 const row = tab.parentElement
                 row?.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2, behavior: scrollMode() })

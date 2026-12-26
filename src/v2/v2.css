@@ -182,7 +182,10 @@ html:has(.v2) :is(a, button, summary), html:has(.v2) :is(a, button, summary) * {
 .v2 .v2-after { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px; margin-top: 8px; padding-top: 24px; border-top: 1px solid var(--line); }
 .v2 .v2-after p { max-width: 46rem; }
 
-.v2 .v2-tabs { position: relative; display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
+/* Один ряд на всех ширинах: листается вбок, полоса прокрутки скрыта, справа затухание. */
+.v2 .v2-tabs { position: relative; display: flex; gap: 8px; margin: 0 -24px 32px; padding: 2px 24px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.v2 .v2-tabs::-webkit-scrollbar { display: none; }
+.v2 .v2-tabs.has-more { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); }
 .v2 .v2-tabs button { flex: none; height: 40px; padding: 0 18px; border-radius: 999px; background: #f1f1f0; font-size: 14px; font-weight: 500; transition: background 0.2s, color 0.2s; }
 .v2 .v2-tabs button[aria-selected='true'] { background: var(--ink); color: #fff; }
 
@@ -400,9 +403,7 @@ html:has(.v2) .contacts-drawer__close { width: 40px; height: 40px; border: 0; bo
 
   /* вкладки и страны: одна строка, листается пальцем */
   .v2 #audience-map div:has(> button[class*='px-2.5']) { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; }
-  .v2 .v2-tabs { flex-wrap: nowrap; margin: 0 -24px 20px; padding: 0 24px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
-  .v2 .v2-tabs::-webkit-scrollbar { display: none; }
-  .v2 .v2-tabs.has-more { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); }
+  .v2 .v2-tabs { margin-bottom: 20px; }
   .v2 #audience-map button[class*='px-2.5'] { flex: none; }
 
   /* шаги проверки: заголовок и текст рядом */
@@ -441,7 +442,7 @@ html:has(.v2) .contacts-drawer__close { width: 40px; height: 40px; border: 0; bo
   .v2 :is(.v2-logo, .v2-login, .v2-link, .v2-inline, .v2-tabs button, .v2-footer__bottom [role='tab'], .v2-footer__legal > div button), .v2 #audience-map button:is([role='tab'], [class*='px-2.5']:not([class*='flex-col'])) { position: relative; }
   .v2 :is(.v2-logo, .v2-login, .v2-link, .v2-inline, .v2-tabs button, .v2-footer__bottom [role='tab'], .v2-footer__legal > div button)::before, .v2 #audience-map button:is([role='tab'], [class*='px-2.5']:not([class*='flex-col']))::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
   /* в листаемом ряду зоне нужно место по высоте */
-  .v2 .v2-tabs { padding-top: 2px; padding-bottom: 2px; margin-top: -2px; margin-bottom: 18px; }
+  .v2 .v2-tabs { margin-top: -2px; margin-bottom: 18px; }
   .v2 .v2-after .v2-link { z-index: 1; }
   .v2 .v2-footer__cols li a { display: block; }
 }
