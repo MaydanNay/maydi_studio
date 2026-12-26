@@ -23,7 +23,7 @@ export function CasesSection() {
           </h2>
           <FadeUp delay={0.12}>
             <p className="mx-auto mt-5 max-w-[50rem] font-sans text-[13px] leading-[1.7] text-[#111111]/80 md:text-[15px]">
-              Прогнали реальные креативы, опросы и сайты — и сравнили с тем, что было в рекламе и метрике.
+              Прогнали реальные креативы, опросы и сайты — и сравнили с тем, что было в рекламе и веб-аналитике.
             </p>
           </FadeUp>
         </header>
