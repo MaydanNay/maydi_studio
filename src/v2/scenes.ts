@@ -287,107 +287,171 @@ function creatives(): Scene {
   }
 }
 
-/** Деньги с клиентов: от каждого летит монета с ₸, столбики партнёра растут. */
+/** Деньги партнёра: стопки монет, на которые падают новые, и большая монета ₸. Объём передаётся размером точек. */
 function money(): Scene {
   const W = 1200
   const H = 725
-  const STEP = 11
-  const EACH = 400
-  const FLY = 950
-  const CYCLE = 9600
-  const HEIGHTS = [2, 3, 4, 5]
+  const GRID = 8.4
   const DARK: RGB = [17, 17, 17]
-  const paint = layers([css(DARK), css(RED), '#fff', css(mix(DARK, [255, 255, 255], 0.55))])
-  const [INK, HOT, WHITE, SOFT] = [0, 1, 2, 3]
-
-  // Клиенты: голова и плечи из точек.
-  const clients = [86, 266, 446, 626].map((y, i) => ({ x: i % 2 ? 170 : 92, y }))
-  const person: [number, number][] = []
-  for (let y = -66; y <= 66; y += STEP) {
-    for (let x = -66; x <= 66; x += STEP) {
-      const head = Math.hypot(x, y + 32) <= 30
-      const body = y >= 6 && y <= 66 && (x / 62) ** 2 + ((y - 66) / 62) ** 2 <= 1
-      if (head || body) person.push([x, y])
+  const BG: RGB = [243, 242, 239]
+  const rowH = GRID * 0.866
+  const clamp = (v: number) => Math.max(0, Math.min(1, v))
+  /** Точка растра: чем темнее место, тем крупнее. */
+  const radius = (d: number) => GRID * 0.6 * Math.sqrt(clamp(d))
+  const halftone = (x0: number, y0: number, x1: number, y1: number, fn: (x: number, y: number) => void) => {
+    for (let j = Math.floor(y0 / rowH); j * rowH <= y1; j++) {
+      const shift = j % 2 ? GRID / 2 : 0
+      for (let x = Math.floor(x0 / GRID) * GRID + shift; x <= x1; x += GRID) fn(x, j * rowH)
     }
   }
-  // Знак ₸.
-  const sign: [number, number][] = []
-  const bar = (x0: number, y0: number, x1: number, y1: number) => {
-    for (let y = y0; y <= y1; y += 14) for (let x = x0; x <= x1; x += 14) sign.push([x, y])
-  }
-  bar(-112, -126, 112, -98)
-  bar(-112, -56, 112, -28)
-  bar(-14, -14, 14, 126)
 
-  // Монеты ложатся по кругу в четыре столбика, пока не наберётся высота каждого.
-  const coins: { col: number; row: number; from: number }[] = []
-  for (let row = 0; row < Math.max(...HEIGHTS); row++) {
-    HEIGHTS.forEach((h, col) => {
-      if (row < h) coins.push({ col, row, from: coins.length % clients.length })
+  // Монета в стопке: цилиндр, видимый чуть сверху. Рисуется один раз и дальше только переставляется.
+  const RX = 98
+  const RY = 31
+  const TH = 40
+  const PAD = 8
+  const sprite = (color: RGB) => {
+    const k = 2
+    const canvas = document.createElement('canvas')
+    canvas.width = (RX + PAD) * 2 * k
+    canvas.height = (RY * 2 + TH + PAD * 2) * k
+    const g = canvas.getContext('2d')!
+    g.scale(k, k)
+    const cx = RX + PAD
+    const cy = RY + PAD
+    // Подложка цвета фона, чтобы монета закрывала те, что за ней.
+    g.fillStyle = css(BG)
+    g.beginPath()
+    g.ellipse(cx, cy, RX + 4, RY + 4, 0, Math.PI, Math.PI * 2)
+    g.ellipse(cx, cy + TH, RX + 4, RY + 4, 0, 0, Math.PI)
+    g.fill()
+    g.fillStyle = css(color)
+    const dot = (x: number, y: number, r: number) => {
+      if (r < 0.5) return
+      g.beginPath()
+      g.arc(x, y, r, 0, Math.PI * 2)
+      g.fill()
+    }
+    // Боковая грань с насечкой: тень по краям, блик левее середины.
+    halftone(cx - RX, cy, cx + RX, cy + TH + RY, (x, y) => {
+      const u = (x - cx) / RX
+      if (Math.abs(u) > 0.99) return
+      const arc = RY * Math.sqrt(1 - u * u)
+      if (y < cy + arc + 3 || y > cy + TH + arc - 2) return
+      const light = Math.exp(-((u + 0.38) ** 2) / 0.07)
+      const reed = Math.floor((Math.asin(u) * 26) / Math.PI) % 2 ? 0.1 : -0.06
+      dot(x, y, radius(0.5 + 0.48 * u * u - 0.42 * light + reed))
     })
-  }
-
-  // Круглая монета в полёте: кольца точек, чтобы край был ровным.
-  const round = (color: number, cx: number, cy: number, radius: number) => {
-    paint.add(color, cx, cy, 5)
-    for (let ring = 1; ring <= 4; ring++) {
-      const d = (radius * ring) / 4
-      for (let i = 0; i < ring * 8; i++) {
-        const angle = (i / (ring * 8)) * Math.PI * 2
-        paint.add(color, cx + Math.cos(angle) * d, cy + Math.sin(angle) * d, 5)
+    // Верхняя грань: светлое поле с мягким переходом.
+    halftone(cx - RX, cy - RY, cx + RX, cy + RY, (x, y) => {
+      const u = (x - cx) / RX
+      const v = (y - cy) / RY
+      const d = u * u + v * v
+      if (d < 0.6) dot(x, y, radius(0.1 + 0.2 * clamp((u + v + 1) / 2) + (d > 0.36 ? 0.12 : 0)))
+    })
+    // Кант сверху и нижняя кромка: ровные ряды точек.
+    const ring = (rx: number, ry: number, yy: number, from: number, to: number, n: number, r: number) => {
+      for (let i = 0; i <= n; i++) {
+        const a = from + ((to - from) * i) / n
+        dot(cx + Math.cos(a) * rx, yy + Math.sin(a) * ry, r)
       }
     }
+    ring(RX - 2, RY - 1, cy, 0, Math.PI * 2, 84, 3.8)
+    ring(RX * 0.86, RY * 0.84, cy, 0, Math.PI * 2, 76, 2.2)
+    ring(RX - 1, RY, cy + TH, 0, Math.PI, 46, 3.4)
+    return canvas
   }
-  // Монета в столбике: видна сбоку, три ряда точек.
-  const flat = (color: number, cx: number, cy: number, r: number) => {
-    for (const [dy, half] of [[-9, 56], [0, 64], [9, 56]]) {
-      for (let x = -half; x <= half; x += 8) paint.add(color, cx + x, cy + dy, r)
+  const black = sprite(DARK)
+  const red = sprite(RED)
+
+  const GROUND = 650
+  const STACKS = [
+    { x: 120, n: 3, every: 2900, shift: 900 },
+    { x: 336, n: 6, every: 2900, shift: 2300 },
+    { x: 552, n: 9, every: 2900, shift: 1600 },
+  ]
+  const FALL = 620
+  const SINK = 560
+
+  // Большая монета.
+  const R = 218
+  const T = 46
+  const COIN_X = 944
+  const COIN_Y = GROUND + TH + RY - R - 2
+  /** Знак ₸ в долях радиуса. */
+  const glyph = (u: number, v: number) =>
+    (Math.abs(u) < 0.42 && ((v > -0.48 && v < -0.33) || (v > -0.22 && v < -0.07))) || (Math.abs(u) < 0.085 && v >= -0.07 && v < 0.52)
+  const paint = layers([css(RED), '#a3160d'])
+
+  const coin = (ctx: CanvasRenderingContext2D, angle: number) => {
+    const c = Math.max(0.04, Math.abs(Math.cos(angle)))
+    const off = T * Math.sin(angle)
+    halftone(COIN_X - R - T, COIN_Y - R, COIN_X + R + T, COIN_Y + R, (x, y) => {
+      const v = (y - COIN_Y) / R
+      if (Math.abs(v) > 1) return
+      const half = R * c * Math.sqrt(1 - v * v)
+      const dx = x - COIN_X - off / 2
+      const u = dx / (R * c)
+      const d = u * u + v * v
+      // Самый край рисуют ровные ряды точек ниже, поэтому растр до него не доходит.
+      if (d <= 0.9) {
+        const tone = clamp(0.5 + (u * 0.55 + v * 0.75) * 0.6)
+        let dark: number
+        if (glyph(u, v)) dark = 1
+        else if (glyph(u - 0.035, v - 0.04)) dark = 0
+        else if (d > 0.74) dark = 0.62 + 0.45 * tone
+        else if (d > 0.6) dark = 0.05
+        else dark = 0.1 + 0.3 * tone
+        const r = radius(dark)
+        if (r > 0.6) paint.add(dark === 1 ? 1 : 0, x, y, r)
+      } else if (d > 1.02 && Math.abs(off) > 1 && dx * Math.sign(off) > 0 && Math.abs(dx) <= half + Math.abs(off) - 3) {
+        const reed = Math.floor((Math.asin(v) * 40) / Math.PI) % 2
+        paint.add(1, x, y, radius(reed ? 0.95 : 0.45))
+      }
+    })
+    // Ровный кант лицевой стороны и задняя кромка.
+    const front = COIN_X + off / 2
+    for (let i = 0; i < 190; i++) {
+      const a = (i / 190) * Math.PI * 2
+      paint.add(0, front + Math.cos(a) * (R * c - 3), COIN_Y + Math.sin(a) * (R - 3), 4.6)
+      if (Math.abs(off) > 6 && Math.cos(a) * Math.sign(off) > 0.05) paint.add(1, front + off + Math.cos(a) * (R * c - 3), COIN_Y + Math.sin(a) * (R - 3), 3.8)
     }
+    paint.paint(ctx)
   }
 
   return {
     w: W,
     h: H,
-    reveal: 900,
+    reveal: 1000,
     draw: (ctx, t) => {
-      const at = t % CYCLE
-      // В конце цикла столбики растворяются, и всё начинается заново.
-      const out = smooth((at - 8700) / 800)
-      let paid = 0
-      const busy = clients.map(() => 0)
-      for (let i = 0; i < coins.length; i++) {
-        const c = coins[i]
-        const p = smooth((at - 500 - i * EACH) / FLY)
-        const x1 = 610 + c.col * 166
-        const y1 = 682 - c.row * 46
-        if (at > 500 + i * EACH) busy[c.from] = Math.max(busy[c.from], 1 - smooth((at - 500 - i * EACH) / 500))
-        if (p <= 0) continue
-        if (p >= 1) {
-          paid++
-          const fresh = 1 - smooth((at - 500 - i * EACH - FLY) / 500)
-          flat(fresh > 0.5 ? HOT : INK, x1, y1, 4.8 * (1 - out))
-          continue
-        }
-        const from = clients[c.from]
-        const x = from.x + 60 + (x1 - from.x - 60) * p
-        const y = from.y + (y1 - from.y) * p - Math.sin(Math.PI * p) * 150
-        if (p > 0.82) flat(HOT, x, y, 4.8)
-        else {
-          round(HOT, x, y, 34)
-          for (const [sx, sy] of sign) paint.add(WHITE, x + sx * 0.19, y + sy * 0.19, 2.4)
-        }
-      }
-      clients.forEach((c, i) => {
-        const hot = busy[i] > 0.4
-        for (const [x, y] of person) paint.add(hot ? HOT : INK, c.x + x * 0.95, c.y + y * 0.95, 4.6 + busy[i])
+      // Монета плавно покачивается и раз в цикл делает оборот.
+      const at = t % 7800
+      const turn = smooth((at - 5200) / 1500)
+      coin(ctx, -0.42 + Math.sin((t / 7800) * Math.PI * 2) * 0.1 + turn * Math.PI * 2)
+
+      STACKS.forEach((s) => {
+        const time = t + s.shift
+        const p = (time % s.every) / FALL
+        const sink = smooth(((time % s.every) - FALL - 500) / SINK)
+        const landed = p >= 1
+        const settle = landed ? Math.sin(clamp((p - 1) * 3.2) * Math.PI) * 5 : 0
+        ctx.save()
+        // Нижняя монета уходит под основание стопки: столбик остаётся той же высоты.
+        ctx.beginPath()
+        ctx.rect(s.x - RX - PAD, -200, (RX + PAD) * 2, GROUND + TH + 200)
+        ctx.ellipse(s.x, GROUND + TH, RX + 5, RY + 5, 0, 0, Math.PI)
+        ctx.clip('nonzero')
+        const place = (img: HTMLCanvasElement, row: number, dy: number) =>
+          ctx.drawImage(img, s.x - RX - PAD, GROUND - row * TH - RY - PAD + dy, (RX + PAD) * 2, RY * 2 + TH + PAD * 2)
+        const down = sink * TH
+        for (let row = 0; row < s.n - 1; row++) place(black, row, down)
+        place(landed ? black : red, s.n - 1, down + settle)
+        // Новая монета падает сверху и ложится на стопку.
+        const fall = Math.min(1, p)
+        ctx.globalAlpha *= smooth(fall / 0.35)
+        place(red, s.n, down + settle - (1 - fall * fall) * 190)
+        ctx.restore()
       })
-      // Большой ₸ над столбиками наливается красным по мере оплат.
-      const share = (paid / coins.length) * (1 - out)
-      for (const [x, y] of sign) {
-        const on = (y + 126) / 252 >= 1 - share
-        paint.add(on ? HOT : SOFT, 859 + x, 176 + y, on ? 6.6 : 3)
-      }
-      paint.paint(ctx)
     },
   }
 }
