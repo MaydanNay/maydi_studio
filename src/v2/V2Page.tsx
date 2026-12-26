@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
-import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
+import { AnimatePresence, MotionConfig, animate, motion } from 'framer-motion'
 import artBurn from '../assets/art-burn.webp'
 import peoplePoster from '../assets/auth-people.jpg'
 import peopleSrc from '../assets/auth-people.mp4'
@@ -118,14 +118,62 @@ function Problem() {
   )
 }
 
+/** Листаемый ряд: `more` — справа есть ещё; при первом показе ряд один раз сдвигается и возвращается. */
+function useRowHint(ref: RefObject<HTMLDivElement | null>) {
+  const [more, setMore] = useState(false)
+  useEffect(() => {
+    const row = ref.current
+    if (!row) return
+    const room = () => row.scrollWidth - row.clientWidth - row.scrollLeft
+    const update = () => setMore(room() > 4)
+    update()
+    row.addEventListener('scroll', update, { passive: true })
+    const resize = new ResizeObserver(update)
+    resize.observe(row)
+
+    let hint: { stop: () => void } | undefined
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        seen.disconnect()
+        if (row.scrollLeft > 0 || room() <= 4 || scrollMode() === 'auto') return
+        hint = animate(0, [0, Math.min(64, room()), 0], {
+          duration: 1.5,
+          delay: 0.5,
+          ease: 'easeInOut',
+          onUpdate: (x) => { row.scrollLeft = x },
+        })
+      },
+      { threshold: 0.9 },
+    )
+    seen.observe(row)
+    // Человек сам взялся за ряд — подсказка не нужна.
+    const cancel = () => {
+      seen.disconnect()
+      hint?.stop()
+    }
+    const events = ['pointerdown', 'touchstart', 'wheel', 'keydown'] as const
+    events.forEach((name) => row.addEventListener(name, cancel, { passive: true }))
+    return () => {
+      cancel()
+      resize.disconnect()
+      row.removeEventListener('scroll', update)
+      events.forEach((name) => row.removeEventListener(name, cancel))
+    }
+  }, [ref])
+  return more
+}
+
 function Solution() {
+  const rowRef = useRef<HTMLDivElement>(null)
+  const more = useRowHint(rowRef)
   const [active, setActive] = useState(solutionTabs[0].id)
   const tab = solutionTabs.find((t) => t.id === active) ?? solutionTabs[0]
   return (
     <section id="solution" className="v2-section">
       <div className="v2-wrap">
         <Head title="Что можно" muted="тестировать" />
-        <div className="v2-tabs" role="tablist" aria-label="Что проверяем">
+        <div ref={rowRef} className={more ? 'v2-tabs has-more' : 'v2-tabs'} role="tablist" aria-label="Что проверяем">
           {solutionTabs.map((t) => (
             <button
               key={t.id}
@@ -134,7 +182,7 @@ function Solution() {
               aria-selected={tab.id === t.id}
               onClick={(e) => {
                 setActive(t.id)
-                // Вкладки стоят в одну строку и листаются: выбранную ставим по центру.
+                // На телефоне вкладки стоят в одну строку и листаются: выбранную ставим по центру.
                 const tab = e.currentTarget
                 const row = tab.parentElement
                 row?.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2, behavior: scrollMode() })
