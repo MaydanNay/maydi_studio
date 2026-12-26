@@ -132,8 +132,8 @@ export function AudienceMapSection({
           </p>
           <h2 className="font-sans text-[clamp(1.6rem,4vw,3rem)] font-medium uppercase leading-[1.06] tracking-[0.04em] text-[#111111]">
             <LineReveal delay={0.05}>
-              <span className="block">Кому показать креатив.</span>
-              <span className="block">География на карте.</span>
+              <span className="block">На каких рынках</span>
+              <span className="block">можно тестировать</span>
             </LineReveal>
           </h2>
           <FadeUp delay={0.12}>
@@ -158,11 +158,14 @@ export function AudienceMapSection({
                   type="button"
                   role="tab"
                   aria-selected={on}
+                  disabled={!live}
                   onClick={() => selectRegion(r.id)}
                   className={`relative inline-flex items-center border px-3 py-2 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.14em] transition-colors md:px-4 ${
                     on
                       ? 'border-[#111111] bg-[#111111] text-[#f2f2f2]'
-                      : 'border-[#111111]/30 bg-transparent text-[#111111] hover:border-[#111111]'
+                      : live
+                        ? 'border-[#111111]/30 bg-transparent text-[#111111] hover:border-[#111111]'
+                        : 'cursor-default border-[#111111]/30 bg-transparent text-[#6b6b6b]'
                   }`}
                 >
                   {r.label}

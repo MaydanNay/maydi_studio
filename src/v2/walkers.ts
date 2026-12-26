@@ -9,7 +9,7 @@ const W = 1450
 const H = 630
 const PAPER: RGB = [243, 242, 239]
 const INK: RGB = [17, 17, 17]
-const RED: RGB = [217, 65, 31]
+const RED: RGB = [220, 36, 24]
 const FADES = 5
 const BLENDS = 6
 
