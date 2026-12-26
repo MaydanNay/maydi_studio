@@ -13,12 +13,12 @@ export function readModeFromHash(hash: string): PartnerMode {
  * Адрес меняем через replaceState, чтобы переключатель не засорял историю.
  */
 export function usePartnerMode(): [PartnerMode, (mode: PartnerMode) => void] {
-  const [mode, setModeState] = useState<PartnerMode>(() =>
-    typeof window === 'undefined' ? 'referral' : readModeFromHash(window.location.hash),
-  )
+  // Пререндер не знает про #resale: начинаем как он, режим из адреса ставим после гидратации.
+  const [mode, setModeState] = useState<PartnerMode>('referral')
 
   useEffect(() => {
     const sync = () => setModeState(readModeFromHash(window.location.hash))
+    sync()
     window.addEventListener('hashchange', sync)
     window.addEventListener('popstate', sync)
     window.addEventListener('app:nav', sync)

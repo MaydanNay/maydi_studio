@@ -58,6 +58,8 @@ test('в вёрстке и тексте нет зашитых цифр тари�
     join(root, 'i18n', 'partners.ru.ts'),
     join(root, 'i18n', 'pricing.ru.ts'),
     join(root, 'components', 'PricingSection.tsx'),
+    join(root, 'v2', 'V2Partners.tsx'),
+    join(root, 'v2', 'PartnerCalculator.tsx'),
     ...readdirSync(join(root, 'components', 'partners'))
       .filter((f) => f.endsWith('.tsx'))
       .map((f) => join(root, 'components', 'partners', f)),

@@ -3,7 +3,7 @@ import { partnersRu as T } from '../../i18n/partners.ru'
 import { tpl } from '../../lib/partnerPricing'
 import { appHref, navigate } from '../../lib/nav'
 import { PartnerApplyModal, openPartnerApply } from './PartnerApplyModal'
-import { AudienceSwitch, Bullets, LaunchesTable, Numbered, ObjectionList, Section, type Audience } from './PartnersPage'
+import { AudienceSwitch, Bullets, LaunchesTable, Numbered, ObjectionList, Section, type Audience } from './partnersShared'
 import { usePartnerMode } from './usePartnerMode'
 import './partners.css'
 

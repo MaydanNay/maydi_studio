@@ -11,7 +11,6 @@ import { FooterCta } from './components/FooterCta'
 import { LeadModal } from './components/LeadModal'
 import type { LeadContext } from './lib/leads'
 import { track } from './lib/analytics'
-import { PartnersPage } from './components/partners/PartnersPage'
 import { PartnersMaterialsPage } from './components/partners/PartnersMaterialsPage'
 import { PartnersObjectionsPage } from './components/partners/PartnersObjectionsPage'
 import { PartnersListPage } from './components/partners/PartnersListPage'
@@ -28,7 +27,6 @@ import { AudienceModeSwitchFixed } from './components/AudienceModeSwitch'
 import { ObjectionsLandingPage } from './components/landings/ObjectionsLandingPage'
 import { ManifestoPage } from './components/ManifestoPage'
 import { WhitepaperPage } from './components/WhitepaperPage'
-import { WhyItWorksPage } from './components/WhyItWorksPage'
 import { creativesLandingRu } from './i18n/creatives.ru'
 import { roastLandingRu } from './i18n/roast.ru'
 import { custdevLandingRu } from './i18n/custdev.ru'
@@ -294,8 +292,6 @@ export default function App() {
             <ManifestoPage />
           ) : isWhitepaper ? (
             <WhitepaperPage />
-          ) : isWhyItWorks ? (
-            <WhyItWorksPage />
           ) : partnerProfileId !== null ? (
             <PartnerProfilePage id={partnerProfileId} />
           ) : isPartnersList ? (
@@ -304,8 +300,6 @@ export default function App() {
             <PartnersMaterialsPage />
           ) : isPartnersObjections ? (
             <PartnersObjectionsPage />
-          ) : isPartners ? (
-            <PartnersPage />
           ) : (
             <>
               <Hero
@@ -339,8 +333,6 @@ export default function App() {
           !isRoast &&
           !isCustdev &&
           !isObjections &&
-          !isWhyItWorks &&
-          !isPartners &&
           !isPartnersMaterials &&
           !isPartnersObjections &&
           !isPartnersList &&
