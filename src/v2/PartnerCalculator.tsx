@@ -18,9 +18,9 @@ import {
 import { makeThrottledTracker } from '../lib/analytics'
 import type { PartnerMode } from '../components/partners/usePartnerMode'
 
-function ResultRow({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+function ResultRow({ label, value, strong, total }: { label: string; value: string; strong?: boolean; total?: boolean }) {
   return (
-    <div className={strong ? 'is-strong' : undefined}>
+    <div className={total ? 'is-total' : strong ? 'is-strong' : undefined}>
       <dt>{label}</dt>
       <dd>{value}</dd>
     </div>
@@ -129,9 +129,13 @@ export function PartnerCalculator({ mode }: { mode: PartnerMode }) {
       </div>
 
       <div className="v2-calc__result" aria-live="polite" data-testid="calc-result">
+        <p className="v2-calc__head" aria-hidden>
+          <b>mimora</b>
+          <span>расчёт партнёра</span>
+        </p>
         <dl>
           {empty ? (
-            <ResultRow label={mode === 'resale' ? T.calc.resale.leftMonth : tpl(T.calc.promo.earnFirst)} value="—" strong />
+            <ResultRow label={mode === 'resale' ? T.calc.resale.leftMonth : tpl(T.calc.promo.earnFirst)} value="—" total />
           ) : mode === 'referral' ? (
             <>
               <ResultRow label={T.calc.promo.tariffCost} value={formatTenge(promoFullCost)} />
@@ -140,21 +144,22 @@ export function PartnerCalculator({ mode }: { mode: PartnerMode }) {
                 value={promoDiscountSum > 0 ? `−${formatTenge(promoDiscountSum)}` : formatTenge(0)}
               />
               <ResultRow label={T.calc.promo.otherFees} value={`−${formatTenge(promo.deductions)}`} />
-              <ResultRow label={tpl(T.calc.promo.earnFirst)} value={formatTenge(promo.earnFirst)} />
+              <ResultRow label={tpl(T.calc.promo.earnFirst)} value={formatTenge(promo.earnFirst)} strong />
               <ResultRow label={tpl(T.calc.promo.earnMid)} value={formatTenge(promo.earnMid)} />
               <ResultRow label={tpl(T.calc.promo.earnAfter)} value={formatTenge(promo.earnAfter)} />
-              <ResultRow label={T.calc.promo.earnYear} value={formatTenge(promo.earnFirstYear)} strong />
+              <ResultRow label={T.calc.promo.earnYear} value={formatTenge(promo.earnFirstYear)} total />
             </>
           ) : (
             <>
               <ResultRow label={T.calc.resale.youPay} value={formatTenge(resale.youPayPerMonth)} />
               <ResultRow label={T.calc.resale.youReceive} value={formatTenge(resale.youReceivePerMonth)} />
-              <ResultRow label={T.calc.resale.leftMonth} value={formatTenge(resale.leftPerMonth)} />
-              <ResultRow label={T.calc.resale.leftYear} value={formatTenge(resale.leftPerYear)} strong />
+              <ResultRow label={T.calc.resale.leftMonth} value={formatTenge(resale.leftPerMonth)} strong />
+              <ResultRow label={T.calc.resale.leftYear} value={formatTenge(resale.leftPerYear)} total />
             </>
           )}
         </dl>
-        {empty ? <p>{T.calc.empty}</p> : null}
+        {empty ? <p className="v2-calc__empty">{T.calc.empty}</p> : null}
+        <i className="v2-calc__barcode" aria-hidden />
       </div>
     </div>
   )
