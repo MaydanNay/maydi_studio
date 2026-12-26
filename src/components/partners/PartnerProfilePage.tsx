@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { pricingRu as T } from '../../i18n/pricing.ru'
 import { DIRECTORY_PARTNERS } from '../../data/partnersDirectory'
 import { appHref, navigate } from '../../lib/nav'
-import { Section } from './PartnersPage'
+import { Section } from './partnersShared'
 import './partners.css'
 
 const LIST_PATH = '/partners/list'

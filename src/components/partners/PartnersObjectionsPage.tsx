@@ -3,7 +3,7 @@ import { partnersRu as T } from '../../i18n/partners.ru'
 import type { ObjectionSection } from '../../i18n/partnersObjections.ru'
 import { appHref, navigate } from '../../lib/nav'
 import { PartnerApplyModal, openPartnerApply } from './PartnerApplyModal'
-import { ObjectionList, Section } from './PartnersPage'
+import { ObjectionList, Section } from './partnersShared'
 import { usePartnerMode } from './usePartnerMode'
 import './partners.css'
 

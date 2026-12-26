@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { pricingRu as T } from '../../i18n/pricing.ru'
 import { DIRECTORY_PARTNERS, type DirectoryPartner } from '../../data/partnersDirectory'
 import { appHref, navigate } from '../../lib/nav'
-import { Section } from './PartnersPage'
+import { Section } from './partnersShared'
 import './partners.css'
 
 export const partnerPath = (id: string) => `/partners/p/${id}`
