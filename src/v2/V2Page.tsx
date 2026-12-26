@@ -1,21 +1,16 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import artBurn from '../assets/art-burn.webp'
-import artHelix from '../assets/art-helix.webp'
-import artNetwork from '../assets/art-network.webp'
-import artPartners from '../assets/art-partners.webp'
 import peoplePoster from '../assets/auth-people.jpg'
 import peopleSrc from '../assets/auth-people.mp4'
 import { AudienceMapSection } from '../components/AudienceMapSection'
 import { CountryDots } from './CountryDots'
 import { cards } from '../components/BehaviorSection'
 import { ComparisonSection } from '../components/ComparisonSection'
-import { included } from '../components/EntryOfferSection'
 import { faqs } from '../components/Faq'
 import { HeroVideoReveal } from '../components/HeroVideoReveal'
 import { LetterReveal } from '../components/MotionText'
 import { SmartScanner } from '../components/SmartScanner'
-import { tags } from '../components/HelixaSection'
 import { layers } from '../components/PersonLayersSection'
 import { partnersRu } from '../i18n/partners.ru'
 import { solutionTabs } from '../i18n/solutionTabs.ru'
@@ -23,7 +18,7 @@ import { track } from '../lib/analytics'
 import type { LeadContext } from '../lib/leads'
 import { tpl } from '../lib/partnerPricing'
 import { FaqSection, Validation } from './blocks'
-import { CrowdArt, DotArt } from './DotArt'
+import { CrowdArt } from './DotArt'
 import { A, Footer, Head, Header, LABS_URL, R, scrollMode } from './shared'
 import { V2Pricing } from './V2Pricing'
 
@@ -149,18 +144,18 @@ function Solution() {
           <motion.div
             key={tab.id}
             role="tabpanel"
-            className="v2-row v2-row--4"
+            className="v2-answer"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.22 }}
           >
-            {tab.steps.map((step, i) => (
-              <article key={step.title} className="v2-cell v2-step">
-                <h3>{i === 0 ? tab.label : step.title}</h3>
-                <p>{step.body.join(' ')}</p>
-              </article>
-            ))}
+            <p>{tab.steps[0].body.join(' ')}</p>
+            <ol aria-label="Что получаете">
+              {tab.steps.slice(1).map((step) => (
+                <li key={step.title}>{step.title}</li>
+              ))}
+            </ol>
           </motion.div>
         </AnimatePresence>
       </div>
@@ -200,66 +195,7 @@ function Layers() {
       </div>
       </div>
       <div className="v2-wrap">
-        <div className="v2-row v2-row--3 v2-row--grid v2-swipe">
-          {layers.map((layer, i) => (
-            <R key={layer.num} className="v2-cell" delay={(i % 3) * 0.09}>
-              <p className="v2-index">{layer.num}</p>
-              <h3>{layer.title}</h3>
-              <p>{layer.body}</p>
-            </R>
-          ))}
-        </div>
-        <p className="v2-note">Связи между слоями и симуляцией ведёт графовый AI-движок Helixa.</p>
-      </div>
-    </section>
-  )
-}
-
-function Helixa() {
-  return (
-    <section id="helixa" className="v2-section">
-      <div className="v2-wrap">
-        <div className="v2-split">
-          <div>
-            <Head eyebrow="[ Как устроено Helixa ]" title="Не промпт в ChatGPT." muted="Свой движок." />
-            <DotArt src={artHelix} className="v2-art--helix" />
-          </div>
-          <R className="v2-split__side" delay={0.09}>
-            <p className="v2-lead">
-              Собран на базе +150к реальных опросов, решений и открытых данных. У AI-людей разные профили и разные реакции —
-              уникальные личности для фокус-групп, а не обычные AI-запросы.
-            </p>
-            <ul className="v2-tags">
-              {tags.map((tag) => (
-                <li key={tag}>{tag}</li>
-              ))}
-            </ul>
-            <p className="v2-note">Пре-тест для рекламы · опросов · лендингов — до закупки трафика</p>
-            <A href="/whitepaper" className="v2-link">
-              подробнее про движок →
-            </A>
-          </R>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/** На /v2 герои — AI-люди, а не агенты; общие тексты v1 не меняем. */
-const toPeople = (text: string) => text.replace('Наши агенты', 'Наши AI-люди').replace('Агенты', 'AI-люди')
-
-function Behavior() {
-  return (
-    <section id="behavior" className="v2-section">
-      <div className="v2-wrap">
-        <Head
-          eyebrow="Механика симуляции"
-          title="Один AI даёт мнение."
-          muted="mimora — поведение."
-          art={artNetwork}
-          lead="У каждого AI-человека — своя биография. Благодаря этому реакции, мнения и решения на то, что вы им показываете, разные."
-        />
-        <div className="v2-row v2-row--3">
+        <div className="v2-row v2-row--3 v2-swipe">
           {cards.map((card, i) => (
             <R key={card.num} className="v2-cell" delay={i * 0.09}>
               <p className="v2-index">{card.num}</p>
@@ -268,9 +204,24 @@ function Behavior() {
             </R>
           ))}
         </div>
-        <div className="v2-ctas">
+        <details className="v2-more">
+          <summary>6 слоёв каждого AI-человека</summary>
+          <div className="v2-row v2-row--3 v2-row--grid">
+            {layers.map((layer) => (
+              <div key={layer.num} className="v2-cell">
+                <h3>{layer.title}</h3>
+                <p>{layer.body}</p>
+              </div>
+            ))}
+          </div>
+        </details>
+        <div className="v2-people__foot">
+          <p>Не промпт в ChatGPT: реакции считает наш движок Helixa.</p>
+          <A href="/whitepaper" className="v2-link">
+            Подробнее про движок →
+          </A>
           <a
-            className="v2-btn v2-btn--ink"
+            className="v2-link"
             href="https://b2c.mimora.io/brands/"
             target="_blank"
             rel="noreferrer"
@@ -284,26 +235,19 @@ function Behavior() {
   )
 }
 
+/** На /v2 герои — AI-люди, а не агенты; общие тексты v1 не меняем. */
+const toPeople = (text: string) => text.replace('Наши агенты', 'Наши AI-люди').replace('Агенты', 'AI-люди')
+
 function Partner({ onBookCall }: { onBookCall: (ctx: LeadContext) => void }) {
   return (
     <section id="partner-offer" className="v2-section">
       <div className="v2-wrap">
         <Head
           eyebrow="Партнёрам · агентствам и маркетологам"
-          art={artPartners}
           title="Станьте партнёром"
           muted="mimora"
           lead="Мы развиваемся через партнёров: агентства и специалисты приводят клиентов и получают долю с их подписок."
         />
-        <div className="v2-row v2-row--3">
-          {included.map((item, i) => (
-            <R key={item.num} className={`v2-cell ${i === 0 ? 'v2-cell--accent' : ''}`} delay={i * 0.09}>
-              <p className="v2-index">{item.num}</p>
-              <h3>{item.title}</h3>
-              <p>{item.body}</p>
-            </R>
-          ))}
-        </div>
         <div className="v2-ctas">
           <button
             type="button"
@@ -364,11 +308,9 @@ function V2Home({ onBookCall }: PageProps) {
             renderCountry={(code, paths, center) => <CountryDots key={code} paths={paths} center={center} />}
           />
           <Layers />
-          <Helixa />
-          <Behavior />
           <ComparisonSection />
           <Partner onBookCall={onBookCall} />
-          <FaqSection title="Вопросы?" items={homeFaq} />
+          <FaqSection title="Вопросы?" items={homeFaq} first={5} />
         </main>
         <Footer onBookCall={() => onBookCall({ source: 'footer' })} />
       </div>

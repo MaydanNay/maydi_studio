@@ -681,3 +681,40 @@ html:has(.v2) .contacts-drawer__close { width: 40px; height: 40px; border: 0; bo
 @media (max-width: 900px) {
   .v2 .v2-ctas > p.v2-ctas__side { margin-left: 0; }
 }
+
+/* Главная читается легче: крупнее текст, больше воздуха, один блок про AI-людей. */
+.v2 main > :is(#problem, #solution, #validation, #comparison, #partner-offer, #faq) { padding-top: 120px; }
+.v2 main .v2-cell > p:not([class]) { font-size: 17px; line-height: 1.55; color: #4a4a4a; }
+.v2 main .v2-people .v2-cell > p:not([class]) { color: rgba(255, 255, 255, 0.82); }
+.v2 .v2-answer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 16px 48px; padding-top: 24px; border-top: 1px solid var(--line); }
+.v2 .v2-answer p { max-width: 34rem; font-size: 24px; line-height: 1.35; letter-spacing: -0.02em; }
+.v2 .v2-answer ol { display: flex; flex-wrap: wrap; gap: 8px 0; font-size: 15px; color: var(--sub); }
+.v2 .v2-answer li + li::before { content: '→'; margin: 0 12px; color: var(--red); }
+.v2 .v2-faq__item[hidden] { display: none; }
+.v2 .v2-faq__all { margin-top: 24px; }
+.v2 .v2-more { margin-top: 8px; border-block: 1px solid rgba(255, 255, 255, 0.22); }
+.v2 .v2-more summary { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; font-size: 18px; font-weight: 500; cursor: pointer; list-style: none; }
+.v2 .v2-more summary::-webkit-details-marker { display: none; }
+.v2 .v2-more summary::after { content: '+'; font-size: 28px; font-weight: 300; line-height: 1; }
+.v2 .v2-more[open] summary::after { content: '−'; }
+.v2 .v2-people__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; margin-top: 32px; }
+.v2 .v2-people__foot p { margin-right: auto; color: rgba(255, 255, 255, 0.82); }
+.v2 .v2-people__foot .v2-link { color: #fff; }
+.v2 #partner-offer .v2-head { margin-bottom: 0; }
+.v2 #partner-offer .v2-ctas { margin-top: 32px; }
+@media (max-width: 900px) {
+  .v2 main > :is(#problem, #solution, #validation, #comparison, #partner-offer, #faq) { padding-top: 72px; }
+  .v2 .v2-answer p { font-size: 19px; }
+  .v2 .v2-people__foot p { margin-right: 0; }
+}
+@media (max-width: 600px) {
+  .v2 .v2-answer ol { font-size: 13px; }
+  .v2 .v2-answer li + li::before { margin: 0 6px; }
+}
+
+/* Без линий над заголовками: блоки разделяет воздух. */
+.v2 main .v2-head, .v2 main :is(#audience-map, #comparison) header { border-top: 0; padding-top: 0; }
+.v2 main > :is(#problem, #solution, #validation, #audience-map, #comparison, #partner-offer, #faq) { padding-top: 144px; }
+@media (max-width: 900px) {
+  .v2 main > :is(#problem, #solution, #validation, #audience-map, #comparison, #partner-offer, #faq) { padding-top: 80px; }
+}
