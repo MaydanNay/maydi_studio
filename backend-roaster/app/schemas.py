@@ -147,8 +147,17 @@ class LeadRequest(BaseModel):
     note: str | None = Field(default=None, max_length=1000)
     partner_mode: Literal["referral", "resale", "both"] | None = None
     consent: bool = False
+    plan: str | None = Field(default=None, max_length=200)
+    # Формат не проверяем: из-за опечатки в необязательном поле заявка теряться не должна.
+    email: str | None = Field(default=None, max_length=200)
     # Ловушка для ботов: настоящая форма оставляет поле пустым.
     website: str | None = Field(default=None, max_length=200)
+
+    @field_validator("roast_source", mode="before")
+    @classmethod
+    def cut_roast_source(cls, value: object) -> object:
+        """Длинная ссылка с метками не должна отклонять заявку."""
+        return value[:500] if isinstance(value, str) else value
 
     @field_validator("name", "contact")
     @classmethod
@@ -242,6 +251,8 @@ class LeadListItem(BaseModel):
     buyerRole: str | None = None
     note: str | None = None
     partnerMode: str | None = None
+    plan: str | None = None
+    email: str | None = None
 
 
 class LeadListResponse(BaseModel):

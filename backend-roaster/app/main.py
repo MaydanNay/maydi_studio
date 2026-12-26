@@ -13,11 +13,14 @@ from app.api.routes import router
 from app.config import get_settings
 from app.db import init_db
 from app.seed import import_leads_jsonl_if_needed, seed_projects_if_empty
+from app.services.auth import admin_enabled
 
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s %(levelname)s [%(name)s] %(message)s",
 )
+
+logger = logging.getLogger(__name__)
 
 settings = get_settings()
 
@@ -25,6 +28,8 @@ settings = get_settings()
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     init_db(settings)
+    if not admin_enabled(settings):
+        logger.warning("Admin login is disabled: set your own ADMIN_PASSWORD in .env")
     seed_projects_if_empty(settings)
     import_leads_jsonl_if_needed(settings)
     yield

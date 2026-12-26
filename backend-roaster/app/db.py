@@ -43,7 +43,9 @@ CREATE TABLE IF NOT EXISTS leads (
   niche TEXT,
   buyer_role TEXT,
   note TEXT,
-  partner_mode TEXT
+  partner_mode TEXT,
+  plan TEXT,
+  email TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_projects_sort ON projects(sort_order);
@@ -76,9 +78,9 @@ def connect(settings: Settings) -> sqlite3.Connection:
 
 
 def _ensure_lead_columns(conn: sqlite3.Connection) -> None:
-    """Старые базы создавались без колонок партнёрской заявки: добавляем, данные не трогаем."""
+    """Старые базы создавались без части колонок заявки: добавляем, данные не трогаем."""
     existing = {row["name"] for row in conn.execute("PRAGMA table_info(leads)")}
-    for column in ("note", "partner_mode"):
+    for column in ("note", "partner_mode", "plan", "email"):
         if column not in existing:
             conn.execute(f"ALTER TABLE leads ADD COLUMN {column} TEXT")
 

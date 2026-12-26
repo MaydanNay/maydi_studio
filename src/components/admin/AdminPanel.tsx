@@ -22,6 +22,8 @@ type Lead = {
   objectionTitles?: string[]
   niche?: string | null
   buyerRole?: string | null
+  plan?: string | null
+  email?: string | null
 }
 
 export function AdminPanel() {
@@ -197,11 +199,11 @@ export function AdminPanel() {
                     <span className="admin-field__label mb-0">{lead.createdAt}</span>
                   </div>
                   <p className="mt-1 font-[family-name:var(--font-jetbrains)] text-[12px]">
-                    {lead.contact} · {lead.source}
+                    {[lead.contact, lead.email, lead.source].filter(Boolean).join(' · ')}
                   </p>
-                  {lead.niche || lead.buyerRole ? (
+                  {lead.plan || lead.niche || lead.buyerRole ? (
                     <p className="mt-1 font-[family-name:var(--font-jetbrains)] text-[11px] text-[#6b6b6b]">
-                      {[lead.niche, lead.buyerRole].filter(Boolean).join(' · ')}
+                      {[lead.plan, lead.niche, lead.buyerRole].filter(Boolean).join(' · ')}
                     </p>
                   ) : null}
                 </li>

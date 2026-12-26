@@ -14,6 +14,15 @@ from app.config import Settings
 
 COOKIE_NAME = "mimora_admin"
 
+# Эти значения лежат в публичном репозитории, поэтому ничего не защищают.
+_PUBLIC_PASSWORDS = {"mimora", "change-me"}
+_PUBLIC_SECRETS = {"change-me-to-a-long-random-string"}
+
+
+def admin_enabled(settings: Settings) -> bool:
+    password = settings.admin_password.strip()
+    return bool(password) and password not in _PUBLIC_PASSWORDS
+
 
 @dataclass(frozen=True)
 class AdminSession:
@@ -21,8 +30,10 @@ class AdminSession:
 
 
 def _secret(settings: Settings) -> bytes:
-    raw = (settings.admin_session_secret or settings.admin_password or "dev").encode("utf-8")
-    return hashlib.sha256(raw).digest()
+    secret = settings.admin_session_secret.strip()
+    if not secret or secret in _PUBLIC_SECRETS:
+        secret = settings.admin_password
+    return hashlib.sha256(secret.encode("utf-8")).digest()
 
 
 def create_session_token(settings: Settings) -> str:
@@ -74,9 +85,9 @@ def clear_session_cookie(response: Response, settings: Settings | None = None) -
 
 
 def verify_password(settings: Settings, password: str) -> bool:
-    expected = settings.admin_password or ""
-    if not expected:
+    if not admin_enabled(settings):
         return False
+    expected = settings.admin_password
     # Hash first so compare_digest always sees equal-length digests
     # (raw compare_digest raises if lengths differ).
     left = hashlib.sha256(password.encode("utf-8")).digest()
@@ -86,7 +97,7 @@ def verify_password(settings: Settings, password: str) -> bool:
 
 def require_admin(request: Request, settings: Settings) -> AdminSession:
     token = request.cookies.get(COOKIE_NAME)
-    if not token:
+    if not token or not admin_enabled(settings):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Unauthorized")
     session = parse_session_token(token, settings)
     if not session:
