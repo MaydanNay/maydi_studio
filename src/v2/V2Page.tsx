@@ -170,10 +170,10 @@ function Solution() {
 }
 
 // Объём проверки на главной короче, чем в общих данных: одна строка под процентом.
-const checked: Record<string, { stat: string; note: string; label?: string }> = {
+const checked: Record<string, { stat: string; note: string }> = {
   'Реклама и креативы': { stat: '+1 000', note: 'реальных бизнес-креативов' },
   'Опросы и решения': { stat: '+150к', note: 'реальных опросов' },
-  'Лендинги и сайты': { stat: '+50', note: 'реальных сайтов', label: 'Совпадение с данными веб-аналитики' },
+  'Лендинги и сайты': { stat: '+50', note: 'реальных сайтов' },
 }
 
 /** «Совпадение по кликам 75–83%.» → крупная цифра и подпись; тексты общие с другими страницами. */
@@ -190,7 +190,7 @@ function Validation() {
           eyebrow="Не теория и не «магическая» цифра."
           title="Мы сверили"
           muted="с живым трафиком"
-          lead="Прогнали реальные креативы, опросы и сайты — и сравнили с тем, что было в рекламе и метрике."
+          lead="Прогнали реальные креативы, опросы и сайты — и сравнили с тем, что было в рекламе и веб-аналитике."
         />
         <div className="v2-row v2-row--3">
           {VALIDATION_METRICS.map((m, i) => (
@@ -200,7 +200,7 @@ function Validation() {
                 {m.beta ? <em> бета</em> : null}
               </p>
               <p className="v2-stat">{matchOf(m.body).value}</p>
-              <p className="v2-cell__note">{checked[m.kicker].label ?? matchOf(m.body).label}</p>
+              <p className="v2-cell__note">{matchOf(m.body).label}</p>
               <p className="v2-cell__foot">
                 <b>{checked[m.kicker].stat}</b> {checked[m.kicker].note}
               </p>
