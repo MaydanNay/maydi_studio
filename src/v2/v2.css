@@ -838,6 +838,7 @@ html:has(.v2) .contacts-drawer__close { width: 40px; height: 40px; border: 0; bo
 .v2 .v2-calc__result .is-strong dd { font-size: 19px; font-weight: 600; }
 .v2 .v2-calc__result dl > .is-total { display: block; margin-top: 8px; padding-top: 18px; border-top: 1px dashed var(--ink); text-align: center; }
 .v2 .v2-calc__result dl > .is-total::before { content: none; }
+.v2 .v2-calc__result dl > .is-strong + .is-total { margin-top: -6px; border-top: 0; }
 .v2 .v2-calc__result .is-total dt { max-width: none; }
 .v2 .v2-calc__result .is-total dd { margin-top: 6px; font-size: clamp(36px, 4.4vw, 56px); font-weight: 300; line-height: 1.05; letter-spacing: -0.05em; color: var(--red); }
 .v2 .v2-calc__result > p:not(.v2-calc__head) { margin-top: 12px; text-align: center; font-size: 15px; color: var(--sub); }
