@@ -72,12 +72,16 @@ html:has(.v2) body { background: #f3f2ef; }
 .v2 .v2-hero { display: flex; align-items: center; min-height: min(640px, 72svh); padding-top: 80px; padding-bottom: 72px; }
 .v2 .v2-hero__text { max-width: 800px; }
 .v2 .v2-intro { position: relative; isolation: isolate; overflow: hidden; background: #f3f2ef; }
-.v2 .v2-intro__image { position: absolute; inset: 0; z-index: -1; background: right bottom / auto var(--crowd) no-repeat; --crowd: 43%; }
-.v2 .v2-intro__image canvas { position: absolute; right: 0; bottom: 0; width: auto; height: var(--crowd); aspect-ratio: 1450 / 630; max-width: none; }
+/* Толпа: --crowd это высота от блока, --crowd-out насколько она уходит за правый край. Выше нельзя: головы упрутся в заголовок. */
+.v2 .v2-intro__image { position: absolute; inset: 0; z-index: -1; background: right calc(var(--crowd-out) * -1) bottom 0 / auto var(--crowd) no-repeat; --crowd: 50%; --crowd-out: 2.5vw; }
+.v2 .v2-intro__image canvas { position: absolute; right: calc(var(--crowd-out) * -1); bottom: 0; width: auto; height: var(--crowd); aspect-ratio: 1450 / 630; max-width: none; }
 .v2 .v2-intro__image.is-live { background-image: none !important; }
 .v2 .v2-intro .v2-hero__copy, .v2 .v2-intro .v2-ctas { max-width: 34rem; }
+@media (min-width: 1501px) {
+  .v2 .v2-intro__image { --crowd: 55%; }
+}
 @media (min-width: 901px) and (max-width: 1250px) {
-  .v2 .v2-intro__image { --crowd: 34%; }
+  .v2 .v2-intro__image { --crowd: 41%; --crowd-out: 8vw; }
   .v2 .v2-intro .v2-hero__copy { max-width: 28rem; }
 }
 .v2 .v2-intro .v2-eyebrow { color: var(--sub); }
@@ -155,8 +159,12 @@ html:has(.v2) body { background: #f3f2ef; }
 .v2 .v2-cell > p.v2-stat { margin-bottom: 10px; font-size: clamp(48px, 5.4vw, 76px); font-weight: 300; line-height: 1; letter-spacing: -0.05em; color: var(--ink); }
 .v2 .v2-cell > p.v2-cell__note { font-weight: 500; color: var(--ink); }
 .v2 .v2-cell > p.v2-cell__foot { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
-.v2 .v2-cell__foot b { display: block; margin-bottom: 2px; font-size: 22px; font-weight: 500; line-height: 1.3; letter-spacing: -0.02em; color: var(--ink); }
+.v2 .v2-cell__foot b { margin-right: 4px; white-space: nowrap; font-size: 22px; font-weight: 500; line-height: 1.3; letter-spacing: -0.02em; color: var(--ink); }
 .v2 .v2-stat { white-space: nowrap; }
+/* Подзаголовок в одну строку на всю ширину блока; на узких экранах переносится. */
+.v2 #validation .v2-head .v2-lead { max-width: none; }
+.v2 #problem .v2-cell > p.v2-stat { margin-bottom: 18px; font-size: clamp(38px, 4.3vw, 60px); }
+.v2 #problem .v2-cell__big { margin-bottom: 8px; }
 .v2 .v2-cell--accent { box-shadow: inset 0 2px 0 var(--ink); }
 .v2 .v2-cell--accent h3 { color: var(--red); }
 .v2 .v2-step { min-height: 200px; justify-content: space-between; gap: 40px; }
@@ -164,8 +172,9 @@ html:has(.v2) body { background: #f3f2ef; }
 .v2 .v2-after { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px; margin-top: 8px; padding-top: 24px; border-top: 1px solid var(--line); }
 .v2 .v2-after p { max-width: 46rem; }
 
-.v2 .v2-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
-.v2 .v2-tabs button { height: 40px; padding: 0 18px; border-radius: 999px; background: #f1f1f0; font-size: 14px; font-weight: 500; transition: background 0.2s, color 0.2s; }
+.v2 .v2-tabs { position: relative; display: flex; gap: 8px; margin-bottom: 32px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.v2 .v2-tabs::-webkit-scrollbar { display: none; }
+.v2 .v2-tabs button { flex: none; height: 40px; padding: 0 18px; border-radius: 999px; background: #f1f1f0; font-size: 14px; font-weight: 500; transition: background 0.2s, color 0.2s; }
 .v2 .v2-tabs button[aria-selected='true'] { background: var(--ink); color: #fff; }
 
 .v2 .v2-split { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; border-top: 1px solid #1a1a1a; }
@@ -261,7 +270,7 @@ html:has(.v2) body { background: #f3f2ef; }
   .v2 .v2-split { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .v2 .v2-hero { min-height: 0; padding-top: 48px; padding-bottom: 0; }
   .v2 .v2-intro { display: flex; flex-direction: column; }
-  .v2 .v2-intro__image { order: 2; position: relative; height: 220px; margin-top: 8px; --crowd: 91%; }
+  .v2 .v2-intro__image { order: 2; position: relative; height: 256px; margin-top: 8px; --crowd: 92%; --crowd-out: 0px; }
   .v2 .v2-split { gap: 0; }
   .v2 .v2-split__side { padding-top: 20px; }
   .v2 .v2-row--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -381,9 +390,9 @@ html:has(.v2) .contacts-drawer__close { width: 40px; height: 40px; border: 0; bo
   .v2 .v2-head { padding-top: 20px; }
 
   /* вкладки и страны: одна строка, листается пальцем */
-  .v2 .v2-tabs, .v2 #audience-map div:has(> button[class*='px-2.5']) { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; }
-  .v2 .v2-tabs { position: relative; margin: 0 -24px 20px; padding: 0 24px; }
-  .v2 .v2-tabs button, .v2 #audience-map button[class*='px-2.5'] { flex: none; }
+  .v2 #audience-map div:has(> button[class*='px-2.5']) { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; }
+  .v2 .v2-tabs { margin: 0 -24px 20px; padding: 0 24px; }
+  .v2 #audience-map button[class*='px-2.5'] { flex: none; }
 
   /* шаги проверки: заголовок и текст рядом */
   .v2 .v2-row--4 { grid-template-columns: minmax(0, 1fr); }
@@ -398,9 +407,10 @@ html:has(.v2) .contacts-drawer__close { width: 40px; height: 40px; border: 0; bo
   .v2 .v2-cell:has(> .v2-index) > :not(.v2-index) { grid-column: 2; }
   .v2 .v2-cell:has(> .v2-index) h3 { margin-bottom: 6px; }
   .v2 .v2-cell > p.v2-cell__big { font-size: 20px; }
-  .v2 #problem .v2-cell { padding: 16px 0; }
+  .v2 #problem .v2-cell { padding: 20px 0; }
+  .v2 #problem .v2-cell > p.v2-stat { margin-bottom: 10px; }
   .v2 .v2-cell > p.v2-cell__foot { margin-top: 14px; padding-top: 12px; }
-  .v2 .v2-cell__foot b { display: inline; margin-right: 6px; font-size: 16px; }
+  .v2 .v2-cell__foot b { font-size: 16px; }
 
   /* слои AI-человека: карточки вбок, следующая выглядывает */
   .v2 .v2-swipe { display: flex; margin: 0 -24px; padding: 0 24px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-left: 24px; }
