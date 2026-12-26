@@ -61,14 +61,14 @@ export function EntryOfferSection({
                   key={item.num}
                   className={
                     accent
-                      ? 'flex flex-col border border-[#d9411f] bg-[#d9411f]/[0.08] p-4 md:p-5'
+                      ? 'flex flex-col border border-[#dc2418] bg-[#dc2418]/[0.08] p-4 md:p-5'
                       : 'flex flex-col border border-[#111111] bg-[#f2f2f2] p-4 md:p-5'
                   }
                 >
                   <p
                     className={
                       accent
-                        ? 'mb-3 font-[family-name:var(--font-jetbrains)] text-[10px] tracking-[0.2em] text-[#d9411f]'
+                        ? 'mb-3 font-[family-name:var(--font-jetbrains)] text-[10px] tracking-[0.2em] text-[#dc2418]'
                         : 'mb-3 font-[family-name:var(--font-jetbrains)] text-[10px] tracking-[0.2em] text-[#6b6b6b]'
                     }
                   >

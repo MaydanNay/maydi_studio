@@ -8,7 +8,7 @@ import links from '../assets/dots/network-links.json'
 import partnersDots from '../assets/dots/partners.bin?url'
 import { circle, clamp, css, layers, loadDots, mix, seeded, smooth, type RGB, type Scene } from './dots'
 
-const RED: RGB = [217, 65, 31]
+const RED: RGB = [220, 36, 24]
 const wave = (v: number) => (1 + Math.sin(v)) / 2
 
 /** Бюджет сгорает: красные точки отрываются от квадрата и улетают. */
@@ -66,7 +66,7 @@ async function network(): Promise<Scene> {
     h,
     draw: (ctx, t) => {
       for (const red of [0, 1]) {
-        ctx.fillStyle = red ? 'rgb(240 172 154)' : 'rgb(150 150 150)'
+        ctx.fillStyle = red ? 'rgb(241 159 151)' : 'rgb(150 150 150)'
         ctx.beginPath()
         for (const [ax, ay, bx, by, n, isRed] of links) {
           if (isRed !== red) continue
@@ -141,7 +141,7 @@ function helix(): Scene {
   const SIDES = 3
   // Цвета по глубине: сзади, сбоку, спереди.
   const ink: RGB[] = [[158, 158, 158], [92, 92, 92], [17, 17, 17]]
-  const red: RGB[] = [[240, 172, 154], [229, 118, 92], RED]
+  const red: RGB[] = [[241, 159, 151], [231, 97, 87], RED]
   const shade = (side: number, z: number) => {
     const at = (c: RGB[]) => (z < 0 ? mix(c[1], c[0], -z) : mix(c[1], c[2], z))
     return css(mix(at(ink), at(red), side / (SIDES - 1)))
@@ -152,7 +152,7 @@ function helix(): Scene {
   const half = (DEPTHS / 2) * SIDES
   const back = layers(names.slice(0, half))
   const front = layers(names.slice(half))
-  const rungColors = ['rgb(140 140 140)', 'rgb(186 152 143)', 'rgb(236 160 141)']
+  const rungColors = ['rgb(140 140 140)', 'rgb(187 146 141)', 'rgb(238 146 138)']
 
   const rnd = seeded(20)
   const sideOf = (x: number) => {

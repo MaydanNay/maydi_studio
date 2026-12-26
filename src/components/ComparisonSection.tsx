@@ -25,7 +25,7 @@ export function ComparisonSection({ costRow = false }: { costRow?: boolean }) {
             <thead>
               <tr className="border-b border-[#111111] bg-[#111111] text-[#f2f2f2]">
                 <th className="px-4 py-3 font-medium uppercase tracking-[0.06em]">Критерий</th>
-                <th className="border-x border-[#d9411f] bg-[#d9411f] px-4 py-3 font-medium uppercase tracking-[0.06em] text-white">
+                <th className="border-x border-[#dc2418] bg-[#dc2418] px-4 py-3 font-medium uppercase tracking-[0.06em] text-white">
                   <Brandify text="mimora (AI-аудитория)" />
                 </th>
                 <th className="px-4 py-3 font-medium uppercase tracking-[0.06em]">Фокус-группа / кастдев</th>
@@ -35,7 +35,7 @@ export function ComparisonSection({ costRow = false }: { costRow?: boolean }) {
             <tbody className="divide-y divide-[#d6d6d6] text-[#111111]">
               <tr>
                 <td className="px-4 py-3 font-medium">Скорость проверки</td>
-                <td className="border-x border-[#d9411f]/25 bg-[#d9411f]/[0.07] px-4 py-3 font-medium text-[#111111]">
+                <td className="border-x border-[#dc2418]/25 bg-[#dc2418]/[0.07] px-4 py-3 font-medium text-[#111111]">
                   Несколько минут
                 </td>
                 <td className="px-4 py-3 text-[#111111]/75">1–3 недели</td>
@@ -43,7 +43,7 @@ export function ComparisonSection({ costRow = false }: { costRow?: boolean }) {
               </tr>
               <tr>
                 <td className="px-4 py-3 font-medium">Гипотез за цикл</td>
-                <td className="border-x border-[#d9411f]/25 bg-[#d9411f]/[0.07] px-4 py-3 font-medium text-[#111111]">
+                <td className="border-x border-[#dc2418]/25 bg-[#dc2418]/[0.07] px-4 py-3 font-medium text-[#111111]">
                   200–300 креативов
                 </td>
                 <td className="px-4 py-3 text-[#111111]/75">3–5 концепций</td>
@@ -51,7 +51,7 @@ export function ComparisonSection({ costRow = false }: { costRow?: boolean }) {
               </tr>
               <tr>
                 <td className="px-4 py-3 font-medium">{costRow ? 'Во что обходится' : 'Риск слива бюджета'}</td>
-                <td className="border-x border-[#d9411f]/25 bg-[#d9411f]/[0.07] px-4 py-3 font-medium text-[#111111]">
+                <td className="border-x border-[#dc2418]/25 bg-[#dc2418]/[0.07] px-4 py-3 font-medium text-[#111111]">
                   {costRow ? 'Без рекламного бюджета: тест до трафика' : 'Минимальный (тест до трафика)'}
                 </td>
                 <td className="px-4 py-3 text-[#111111]/75">Высокие затраты на рекрутинг</td>
@@ -59,7 +59,7 @@ export function ComparisonSection({ costRow = false }: { costRow?: boolean }) {
               </tr>
               <tr>
                 <td className="px-4 py-3 font-medium">Когда применять</td>
-                <td className="border-x border-[#d9411f]/25 bg-[#d9411f]/[0.07] px-4 py-3 font-medium text-[#111111]">
+                <td className="border-x border-[#dc2418]/25 bg-[#dc2418]/[0.07] px-4 py-3 font-medium text-[#111111]">
                   До запуска рекламы, отсев слабых офферов
                 </td>
                 <td className="px-4 py-3 text-[#111111]/75">Глубокий поиск смыслов и цены</td>
