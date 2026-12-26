@@ -700,8 +700,9 @@ html:has(.v2) .contacts-drawer__close { width: 40px; height: 40px; border: 0; bo
 .v2 .v2-more { margin-top: 8px; border-block: 1px solid rgba(255, 255, 255, 0.22); }
 .v2 .v2-more summary { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; font-size: 18px; font-weight: 500; cursor: pointer; list-style: none; }
 .v2 .v2-more summary::-webkit-details-marker { display: none; }
-.v2 .v2-more summary::after { content: '+'; font-size: 28px; font-weight: 300; line-height: 1; }
-.v2 .v2-more[open] summary::after { content: '−'; }
+/* Плюс и минус нарисованы линиями: символ шрифта стоял не по центру круга. */
+.v2 .v2-more summary::after { content: ''; --bar: linear-gradient(currentColor, currentColor); background-image: var(--bar), var(--bar); background-size: 14px 2px, 2px 14px; background-position: center; background-repeat: no-repeat; }
+.v2 .v2-more[open] summary::after { background-size: 14px 2px, 0 0; }
 .v2 .v2-people__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; margin-top: 32px; }
 .v2 .v2-people__foot p { margin-right: auto; color: rgba(255, 255, 255, 0.82); }
 .v2 .v2-people__foot .v2-link { color: #fff; }
@@ -727,9 +728,9 @@ html:has(.v2) .contacts-drawer__close { width: 40px; height: 40px; border: 0; bo
 /* «6 слоёв»: видно, что это кнопка, и без наведения (на телефоне его нет). */
 .v2 .v2-more { border: 0; }
 .v2 .v2-more summary { padding: 18px 24px; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 999px; background: rgba(255, 255, 255, 0.06); transition: background 0.2s, border-color 0.2s; }
-.v2 .v2-more summary::after { flex: none; width: 36px; height: 36px; margin-left: 16px; border-radius: 999px; background: #fff; color: var(--ink); text-align: center; line-height: 34px; transition: background 0.2s, color 0.2s; }
+.v2 .v2-more summary::after { flex: none; width: 36px; height: 36px; margin-left: 16px; border-radius: 999px; background-color: #fff; color: var(--ink); transition: background-color 0.2s, color 0.2s; }
 .v2 .v2-more summary:hover { background: rgba(255, 255, 255, 0.14); border-color: #fff; }
-.v2 .v2-more summary:hover::after { background: var(--red); color: #fff; }
+.v2 .v2-more summary:hover::after { background-color: var(--red); color: #fff; }
 .v2 .v2-more[open] summary { margin-bottom: 8px; }
 
 /* Одинаковый шаг и у тёмного блока с подвалом. */

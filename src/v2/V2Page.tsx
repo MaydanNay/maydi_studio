@@ -205,7 +205,7 @@ function Layers() {
           ))}
         </div>
         <details className="v2-more">
-          <summary>6 слоёв каждого AI-человека</summary>
+          <summary><span>6 слоёв каждого <span style={{ whiteSpace: 'nowrap' }}>AI-человека</span></span></summary>
           <div className="v2-row v2-row--3 v2-row--grid">
             {layers.map((layer) => (
               <div key={layer.num} className="v2-cell">
