@@ -3,6 +3,7 @@ import './v2.css'
 import type { ReactNode } from 'react'
 import { MotionConfig } from 'framer-motion'
 import artBurn from '../assets/art-burn.webp'
+import artCreatives from '../assets/art-creatives.webp'
 import artHelix from '../assets/art-helix.webp'
 import artNetwork from '../assets/art-network.webp'
 import { LazyRoaster } from '../components/landings/LazyRoaster'
@@ -130,7 +131,7 @@ function Creatives({ onBookCall }: { onBookCall: Book }) {
       </section>
       <section className="v2-section">
         <div className="v2-wrap">
-          <Head eyebrow={T.pain.eyebrow} title="Бюджет сгорает" muted="на проверке слабых макетов" art={artBurn} />
+          <Head eyebrow={T.pain.eyebrow} title="Бюджет сгорает" muted="на проверке слабых макетов" art={artCreatives} />
           <Cards cards={T.pain.cards} />
         </div>
       </section>

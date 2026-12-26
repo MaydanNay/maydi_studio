@@ -1,4 +1,5 @@
 import artBurn from '../assets/art-burn.webp'
+import artCreatives from '../assets/art-creatives.webp'
 import artHelix from '../assets/art-helix.webp'
 import artNetwork from '../assets/art-network.webp'
 import artPartners from '../assets/art-partners.webp'
@@ -195,7 +196,98 @@ function helix(): Scene {
   }
 }
 
+/** Макеты на проверке: слабые по очереди краснеют и рассыпаются, сильный остаётся. */
+function creatives(): Scene {
+  const W = 1048
+  const H = 738
+  const CARD_W = 296
+  const CARD_H = 332
+  const STEP = 12
+  const WINNER = 4
+  const CYCLE = 9000
+  const ORDER = [0, 5, 2, 3, 1]
+  const DARK: RGB = [17, 17, 17]
+  const GREY: RGB = [178, 176, 172]
+  // Шаги цвета от чёрного и серого к красному: заливок на кадр остаётся немного.
+  const STEPS = 6
+  const names = [DARK, GREY].flatMap((from) => Array.from({ length: STEPS }, (_, i) => css(mix(from, RED, i / (STEPS - 1)))))
+  const paint = layers(names)
+  const rnd = seeded(20)
+
+  type Ink = { x: number; y: number; r: number; card: number; base: 0 | 1; red: boolean; a: number; b: number }
+  const dots: Ink[] = []
+  for (let card = 0; card < 6; card++) {
+    const left = 24 + (card % 3) * (CARD_W + 56)
+    const top = 22 + Math.floor(card / 3) * (CARD_H + 34)
+    const add = (x: number, y: number, r: number, base: 0 | 1, red = false) =>
+      dots.push({ x: left + x, y: top + y, r, card, base, red, a: rnd(), b: rnd() })
+    const area = (x0: number, y0: number, x1: number, y1: number, fn: (x: number, y: number) => void) => {
+      for (let y = y0; y <= y1; y += STEP) for (let x = x0; x <= x1; x += STEP) fn(x, y)
+    }
+    // Рамка.
+    for (let x = 0; x <= CARD_W - 8; x += STEP) for (const y of [0, CARD_H - 8]) add(x, y, 2.6, 1)
+    for (let y = STEP; y < CARD_H - 8; y += STEP) for (const x of [0, CARD_W - 8]) add(x, y, 2.6, 1)
+    // Картинка макета: у каждого своя.
+    area(24, 24, 264, 180, (x, y) => {
+      const u = (x - 24) / 240
+      const v = (y - 24) / 156
+      const shape = [
+        Math.hypot((u - 0.5) * 1.5, v - 0.5) < 0.34,
+        v > 1 - 1.5 * Math.min(u, 1 - u),
+        Math.abs(u - v) < 0.2,
+        Math.floor(u * 5) % 2 === 0 && v > 0.55 - u * 0.4,
+        Math.hypot((u - 0.5) * 1.5, v - 0.38) < 0.22 || (v > 0.68 && Math.abs(u - 0.5) * 1.5 < 0.5 - (1 - v) * 0.5),
+        Math.hypot((u - 0.3) * 1.5, v - 0.4) < 0.24 || Math.hypot((u - 0.7) * 1.5, v - 0.65) < 0.2,
+      ][card]
+      add(x, y, shape ? 5 : 1.8, shape ? 0 : 1)
+    })
+    // Две строки текста и кнопка.
+    area(24, 212, 216 + (card % 2) * 36, 212, (x, y) => add(x, y, 4.4, 0))
+    area(24, 236, 168 + (card % 3) * 24, 236, (x, y) => add(x, y, 3.4, 1))
+    area(24, 272, 132, 296, (x, y) => add(x, y, 5, card === WINNER ? 0 : 1, card === WINNER))
+  }
+  // Галочка у сильного макета.
+  const winX = 24 + (WINNER % 3) * (CARD_W + 56)
+  const winY = 22 + Math.floor(WINNER / 3) * (CARD_H + 34)
+  const tick: [number, number][] = []
+  for (let i = 0; i <= 3; i++) tick.push([196 + i * 11, 276 + i * 11])
+  for (let i = 1; i <= 6; i++) tick.push([229 + i * 8, 309 - i * 11])
+
+  return {
+    w: W,
+    h: H,
+    reveal: 900,
+    draw: (ctx, t) => {
+      const at = t % CYCLE
+      // В конце цикла рассыпавшиеся макеты собираются обратно.
+      const back = smooth((at - 7600) / 1200)
+      const won = smooth((at - 5600) / 500) * (1 - back)
+      for (const d of dots) {
+        const turn = ORDER.indexOf(d.card)
+        if (turn < 0) {
+          paint.add(d.red ? STEPS - 1 : d.base * STEPS, d.x, d.y, d.r)
+          continue
+        }
+        const start = 1200 + turn * 850
+        const hot = smooth((at - start + 250) / 350) * (1 - back)
+        const gone = smooth((at - start - 200 - d.b * 700) / 1100) * (1 - back)
+        const x = d.x + gone * (30 + d.a * 120)
+        const y = d.y - gone * gone * (40 + d.b * 150)
+        const fade = Math.min(1, smooth((W - 4 - x) / 30), smooth((y - 4) / 30))
+        // Рамка остаётся бледным следом, чтобы место макета читалось.
+        const stays = d.base === 1 && d.r < 3
+        const color = d.base * STEPS + Math.round(hot * (1 - (stays ? gone : 0)) * (STEPS - 1))
+        if (stays) paint.add(color, d.x, d.y, d.r * (1 - 0.35 * gone))
+        else paint.add(color, x, y, d.r * (1 - gone * 0.85) * (gone > 0.96 ? 0 : 1) * fade)
+      }
+      for (const [x, y] of tick) paint.add(STEPS - 1, winX + x, winY + y, 6.5 * won)
+      paint.paint(ctx)
+    },
+  }
+}
+
 export const SCENES: Record<string, () => Scene | Promise<Scene>> = {
+  [artCreatives]: creatives,
   [artBurn]: burn,
   [artHelix]: helix,
   [artNetwork]: network,
