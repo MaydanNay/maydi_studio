@@ -41,7 +41,7 @@ export function EntryOfferSection({
             </FadeUp>
             <h2 className="font-sans text-[clamp(1.45rem,3.4vw,2.4rem)] font-medium uppercase leading-[1.08] tracking-[0.04em] text-[#111111]">
               <LineReveal delay={0.06}>
-                Станьте партнёром <span className="normal-case">mimora</span>
+                Стань партнёром <span className="normal-case">mimora</span>
               </LineReveal>
             </h2>
             <FadeUp delay={0.1}>
@@ -108,7 +108,7 @@ export function EntryOfferSection({
               </button>
             </div>
             <p className="mt-6 text-center font-sans text-[12px] leading-[1.6] text-[#111111]/70">
-              Вы клиент и нужен разбор своего оффера?{' '}
+              Ты клиент и нужен разбор своего оффера?{' '}
               <button
                 type="button"
                 onClick={() => {
@@ -117,7 +117,7 @@ export function EntryOfferSection({
                 }}
                 className="border-b border-[#111111]/40 pb-0.5 text-[#111111] transition-opacity hover:opacity-65"
               >
-                Запишитесь на 15 минут
+                Запишись на 15 минут
               </button>
             </p>
           </FadeUp>

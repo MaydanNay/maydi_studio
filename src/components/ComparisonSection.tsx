@@ -1,8 +1,11 @@
 import { LineReveal } from './MotionText'
 import { Brandify } from './Brand'
 
-/** Сравнение подходов (mimora vs фокус-группа vs A/B-тест) перед блоком тарифов. */
-export function ComparisonSection() {
+/**
+ * Сравнение подходов (mimora vs фокус-группа vs A/B-тест) перед блоком тарифов.
+ * costRow: формулировки новой главной, на /v1 остаются прежние.
+ */
+export function ComparisonSection({ costRow = false }: { costRow?: boolean }) {
   return (
     <section id="comparison" className="section-shell relative">
       <div className="page-columns" aria-hidden />
@@ -44,15 +47,15 @@ export function ComparisonSection() {
                   200–300 креативов
                 </td>
                 <td className="px-4 py-3 text-[#111111]/75">3–5 концепций</td>
-                <td className="px-4 py-3 text-[#111111]/75">20–30 крео в месяц</td>
+                <td className="px-4 py-3 text-[#111111]/75">{costRow ? '20–30 креативов в месяц' : '20–30 крео в месяц'}</td>
               </tr>
               <tr>
-                <td className="px-4 py-3 font-medium">Риск слива бюджета</td>
+                <td className="px-4 py-3 font-medium">{costRow ? 'Во что обходится' : 'Риск слива бюджета'}</td>
                 <td className="border-x border-[#d9411f]/25 bg-[#d9411f]/[0.07] px-4 py-3 font-medium text-[#111111]">
-                  Минимальный (тест до трафика)
+                  {costRow ? 'Без рекламного бюджета: тест до трафика' : 'Минимальный (тест до трафика)'}
                 </td>
                 <td className="px-4 py-3 text-[#111111]/75">Высокие затраты на рекрутинг</td>
-                <td className="px-4 py-3 text-[#111111]/75">Платите за каждый клик в тесте</td>
+                <td className="px-4 py-3 text-[#111111]/75">Платишь за каждый клик в тесте</td>
               </tr>
               <tr>
                 <td className="px-4 py-3 font-medium">Когда применять</td>

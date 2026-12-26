@@ -43,7 +43,7 @@ export function BehaviorSection() {
           <FadeUp delay={0.12}>
             <p className="mx-auto mt-5 max-w-[40rem] font-sans text-[13px] leading-[1.7] text-[#111111]/80 md:text-[15px]">
               У каждого агента — своя биография. Благодаря этому реакции, мнения и решения на то,
-              что вы им показываете, разные.
+              что ты им показываешь, разные.
             </p>
           </FadeUp>
         </header>
@@ -76,13 +76,13 @@ export function BehaviorSection() {
 
         <div className="mt-10 flex justify-center px-5 md:mt-14">
           <a
-            href="https://b2c.mimora.io/brands/"
+            href="https://labs.mimora.io/"
             target="_blank"
             rel="noreferrer"
-            onClick={() => track('behavior_cta_clicked', { target: 'brand_dna' })}
+            onClick={() => track('behavior_cta_clicked', { target: 'labs' })}
             className="group inline-flex items-center gap-2 border border-[#111111] bg-[#111111] px-6 py-4 font-sans text-[12px] font-medium uppercase tracking-[0.08em] text-[#f2f2f2] transition-opacity hover:opacity-85"
           >
-            Workspace и Brand DNA
+            Открыть платформу
             <ArrowUpRight
               className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
               strokeWidth={1.5}

@@ -135,7 +135,7 @@ export function RoastLandingPage({ onBookCall }: RoastLandingPageProps) {
 
           <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-5">
             <p className="font-sans text-[14px] font-medium text-[#111111]">
-              Поправили страницу? Прогоните ещё раз и сравните.
+              Поправил страницу? Прогони ещё раз и сравни.
             </p>
             <a
               href="#ai-roaster-slot"

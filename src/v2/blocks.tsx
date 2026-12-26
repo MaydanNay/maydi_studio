@@ -54,9 +54,9 @@ export function Validation() {
   )
 }
 
-export function FaqSection({ title, items, first }: { title: string; items: readonly { q: string; a: string }[]; first?: number }) {
+export function FaqSection({ title, items, first, open = 0 }: { title: string; items: readonly { q: string; a: string }[]; first?: number; open?: number }) {
   const [all, setAll] = useState(false)
-  const [openIndex, setOpenIndex] = useState<number | null>(0)
+  const [openIndex, setOpenIndex] = useState<number | null>(open)
   return (
     <section id="faq" className="v2-section">
       <div className="v2-wrap">

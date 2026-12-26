@@ -10,7 +10,7 @@ export const solutionTabs: ReadonlyArray<SolutionTab> = [
     label: 'Всё',
     steps: [
       { title: titles.material, body: ['Оффер, сайт, креатив или цена —', 'любой материал до запуска.'] },
-      { title: titles.audience, body: ['100+ AI-респондентов под вашу ЦА', 'оценивают материал шаг за шагом.'] },
+      { title: titles.audience, body: ['100+ AI-респондентов под твою ЦА', 'оценивают материал шаг за шагом.'] },
       { title: titles.objections, body: ['Что смутило, чему не поверили —', 'карта дыр до старта трафика.'] },
       { title: 'Версия для запуска', body: ['Правки по сигналам аудитории.', 'В работу — уже проверенный вариант.'] },
     ],
@@ -20,7 +20,7 @@ export const solutionTabs: ReadonlyArray<SolutionTab> = [
     label: 'Креативы',
     steps: [
       { title: titles.material, body: ['От 2 до 15 картинок —', 'баннеры, обложки, визуалы.'] },
-      { title: titles.audience, body: ['AI-люди из вашей ЦА выбирают', 'лучший вариант и объясняют выбор.'] },
+      { title: titles.audience, body: ['AI-люди из твоей ЦА выбирают', 'лучший вариант и объясняют выбор.'] },
       { title: titles.objections, body: ['Что в каждом креативе не зацепило —', 'и почему.'] },
       { title: 'Победитель', body: ['Лучший креатив и правки по остальным.', 'В рекламу — самый сильный.'] },
     ],
@@ -30,7 +30,7 @@ export const solutionTabs: ReadonlyArray<SolutionTab> = [
     label: 'Сайты',
     steps: [
       { title: titles.material, body: ['Ссылка на лендинг и цена оффера —', 'то, что видит посетитель.'] },
-      { title: titles.audience, body: ['AI-посетители читают страницу', 'как ваш покупатель, блок за блоком.'] },
+      { title: titles.audience, body: ['AI-посетители читают страницу', 'как твой покупатель, блок за блоком.'] },
       { title: titles.objections, body: ['Где потеряли доверие и что не поняли —', 'карта дыр до запуска трафика.'] },
       { title: 'Версия для трафика', body: ['Правки по блокам страницы.', 'Трафик — на проверенный лендинг.'] },
     ],
@@ -50,7 +50,7 @@ export const solutionTabs: ReadonlyArray<SolutionTab> = [
     label: 'Цены',
     steps: [
       { title: titles.material, body: ['Цена и условия предложения —', 'то, что увидит покупатель.'] },
-      { title: titles.audience, body: ['AI-люди из вашей ЦА реагируют', 'на цену в контексте предложения.'] },
+      { title: titles.audience, body: ['AI-люди из твоей ЦА реагируют', 'на цену в контексте предложения.'] },
       { title: titles.objections, body: ['Что кажется дорогим или непонятным —', 'чему не верят.'] },
       { title: titles.result, body: ['Правки подачи цены.', 'Сравнение вариантов до запуска.'] },
     ],
@@ -60,7 +60,7 @@ export const solutionTabs: ReadonlyArray<SolutionTab> = [
     label: 'Скрипты продаж',
     steps: [
       { title: titles.material, body: ['Скрипт звонка или переписки —', 'текст, который говорит менеджер.'] },
-      { title: titles.audience, body: ['AI-покупатели слушают скрипт', 'так, как его услышит ваша ЦА.'] },
+      { title: titles.audience, body: ['AI-покупатели слушают скрипт', 'так, как его услышит твоя ЦА.'] },
       { title: titles.objections, body: ['Где скрипт давит, путает или теряет —', 'и что отвечают клиенты.'] },
       { title: titles.result, body: ['Правки скрипта по реакциям.', 'В отдел продаж — проверенная версия.'] },
     ],
@@ -70,7 +70,7 @@ export const solutionTabs: ReadonlyArray<SolutionTab> = [
     label: 'Кастдев',
     steps: [
       { title: 'Гипотеза', body: ['Гипотеза и от 3 вопросов —', 'о проблеме, а не о продукте.'] },
-      { title: titles.audience, body: ['Интервью с AI-людьми из вашей ЦА —', 'диалог, а не анкета.'] },
+      { title: titles.audience, body: ['Интервью с AI-людьми из твоей ЦА —', 'диалог, а не анкета.'] },
       { title: 'Боли и страхи', body: ['Мотивы и сомнения в ответах дословно —', 'что на самом деле останавливает.'] },
       { title: titles.result, body: ['Выводы и силы выбора по итогам интервью.', 'Гипотезы — по приоритету.'] },
     ],
@@ -80,7 +80,7 @@ export const solutionTabs: ReadonlyArray<SolutionTab> = [
     label: 'Опросы',
     steps: [
       { title: 'Вопрос', body: ['Вопрос и варианты ответа —', 'закрытый выбор.'] },
-      { title: titles.audience, body: ['AI-люди из вашей ЦА голосуют', 'и поясняют выбор.'] },
+      { title: titles.audience, body: ['AI-люди из твоей ЦА голосуют', 'и поясняют выбор.'] },
       { title: titles.objections, body: ['Почему выбрали именно это —', 'что отвергли и почему.'] },
       { title: titles.result, body: ['Расклад по вариантам.', 'Решение — на сильнейшем.'] },
     ],
@@ -90,7 +90,7 @@ export const solutionTabs: ReadonlyArray<SolutionTab> = [
     label: 'Товары',
     steps: [
       { title: titles.material, body: ['Карточка товара: фото, название,', 'описание и цена.'] },
-      { title: titles.audience, body: ['AI-покупатели из вашей ЦА смотрят', 'на товар глазами клиента.'] },
+      { title: titles.audience, body: ['AI-покупатели из твоей ЦА смотрят', 'на товар глазами клиента.'] },
       { title: titles.objections, body: ['Что смутило и чему не поверили —', 'почему не кладут в корзину.'] },
       { title: 'Лучшая подача', body: ['Правки карточки и цены.', 'На витрину — проверенная версия.'] },
     ],
@@ -100,7 +100,7 @@ export const solutionTabs: ReadonlyArray<SolutionTab> = [
     label: 'Сценарии',
     steps: [
       { title: titles.material, body: ['Сценарий ролика, рассылки', 'или диалога — текстом.'] },
-      { title: titles.audience, body: ['AI-люди из вашей ЦА читают сценарий', 'и реагируют шаг за шагом.'] },
+      { title: titles.audience, body: ['AI-люди из твоей ЦА читают сценарий', 'и реагируют шаг за шагом.'] },
       { title: titles.objections, body: ['Где потеряли интерес и что не поняли —', 'на каком шаге отвалились.'] },
       { title: titles.result, body: ['Правки сценария по реакциям.', 'В съёмку и запуск — проверенный.'] },
     ],
@@ -110,7 +110,7 @@ export const solutionTabs: ReadonlyArray<SolutionTab> = [
     label: 'События',
     steps: [
       { title: titles.material, body: ['Концепция события: тема, формат,', 'программа и цена билета.'] },
-      { title: titles.audience, body: ['AI-люди из вашей ЦА оценивают', 'концепцию и объясняют сомнения.'] },
+      { title: titles.audience, body: ['AI-люди из твоей ЦА оценивают', 'концепцию и объясняют сомнения.'] },
       { title: titles.objections, body: ['Что не убедило и чего не хватает —', 'до начала продаж билетов.'] },
       { title: titles.result, body: ['Правки концепции и подачи.', 'В продажу — проверенная версия.'] },
     ],
@@ -119,8 +119,8 @@ export const solutionTabs: ReadonlyArray<SolutionTab> = [
     id: 'opinion',
     label: 'Мнение',
     steps: [
-      { title: titles.material, body: ['Пост, статья, заявление или тезис —', 'то, что выносите на аудиторию.'] },
-      { title: titles.audience, body: ['AI-люди из вашей ЦА читают текст', 'и дают живую реакцию.'] },
+      { title: titles.material, body: ['Пост, статья, заявление или тезис —', 'то, что выносишь на аудиторию.'] },
+      { title: titles.audience, body: ['AI-люди из твоей ЦА читают текст', 'и дают живую реакцию.'] },
       { title: 'Риски и спорное', body: ['Где увидят фальшь, негатив', 'или недосказанность.'] },
       { title: titles.result, body: ['Правки подачи до публикации.', 'В паблик — сильный текст.'] },
     ],
@@ -130,7 +130,7 @@ export const solutionTabs: ReadonlyArray<SolutionTab> = [
     label: 'Концепт',
     steps: [
       { title: titles.material, body: ['Идея продукта, фичи или бренда —', 'до разработки и вложений.'] },
-      { title: titles.audience, body: ['AI-люди из вашей ЦА проверяют,', 'понятна ли ценность с первой минуты.'] },
+      { title: titles.audience, body: ['AI-люди из твоей ЦА проверяют,', 'понятна ли ценность с первой минуты.'] },
       { title: titles.objections, body: ['Зачем это нужно и почему не купят —', 'честный разбор без вежливости.'] },
       { title: titles.result, body: ['Понятно, что доработать в концепте', 'или отложить до старта.'] },
     ],
@@ -139,7 +139,7 @@ export const solutionTabs: ReadonlyArray<SolutionTab> = [
     id: 'survey',
     label: 'Анкета',
     steps: [
-      { title: titles.material, body: ['Список вопросов или форма —', 'то, что отправите респондентам.'] },
+      { title: titles.material, body: ['Список вопросов или форма —', 'то, что отправишь респондентам.'] },
       { title: titles.audience, body: ['AI-люди проходят анкету', 'и показывают, где путаются.'] },
       { title: 'Слабые вопросы', body: ['Какие формулировки навязывают ответ', 'или заставляют бросить форму.'] },
       { title: titles.result, body: ['Чистая анкета без перекосов —', 'готовая к сбору живых ответов.'] },

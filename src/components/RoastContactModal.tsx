@@ -67,7 +67,7 @@ export function RoastContactModal({ open, onClose, onSubmit }: Props) {
           Куда отправить результат?
         </h2>
         <p className="mb-7 font-sans text-[12px] font-medium uppercase leading-[1.7] tracking-[0.06em] text-[#6b6b6b]">
-          Оставьте контакт: пришлём отчёт и, если нужно, поможем с правками. Прожарка запустится сразу.
+          Оставь контакт: пришлём отчёт и, если нужно, поможем с правками. Прожарка запустится сразу.
         </p>
         <form
           className="flex flex-col gap-6"
@@ -82,7 +82,7 @@ export function RoastContactModal({ open, onClose, onSubmit }: Props) {
           }}
         >
           {[
-            { id: 'roast-contact-name', name: 'name', label: 'Имя', placeholder: 'Как к вам обращаться' },
+            { id: 'roast-contact-name', name: 'name', label: 'Имя', placeholder: 'Как к тебе обращаться' },
             { id: 'roast-contact-contact', name: 'contact', label: 'Telegram / WhatsApp', placeholder: '@username / +7…' },
           ].map((f) => (
             <div key={f.id}>

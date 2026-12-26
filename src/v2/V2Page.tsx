@@ -52,12 +52,12 @@ function Hero({ onBookCall }: { onBookCall: () => void }) {
         <R className="v2-hero__text">
           <p className="v2-eyebrow">Synthetic Audience Intelligence</p>
           <h1>
-            <span className="v2-h1-strong">Тестируйте продукты, офферы, цены и идеи</span>{' '}
+            <span className="v2-h1-strong">Тестируй что угодно</span>{' '}
             <span className="v2-h1-light">на AI-аудитории до запуска</span>
           </h1>
           <div className="v2-hero__copy">
-            <p>Симулируем живое поведение целевой аудитории: что поняли, что зацепило, чему не поверили и что остановит решение.</p>
-            <p>Находите слабые места в маркетинге, продукте и коммуникации до того, как за них заплатит бизнес.</p>
+            <p>Симулируем поведение и реакции людей: что поняли, что зацепило, чему не поверили и что остановит решение.</p>
+            <p>Находи слабые места в маркетинге, продукте и коммуникации до того, как потратишь деньги.</p>
           </div>
           <div className="v2-ctas">
             <a
@@ -151,7 +151,7 @@ function Solution() {
             transition={{ duration: 0.22 }}
           >
             <p>{tab.steps[0].body.join(' ')}</p>
-            <ol aria-label="Что получаете">
+            <ol aria-label="Что получаешь">
               {tab.steps.slice(1).map((step) => (
                 <li key={step.title}>{step.title}</li>
               ))}
@@ -222,12 +222,12 @@ function Layers() {
           </A>
           <a
             className="v2-link"
-            href="https://b2c.mimora.io/brands/"
+            href={LABS_URL}
             target="_blank"
             rel="noreferrer"
-            onClick={() => track('behavior_cta_clicked', { target: 'brand_dna' })}
+            onClick={() => track('behavior_cta_clicked', { target: 'labs' })}
           >
-            Workspace и Brand DNA ↗
+            Открыть платформу ↗
           </a>
         </div>
       </div>
@@ -244,7 +244,7 @@ function Partner({ onBookCall }: { onBookCall: (ctx: LeadContext) => void }) {
       <div className="v2-wrap">
         <Head
           eyebrow="Партнёрам · агентствам и маркетологам"
-          title="Станьте партнёром"
+          title="Стань партнёром"
           muted="mimora"
           lead="Мы развиваемся через партнёров: агентства и специалисты приводят клиентов и получают долю с их подписок."
         />
@@ -263,7 +263,7 @@ function Partner({ onBookCall }: { onBookCall: (ctx: LeadContext) => void }) {
             Условия партнёрства
           </A>
           <p className="v2-note v2-ctas__side">
-            Вы клиент и нужен разбор своего оффера?{' '}
+            Ты клиент и нужен разбор своего оффера?{' '}
             <button
               type="button"
               className="v2-inline"
@@ -272,7 +272,7 @@ function Partner({ onBookCall }: { onBookCall: (ctx: LeadContext) => void }) {
                 onBookCall({ source: 'booking' })
               }}
             >
-              Запишитесь на 15 минут
+              Запишись на 15 минут
             </button>
           </p>
         </div>
@@ -281,8 +281,14 @@ function Partner({ onBookCall }: { onBookCall: (ctx: LeadContext) => void }) {
   )
 }
 
-/** FAQ главной: ответ про партнёров подставляет актуальные цифры. */
-const homeFaq = faqs.map((f) => (f.q === partnersRu.home.faqQ ? { q: f.q, a: tpl(partnersRu.home.faqA) } : f))
+/** FAQ главной: ответ про партнёров подставляет актуальные цифры, вопрос про чат-боты называет их по именам. */
+const CHATBOTS = 'Чем отличается от ChatGPT?'
+const homeFaq = faqs.map((f) => {
+  if (f.q === partnersRu.home.faqQ) return { q: f.q, a: tpl(partnersRu.home.faqA) }
+  return f.q === CHATBOTS ? { q: 'Чем отличается от ChatGPT, Gemini, Claude и других?', a: f.a } : f
+})
+/** Этот вопрос открыт сразу. */
+const openFaq = faqs.findIndex((f) => f.q === CHATBOTS)
 
 type PageProps = { onBookCall: (ctx?: LeadContext) => void }
 
@@ -308,9 +314,9 @@ function V2Home({ onBookCall }: PageProps) {
             renderCountry={(code, paths, center) => <CountryDots key={code} paths={paths} center={center} />}
           />
           <Layers />
-          <ComparisonSection />
+          <ComparisonSection costRow />
           <Partner onBookCall={onBookCall} />
-          <FaqSection title="Вопросы?" items={homeFaq} first={5} />
+          <FaqSection title="Вопросы?" items={homeFaq} first={5} open={openFaq} />
         </main>
         <Footer onBookCall={() => onBookCall({ source: 'footer' })} />
       </div>

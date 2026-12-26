@@ -107,7 +107,7 @@ function Creatives({ onBookCall }: { onBookCall: Book }) {
       <Intro
         art={<CreativesArt />}
         eyebrow={T.hero.eyebrow}
-        title={['Отбирайте рабочие креативы', 'без слива бюджета']}
+        title={['Отбирай рабочие креативы', 'без слива бюджета']}
         subtitle={T.hero.subtitle}
         cta={<Cta event="creatives_cta_clicked" placement="hero">{T.hero.ctaPrimary}</Cta>}
         secondary={T.hero.ctaSecondary}
@@ -154,7 +154,7 @@ function Roast({ onBookCall }: { onBookCall: Book }) {
       <Intro
         art={<RoastArt />}
         eyebrow={T.hero.eyebrow}
-        title={['Узнайте, почему с сайта', 'уходят без заявки']}
+        title={['Узнай, почему с сайта', 'уходят без заявки']}
         subtitle={T.hero.subtitle}
         cta={<Cta event="roast_landing_cta_clicked" placement="hero">{T.hero.ctaPrimary}</Cta>}
         secondary={T.hero.ctaSecondary}
@@ -171,7 +171,7 @@ function Roast({ onBookCall }: { onBookCall: Book }) {
       </section>
       <section className="v2-section">
         <div className="v2-wrap">
-          <Head eyebrow={T.example.eyebrow} title="Что вы получите" muted="после прожарки" lead={T.example.source} />
+          <Head eyebrow={T.example.eyebrow} title="Что ты получишь" muted="после прожарки" lead={T.example.source} />
           <div className="v2-row v2-row--3">
             {T.example.items.map((item, i) => (
               <R key={item.id} className="v2-cell v2-finding" delay={i * 0.09}>
@@ -190,7 +190,7 @@ function Roast({ onBookCall }: { onBookCall: Book }) {
           <p className="v2-note">{T.example.note}</p>
           <div className="v2-ctas">
             <Cta event="roast_landing_cta_clicked" placement="mid" ink>{T.hero.midCta}</Cta>
-            <p>Поправили страницу? Прогоните ещё раз и сравните.</p>
+            <p>Поправил страницу? Прогони ещё раз и сравни.</p>
           </div>
         </div>
       </section>
@@ -209,7 +209,7 @@ function Custdev({ onBookCall }: { onBookCall: Book }) {
       <Intro
         art={<CustdevArt />}
         eyebrow={T.hero.eyebrow}
-        title={['Найдите слабые места идеи', 'до разработки']}
+        title={['Найди слабые места идеи', 'до разработки']}
         subtitle={T.hero.subtitle}
         note={T.hero.trust}
         cta={<Cta event="custdev_cta_clicked" placement="hero" labs>{T.hero.ctaPrimary}</Cta>}
@@ -247,7 +247,7 @@ function Custdev({ onBookCall }: { onBookCall: Book }) {
       </section>
       <section id="custdev-start" className="v2-section">
         <div className="v2-wrap">
-          <Head eyebrow={T.start.eyebrow} title="Опишите гипотезу" muted="и задайте вопросы ЦА" lead={T.start.body} />
+          <Head eyebrow={T.start.eyebrow} title="Опиши гипотезу" muted="и задай вопросы ЦА" lead={T.start.body} />
           <div className="v2-ctas v2-ctas--head">
             <Cta event="custdev_cta_clicked" placement="start" labs>{T.start.ctaPrimary}</Cta>
             <button type="button" className="v2-link" onClick={() => book('start')}>

@@ -517,7 +517,7 @@ export function WhitepaperPage() {
         <div className="page-columns" aria-hidden />
         <div className="relative z-10 mx-auto max-w-[48rem] px-5 py-20 text-center md:px-8 md:py-24">
           <h2 className="font-[family-name:var(--font-brand)] text-[clamp(1.4rem,3vw,2.2rem)] font-medium leading-[1.2] tracking-[-0.02em] text-[#111111]">
-            Проверьте, как AI-аудитория отреагирует на ваш оффер
+            Проверь, как AI-аудитория отреагирует на твой оффер
           </h2>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <a

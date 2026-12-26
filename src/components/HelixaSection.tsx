@@ -8,6 +8,8 @@ export const tags = [
   'Открытые данные',
   'Свой движок',
   'Не обёртка ChatGPT',
+  '6 слоёв личности',
+  'AI-люди видят друг друга',
 ] as const
 
 /** Как устроено — свой движок, без зауми на первом плане. */
@@ -48,12 +50,6 @@ export function HelixaSection() {
               </span>
             ))}
           </div>
-        </FadeUp>
-
-        <FadeUp delay={0.22}>
-          <p className="mt-6 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase tracking-[0.18em] text-[#6b6b6b]">
-            Пре-тест для рекламы · опросов · лендингов — до закупки трафика
-          </p>
         </FadeUp>
 
         <FadeUp delay={0.26}>
