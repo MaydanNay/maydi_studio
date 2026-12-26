@@ -456,6 +456,16 @@ html[data-hero-probe] .site-cursor {
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 35%, transparent 100%);
 }
 
+/* Страницы без видео под шапкой: сплошной фон, чтобы текст не просвечивал сквозь меню */
+.site-header__blur--solid {
+  background: #f2f2f2;
+  border-bottom: 1px solid #d4d4d4;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+
 /* Site links + buttons - experimental hover */
 .site-link,
 .nav-link {

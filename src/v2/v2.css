@@ -141,7 +141,7 @@ html:has(.v2) :is(a, button, summary), html:has(.v2) :is(a, button, summary) * {
 .v2 #problem .v2-head h2 { font-size: clamp(26px, 8.4vw, 36px); line-height: 1.02; }
 @media (min-width: 901px) {
   .v2 #problem .v2-head--art { grid-template-columns: minmax(0, 1fr) minmax(0, 46%); align-items: end; }
-  .v2 #problem .v2-head h2 { font-size: clamp(36px, 4.2vw, 60px); }
+  .v2 #problem .v2-head h2 { font-size: clamp(36px, 4.2vw, 60px); max-width: none; white-space: nowrap; }
   .v2 #problem .v2-head--art > div:first-child { padding-bottom: 28px; }
   .v2 #problem .v2-art { width: 100%; margin-top: -96px; }
 }

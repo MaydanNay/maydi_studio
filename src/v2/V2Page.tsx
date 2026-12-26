@@ -101,7 +101,7 @@ function Problem() {
         <Head
           eyebrow="Знакомо каждому, кто запускал рекламу."
           title="Обычный запуск"
-          muted="сжигает ваш бюджет"
+          muted="сжигает твой бюджет"
           art={artBurn}
         />
         <div className="v2-row v2-row--3">
@@ -241,7 +241,7 @@ function Layers() {
       <div className="v2-wrap">
         <Head
           eyebrow="AI-человек · не AI-агент"
-          title="Вот, что делает их"
+          title="Вот что делает их"
           muted="AI-людьми."
           lead="У каждого AI-человека mimora — своя личность, своя жизнь, свои данные"
         />

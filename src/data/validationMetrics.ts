@@ -23,7 +23,7 @@ export const VALIDATION_METRICS: readonly ValidationMetric[] = [
   {
     kicker: 'Лендинги и сайты',
     stat: '50+',
-    note: 'блоки отвала и сложные места в тексте',
+    note: 'реальных сайтов',
     body: 'Совпадение с данными веб-аналитики ~60%.',
   },
 ] as const

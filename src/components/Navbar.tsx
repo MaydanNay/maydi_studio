@@ -186,8 +186,9 @@ export function Navbar() {
     <>
       <div
         aria-hidden
-        className={`site-header__blur pointer-events-none fixed inset-x-0 top-0 z-40 transition-opacity duration-500 ease-out ${open ? 'bottom-0' : 'h-[5.5rem] sm:h-24'
-          } ${showNav ? 'opacity-100' : 'opacity-0'}`}
+        className={`site-header__blur ${isHeroPage ? '' : 'site-header__blur--solid'} pointer-events-none fixed inset-x-0 top-0 z-40 transition-opacity duration-500 ease-out ${
+          open ? 'bottom-0' : isHeroPage ? 'h-[5.5rem] sm:h-24' : 'h-16 md:h-[4.5rem]'
+        } ${showNav ? 'opacity-100' : 'opacity-0'}`}
       />
 
       <header className="site-header-invert pointer-events-none fixed inset-x-0 top-0 z-50">
