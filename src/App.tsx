@@ -25,9 +25,6 @@ import { PersonLayersSection } from './components/PersonLayersSection'
 import { AudienceMapSection } from './components/AudienceMapSection'
 import { AgentViewPage } from './components/AgentViewPage'
 import { AudienceModeSwitchFixed } from './components/AudienceModeSwitch'
-import { CreativesLandingPage } from './components/landings/CreativesLandingPage'
-import { RoastLandingPage } from './components/landings/RoastLandingPage'
-import { CustdevLandingPage } from './components/landings/CustdevLandingPage'
 import { ObjectionsLandingPage } from './components/landings/ObjectionsLandingPage'
 import { ManifestoPage } from './components/ManifestoPage'
 import { WhitepaperPage } from './components/WhitepaperPage'
@@ -286,12 +283,6 @@ export default function App() {
             <AgentViewPage />
           ) : isPricing ? (
             <PricingPage onBookCall={openModal} />
-          ) : isCreatives ? (
-            <CreativesLandingPage onBookCall={openModal} />
-          ) : isRoast ? (
-            <RoastLandingPage onBookCall={openModal} />
-          ) : isCustdev ? (
-            <CustdevLandingPage onBookCall={openModal} />
           ) : isObjections ? (
             <ObjectionsLandingPage onBookCall={openModal} />
           ) : isManifesto ? (

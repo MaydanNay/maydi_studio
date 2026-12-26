@@ -9,7 +9,6 @@ import peopleSrc from '../assets/auth-people.mp4'
 import { AudienceMapSection } from '../components/AudienceMapSection'
 import { CountryDots } from './CountryDots'
 import { cards } from '../components/BehaviorSection'
-import { Brandify } from '../components/Brand'
 import { ComparisonSection } from '../components/ComparisonSection'
 import { included } from '../components/EntryOfferSection'
 import { faqs } from '../components/Faq'
@@ -18,12 +17,12 @@ import { LetterReveal } from '../components/MotionText'
 import { SmartScanner } from '../components/SmartScanner'
 import { tags } from '../components/HelixaSection'
 import { layers } from '../components/PersonLayersSection'
-import { VALIDATION_DISCLAIMER, VALIDATION_METRICS } from '../data/validationMetrics'
 import { partnersRu } from '../i18n/partners.ru'
 import { solutionTabs } from '../i18n/solutionTabs.ru'
 import { track } from '../lib/analytics'
 import type { LeadContext } from '../lib/leads'
 import { tpl } from '../lib/partnerPricing'
+import { FaqSection, Validation } from './blocks'
 import { CrowdArt, DotArt } from './DotArt'
 import { A, Footer, Head, Header, LABS_URL, R, scrollMode } from './shared'
 import { V2Pricing } from './V2Pricing'
@@ -164,57 +163,6 @@ function Solution() {
             ))}
           </motion.div>
         </AnimatePresence>
-      </div>
-    </section>
-  )
-}
-
-// Объём проверки на главной короче, чем в общих данных: одна строка под процентом.
-const checked: Record<string, { stat: string; note: string }> = {
-  'Реклама и креативы': { stat: '+1 000', note: 'реальных бизнес-креативов' },
-  'Опросы и решения': { stat: '+150к', note: 'реальных опросов' },
-  'Лендинги и сайты': { stat: '+50', note: 'реальных сайтов' },
-}
-
-/** «Совпадение по кликам 75–83%.» → крупная цифра и подпись; тексты общие с другими страницами. */
-function matchOf(body: string) {
-  const value = body.match(/~?\d+(?:–\d+)?%/)?.[0] ?? ''
-  return { value, label: body.replace(value, '').replace(/\s*\.$/, '').trim() }
-}
-
-function Validation() {
-  return (
-    <section id="validation" className="v2-section">
-      <div className="v2-wrap">
-        <Head
-          eyebrow="Не теория и не «магическая» цифра."
-          title="Мы сверили"
-          muted="с живым трафиком"
-          lead="Прогнали реальные креативы, опросы и сайты — и сравнили с тем, что было в рекламе и веб-аналитике."
-        />
-        <div className="v2-row v2-row--3">
-          {VALIDATION_METRICS.map((m, i) => (
-            <R key={m.kicker} className="v2-cell" delay={i * 0.09}>
-              <p className="v2-eyebrow">
-                {m.kicker}
-                {m.beta ? <em> бета</em> : null}
-              </p>
-              <p className="v2-stat">{matchOf(m.body).value}</p>
-              <p className="v2-cell__note">{matchOf(m.body).label}</p>
-              <p className="v2-cell__foot">
-                <b>{checked[m.kicker].stat}</b> {checked[m.kicker].note}
-              </p>
-            </R>
-          ))}
-        </div>
-        <R className="v2-after">
-          <p>
-            <Brandify text={VALIDATION_DISCLAIMER} />
-          </p>
-          <A href="/why-it-works" className="v2-link">
-            Подробнее о проверке →
-          </A>
-        </R>
       </div>
     </section>
   )
@@ -389,37 +337,8 @@ function Partner({ onBookCall }: { onBookCall: (ctx: LeadContext) => void }) {
   )
 }
 
-function Faq() {
-  const [openIndex, setOpenIndex] = useState<number | null>(0)
-  const items = faqs.map((f) => (f.q === partnersRu.home.faqQ ? { q: f.q, a: tpl(partnersRu.home.faqA) } : f))
-  return (
-    <section id="faq" className="v2-section">
-      <div className="v2-wrap">
-        <Head title="Вопросы?" />
-        <div className="v2-faq">
-          {items.map((item, i) => {
-            const isOpen = openIndex === i
-            return (
-              <div key={item.q} className={`v2-faq__item ${isOpen ? 'is-open' : ''}`}>
-                <button type="button" aria-expanded={isOpen} onClick={() => setOpenIndex(isOpen ? null : i)}>
-                  <span>
-                    <Brandify text={item.q} />
-                  </span>
-                  <i aria-hidden>+</i>
-                </button>
-                <div className="v2-faq__body">
-                  <div>
-                    <p>{item.a}</p>
-                  </div>
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      </div>
-    </section>
-  )
-}
+/** FAQ главной: ответ про партнёров подставляет актуальные цифры. */
+const homeFaq = faqs.map((f) => (f.q === partnersRu.home.faqQ ? { q: f.q, a: tpl(partnersRu.home.faqA) } : f))
 
 type PageProps = { onBookCall: (ctx?: LeadContext) => void }
 
@@ -449,7 +368,7 @@ function V2Home({ onBookCall }: PageProps) {
           <Behavior />
           <ComparisonSection />
           <Partner onBookCall={onBookCall} />
-          <Faq />
+          <FaqSection title="Вопросы?" items={homeFaq} />
         </main>
         <Footer onBookCall={() => onBookCall({ source: 'footer' })} />
       </div>
