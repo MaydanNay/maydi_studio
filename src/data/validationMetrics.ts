@@ -29,4 +29,4 @@ export const VALIDATION_METRICS: readonly ValidationMetric[] = [
 ] as const
 
 export const VALIDATION_DISCLAIMER =
-  'Честно: mimora не обещает точный прогноз продаж. Это пре-тест — отсеять откровенно слабое и найти дыры в воронке до покупки трафика.'
+  'Мы пока не обещаем прогноз будущего, но мы к этому стремимся.'

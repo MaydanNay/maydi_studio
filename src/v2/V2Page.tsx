@@ -98,7 +98,12 @@ function Problem() {
   return (
     <section id="problem" className="v2-section">
       <div className="v2-wrap">
-        <Head title="Классический запуск" muted="сжигает бюджет до первой заявки" art={artBurn} />
+        <Head
+          eyebrow="Знакомо каждому, кто запускал рекламу."
+          title="Обычный запуск"
+          muted="сжигает ваш бюджет"
+          art={artBurn}
+        />
         <div className="v2-row v2-row--3">
           {problems.map((p, i) => (
             <R key={p.line} className="v2-cell" delay={i * 0.09}>

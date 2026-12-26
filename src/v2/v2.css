@@ -136,6 +136,15 @@ html:has(.v2) :is(a, button, summary), html:has(.v2) :is(a, button, summary) * {
 .v2 .v2-art { display: block; justify-self: end; width: min(100%, calc(280px * (var(--ratio)))); height: auto; aspect-ratio: var(--ratio); }
 .v2 .v2-art--helix { width: 100%; margin-top: 36px; margin-bottom: 8px; }
 .v2 .v2-dots { position: relative; }
+/* «Обычный запуск»: вторая часть заголовка с новой строки, картинка крупнее обычной */
+.v2 #problem .v2-head h2 .v2-t2 { display: block; }
+.v2 #problem .v2-head h2 { font-size: clamp(26px, 8.4vw, 36px); line-height: 1.02; }
+@media (min-width: 901px) {
+  .v2 #problem .v2-head--art { grid-template-columns: minmax(0, 1fr) minmax(0, 46%); align-items: end; }
+  .v2 #problem .v2-head h2 { font-size: clamp(36px, 4.2vw, 60px); }
+  .v2 #problem .v2-head--art > div:first-child { padding-bottom: 28px; }
+  .v2 #problem .v2-art { width: 100%; margin-top: -96px; }
+}
 .v2 .v2-dots > * { position: absolute; inset: 0; width: 100%; height: 100%; }
 .v2 .v2-dots canvas, .v2 .v2-dots.is-live img, .v2 .v2-intro__image canvas { opacity: 0; }
 .v2 .is-live > canvas { opacity: 1 !important; }
@@ -143,6 +152,7 @@ html:has(.v2) :is(a, button, summary), html:has(.v2) :is(a, button, summary) * {
   .v2 .v2-head--art { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .v2 .v2-art:not(.v2-art--helix) { justify-self: center; width: min(100%, calc(240px * (var(--ratio)))); }
   .v2 .v2-art--helix { margin-top: 20px; }
+  .v2 #problem .v2-art { width: min(100%, 460px); }
 }
 
 /* ряды без карточек: только линии */
