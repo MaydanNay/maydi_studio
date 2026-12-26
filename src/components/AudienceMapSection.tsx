@@ -21,6 +21,7 @@ import {
 import { track } from '../lib/analytics'
 import { FadeUp, LineReveal } from './MotionText'
 import { Brandify } from './Brand'
+import { plural } from '../lib/plural'
 
 const ROTATE_MS = 4200
 const DEFAULT_REGION: MapRegionId = 'cis'
@@ -299,7 +300,7 @@ export function AudienceMapSection({
                           }}
                         >
                           <p className="font-[family-name:var(--font-jetbrains)] text-[9px] uppercase tracking-[0.16em] text-[#6b6b6b]">
-                            {activePlace.name} · {active.age} лет
+                            {activePlace.name} · {active.age} {plural(active.age, 'год', 'года', 'лет')}
                           </p>
                           <p className="mt-1 font-sans text-[13px] font-medium uppercase tracking-[0.04em] text-[#111111]">
                             {active.name}

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { useState } from 'react'
 import { roastLandingRu as T } from '../../i18n/roast.ru'
 import { track } from '../../lib/analytics'
 import type { LeadContext } from '../../lib/leads'
@@ -6,10 +6,7 @@ import { FadeUp, LineReveal } from '../MotionText'
 import { CasesSection } from '../CasesSection'
 import { PricingSection } from '../PricingSection'
 import { landingPrimaryCtaClass, landingSecondaryCtaClass, scrollToRoaster } from './landingCta'
-
-const AiRoaster = lazy(() =>
-  import('../AiRoaster').then((m) => ({ default: m.AiRoaster })),
-)
+import { LazyRoaster } from './LazyRoaster'
 
 type RoastLandingPageProps = {
   onBookCall: (ctx?: LeadContext) => void
@@ -159,15 +156,7 @@ export function RoastLandingPage({ onBookCall }: RoastLandingPageProps) {
       <PricingSection onBookCall={onBookCall} />
 
       <div id="ai-roaster-slot" className="scroll-mt-24">
-        <Suspense
-          fallback={
-            <div className="section-shell px-5 py-16 text-center font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.16em] text-[#6b6b6b] md:py-24">
-              Загрузка прожарки…
-            </div>
-          }
-        >
-          <AiRoaster onBookCall={onBookCall} />
-        </Suspense>
+        <LazyRoaster onBookCall={onBookCall} />
       </div>
 
       <section className="section-shell relative">
