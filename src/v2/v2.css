@@ -738,11 +738,11 @@ html:has(.v2) .contacts-drawer__close { width: 40px; height: 40px; border: 0; bo
 }
 
 /* «6 слоёв»: видно, что это кнопка, и без наведения (на телефоне его нет). */
-.v2 .v2-more { border: 0; }
-.v2 .v2-more summary { padding: 18px 24px; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 999px; background: rgba(255, 255, 255, 0.06); transition: background 0.2s, border-color 0.2s; }
-.v2 .v2-more summary::after { flex: none; width: 36px; height: 36px; margin-left: 16px; border-radius: 999px; background-color: #fff; color: var(--ink); transition: background-color 0.2s, color 0.2s; }
-.v2 .v2-more summary:hover { background: rgba(255, 255, 255, 0.14); border-color: #fff; }
-.v2 .v2-more summary:hover::after { background-color: var(--red); color: #fff; }
+/* Строка в стиле блока и FAQ: тонкие линии и плюс; при наведении краснеет, чтобы было видно, что нажимается. */
+.v2 .v2-more summary { gap: 24px; font-size: clamp(18px, 1.6vw, 22px); transition: color 0.2s; }
+.v2 .v2-more summary::after { flex: none; width: 24px; height: 24px; background-size: 18px 1.5px, 1.5px 18px; transition: color 0.2s; }
+.v2 .v2-more[open] summary::after { background-size: 18px 1.5px, 0 0; }
+.v2 .v2-more summary:hover, .v2 .v2-more summary:focus-visible { color: var(--red); }
 .v2 .v2-more[open] summary { margin-bottom: 8px; }
 
 /* Одинаковый шаг и у тёмного блока с подвалом. */
