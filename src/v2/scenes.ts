@@ -1,5 +1,6 @@
 import artBurn from '../assets/art-burn.webp'
 import artCreatives from '../assets/art-creatives.webp'
+import artMoney from '../assets/art-money.webp'
 import artHelix from '../assets/art-helix.webp'
 import artNetwork from '../assets/art-network.webp'
 import artPartners from '../assets/art-partners.webp'
@@ -286,7 +287,113 @@ function creatives(): Scene {
   }
 }
 
+/** Деньги с клиентов: от каждого летит монета с ₸, столбики партнёра растут. */
+function money(): Scene {
+  const W = 1200
+  const H = 725
+  const STEP = 11
+  const EACH = 400
+  const FLY = 950
+  const CYCLE = 9600
+  const HEIGHTS = [2, 3, 4, 5]
+  const DARK: RGB = [17, 17, 17]
+  const paint = layers([css(DARK), css(RED), '#fff', css(mix(DARK, [255, 255, 255], 0.55))])
+  const [INK, HOT, WHITE, SOFT] = [0, 1, 2, 3]
+
+  // Клиенты: голова и плечи из точек.
+  const clients = [86, 266, 446, 626].map((y, i) => ({ x: i % 2 ? 170 : 92, y }))
+  const person: [number, number][] = []
+  for (let y = -66; y <= 66; y += STEP) {
+    for (let x = -66; x <= 66; x += STEP) {
+      const head = Math.hypot(x, y + 32) <= 30
+      const body = y >= 6 && y <= 66 && (x / 62) ** 2 + ((y - 66) / 62) ** 2 <= 1
+      if (head || body) person.push([x, y])
+    }
+  }
+  // Знак ₸.
+  const sign: [number, number][] = []
+  const bar = (x0: number, y0: number, x1: number, y1: number) => {
+    for (let y = y0; y <= y1; y += 14) for (let x = x0; x <= x1; x += 14) sign.push([x, y])
+  }
+  bar(-112, -126, 112, -98)
+  bar(-112, -56, 112, -28)
+  bar(-14, -14, 14, 126)
+
+  // Монеты ложатся по кругу в четыре столбика, пока не наберётся высота каждого.
+  const coins: { col: number; row: number; from: number }[] = []
+  for (let row = 0; row < Math.max(...HEIGHTS); row++) {
+    HEIGHTS.forEach((h, col) => {
+      if (row < h) coins.push({ col, row, from: coins.length % clients.length })
+    })
+  }
+
+  // Круглая монета в полёте: кольца точек, чтобы край был ровным.
+  const round = (color: number, cx: number, cy: number, radius: number) => {
+    paint.add(color, cx, cy, 5)
+    for (let ring = 1; ring <= 4; ring++) {
+      const d = (radius * ring) / 4
+      for (let i = 0; i < ring * 8; i++) {
+        const angle = (i / (ring * 8)) * Math.PI * 2
+        paint.add(color, cx + Math.cos(angle) * d, cy + Math.sin(angle) * d, 5)
+      }
+    }
+  }
+  // Монета в столбике: видна сбоку, три ряда точек.
+  const flat = (color: number, cx: number, cy: number, r: number) => {
+    for (const [dy, half] of [[-9, 56], [0, 64], [9, 56]]) {
+      for (let x = -half; x <= half; x += 8) paint.add(color, cx + x, cy + dy, r)
+    }
+  }
+
+  return {
+    w: W,
+    h: H,
+    reveal: 900,
+    draw: (ctx, t) => {
+      const at = t % CYCLE
+      // В конце цикла столбики растворяются, и всё начинается заново.
+      const out = smooth((at - 8700) / 800)
+      let paid = 0
+      const busy = clients.map(() => 0)
+      for (let i = 0; i < coins.length; i++) {
+        const c = coins[i]
+        const p = smooth((at - 500 - i * EACH) / FLY)
+        const x1 = 610 + c.col * 166
+        const y1 = 682 - c.row * 46
+        if (at > 500 + i * EACH) busy[c.from] = Math.max(busy[c.from], 1 - smooth((at - 500 - i * EACH) / 500))
+        if (p <= 0) continue
+        if (p >= 1) {
+          paid++
+          const fresh = 1 - smooth((at - 500 - i * EACH - FLY) / 500)
+          flat(fresh > 0.5 ? HOT : INK, x1, y1, 4.8 * (1 - out))
+          continue
+        }
+        const from = clients[c.from]
+        const x = from.x + 60 + (x1 - from.x - 60) * p
+        const y = from.y + (y1 - from.y) * p - Math.sin(Math.PI * p) * 150
+        if (p > 0.82) flat(HOT, x, y, 4.8)
+        else {
+          round(HOT, x, y, 34)
+          for (const [sx, sy] of sign) paint.add(WHITE, x + sx * 0.19, y + sy * 0.19, 2.4)
+        }
+      }
+      clients.forEach((c, i) => {
+        const hot = busy[i] > 0.4
+        for (const [x, y] of person) paint.add(hot ? HOT : INK, c.x + x * 0.95, c.y + y * 0.95, 4.6 + busy[i])
+      })
+      // Большой ₸ над столбиками наливается красным по мере оплат.
+      const share = (paid / coins.length) * (1 - out)
+      for (const [x, y] of sign) {
+        const on = (y + 126) / 252 >= 1 - share
+        paint.add(on ? HOT : SOFT, 859 + x, 176 + y, on ? 6.6 : 3)
+      }
+      paint.paint(ctx)
+    },
+  }
+}
+
 export const SCENES: Record<string, () => Scene | Promise<Scene>> = {
+  [artMoney]: money,
   [artCreatives]: creatives,
   [artBurn]: burn,
   [artHelix]: helix,

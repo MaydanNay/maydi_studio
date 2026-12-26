@@ -141,8 +141,8 @@ const ROUTES = [
     description: 'Профиль официального партнёра платформы mimora.',
   },
   {
-    path: '/partners/p/belek-sadakbek',
-    title: 'Belek Sadakbek — официальный партнёр mimora',
+    path: '/partners/p/origanima-studio',
+    title: 'Origanima Studio — официальный партнёр mimora',
     description: 'Профиль официального партнёра платформы mimora.',
   },
   {
@@ -192,8 +192,12 @@ function agentWebPageJsonLd(route) {
   }
 }
 
-/** Новый дизайн жил на /v2, пока был черновиком: старые ссылки ведут на постоянные адреса. */
-const MOVED = { '/v2': '/', '/v2/pricing': '/pricing' }
+/** Старые ссылки ведут на постоянные адреса: черновик нового дизайна /v2 и переименованный партнёр. */
+const MOVED = {
+  '/v2': '/',
+  '/v2/pricing': '/pricing',
+  '/partners/p/belek-sadakbek': '/partners/p/origanima-studio',
+}
 
 function movedPage(to) {
   return `<!doctype html>

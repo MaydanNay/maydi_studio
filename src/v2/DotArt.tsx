@@ -1,6 +1,7 @@
 import { useRef, type CSSProperties } from 'react'
 import artBurn from '../assets/art-burn.webp'
 import artCreatives from '../assets/art-creatives.webp'
+import artMoney from '../assets/art-money.webp'
 import artHelix from '../assets/art-helix.webp'
 import artNetwork from '../assets/art-network.webp'
 import artPartners from '../assets/art-partners.webp'
@@ -12,6 +13,7 @@ import { crowdScene } from './walkers'
 /** Пропорции картинок: место занято до загрузки, иначе переходы по якорям промахиваются. */
 const ART_RATIO: Record<string, string> = {
   [artBurn]: '1048 / 738',
+  [artMoney]: '1200 / 725',
   [artCreatives]: '1048 / 738',
   [artHelix]: '1158 / 511',
   [artNetwork]: '1060 / 714',

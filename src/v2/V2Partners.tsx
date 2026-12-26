@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { MotionConfig } from 'framer-motion'
-import artPartners from '../assets/art-partners.webp'
+import artMoney from '../assets/art-money.webp'
 import { PartnerApplyModal, openPartnerApply } from '../components/partners/PartnerApplyModal'
 import { MATERIALS_PATH, OBJECTIONS_PATH, PARTNERS_LIST_PATH } from '../components/partners/partnersShared'
 import { usePartnerMode, type PartnerMode } from '../components/partners/usePartnerMode'
@@ -71,7 +71,7 @@ function Hero() {
               </button>
             </div>
           </R>
-          <DotArt src={artPartners} />
+          <DotArt src={artMoney} />
         </div>
       </section>
       <section className="v2-section">
