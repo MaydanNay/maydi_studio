@@ -6,7 +6,7 @@ import { partnersRu } from '../i18n/partners.ru'
 import { pricingRu as T } from '../i18n/pricing.ru'
 import { track } from '../lib/analytics'
 import type { LeadContext } from '../lib/leads'
-import { PARTNER_PRICING, adTestsFor, formatNumber, tpl, type PartnerPlanRow } from '../lib/partnerPricing'
+import { PARTNER_PRICING, adTestsFor, formatNumber, formatTenge, publicPrice, tpl, type PartnerPlanRow } from '../lib/partnerPricing'
 import { ads100Label, planText, priceText, type Billing } from '../lib/planText'
 import { A, Footer, Head, Header, LABS_URL, R } from './shared'
 
@@ -17,6 +17,13 @@ const BADGES: Partial<Record<PartnerPlanRow['id'], string>> = {
   team: T.card.recommendedBadge,
   agency: T.card.agencyBadge,
 }
+
+/** Скидка первым клиентам. Только помесячная оплата; саму скидку должна применять оплата в Labs. */
+const FIRST = { plans: ['solo', 'pro'] as string[], off: 0.5, months: 3, seats: 100 }
+const firstPrice = (row: PartnerPlanRow, billing: Billing) =>
+  billing === 'month' && typeof row.retail === 'number' && FIRST.plans.includes(row.id)
+    ? Math.floor((publicPrice(row.retail) * (1 - FIRST.off)) / 100) * 100
+    : null
 
 function Plan({ row, billing, onSelect }: { row: PartnerPlanRow; billing: Billing; onSelect: (row: PartnerPlanRow) => void }) {
   const custom = row.id === 'custom'
@@ -43,6 +50,7 @@ function Plan({ row, billing, onSelect }: { row: PartnerPlanRow; billing: Billin
         ]
       : []),
   ]
+  const promo = firstPrice(row, billing)
   return (
     <article className={`v2-plan ${main ? 'v2-plan--main' : ''}`} data-testid={`plan-${row.id}`}>
       <div className="v2-plan__top">
@@ -50,11 +58,22 @@ function Plan({ row, billing, onSelect }: { row: PartnerPlanRow; billing: Billin
         {BADGES[row.id] ? <span>{BADGES[row.id]}</span> : null}
       </div>
       <div className="v2-plan__cost">
-        <p className="v2-plan__price">{priceText(row, billing)}</p>
+        <p className="v2-plan__price">{promo === null ? priceText(row, billing) : formatTenge(promo)}</p>
         {custom ? null : <p className="v2-plan__period">{T.card.perMonth}</p>}
       </div>
       {/* Строка есть у всех карточек, чтобы списки стояли вровень. */}
       {billing === 'year' ? <p className="v2-plan__yearly">{free || custom ? '\u00a0' : 'при оплате за год'}</p> : null}
+      {billing === 'month' && row.audience === 'people' ? (
+        <p className="v2-plan__yearly">
+          {promo === null ? (
+            '\u00a0'
+          ) : (
+            <>
+              <s>{priceText(row, billing)}</s> · −{FIRST.off * 100}% первые {FIRST.months} месяца для первых {FIRST.seats}
+            </>
+          )}
+        </p>
+      ) : null}
       <dl>
         {features.map((f) => (
           <div key={f.key}>
@@ -83,7 +102,12 @@ export function Plans({ onBookCall, page = false }: { onBookCall: (ctx?: LeadCon
       window.open(LABS_URL, '_blank', 'noopener,noreferrer')
       return
     }
-    const billingLabel = billing === 'year' ? `${T.billing.year} ${T.billing.yearDiscount}` : T.billing.month
+    const billingLabel =
+      billing === 'year'
+        ? `${T.billing.year} ${T.billing.yearDiscount}`
+        : firstPrice(row, billing) === null
+          ? T.billing.month
+          : `${T.billing.month}, скидка первым ${FIRST.seats}`
     onBookCall({ source: 'booking', plan: `${partnersRu.tariffs.planNames[row.id]} (${T.audience[audience]} · ${billingLabel})` })
   }
 
