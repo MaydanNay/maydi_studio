@@ -19,7 +19,7 @@ const BADGES: Partial<Record<PartnerPlanRow['id'], string>> = {
 }
 
 /** Скидка первым клиентам. Только помесячная оплата; саму скидку должна применять оплата в Labs. */
-const FIRST = { plans: ['solo', 'pro'] as string[], off: 0.5, months: 3, seats: 100 }
+const FIRST = { plans: ['solo', 'pro'] as string[], off: 0.5, seats: 100 }
 const firstPrice = (row: PartnerPlanRow, billing: Billing) =>
   billing === 'month' && typeof row.retail === 'number' && FIRST.plans.includes(row.id)
     ? Math.floor((publicPrice(row.retail) * (1 - FIRST.off)) / 100) * 100
@@ -69,7 +69,7 @@ function Plan({ row, billing, onSelect }: { row: PartnerPlanRow; billing: Billin
             '\u00a0'
           ) : (
             <>
-              <s>{priceText(row, billing)}</s> · −{FIRST.off * 100}% первые {FIRST.months} месяца для первых {FIRST.seats}
+              <s>{priceText(row, billing)}</s> · −{FIRST.off * 100}% для первых {FIRST.seats}
             </>
           )}
         </p>
