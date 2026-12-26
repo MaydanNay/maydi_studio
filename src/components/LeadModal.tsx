@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { X, Loader2 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { captureLead, type LeadContext } from '../lib/leads'
+import { submitLead, telegramLeadUrl, type LeadContext, type LeadPayload } from '../lib/leads'
 import { track } from '../lib/analytics'
 import { SiteLink } from './SiteLink'
 import { Brandify } from './Brand'
@@ -15,7 +15,10 @@ type LeadModalProps = {
 
 export function LeadModal({ open, onClose, context }: LeadModalProps) {
   const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [failed, setFailed] = useState(false)
+  /** Последняя отправленная заявка: из неё собирается ссылка на Telegram. */
+  const [sent, setSent] = useState<LeadPayload | null>(null)
+  const [done, setDone] = useState(false)
 
   useEffect(() => {
     if (!open) return
@@ -31,7 +34,10 @@ export function LeadModal({ open, onClose, context }: LeadModalProps) {
   }, [open, onClose])
 
   useEffect(() => {
-    if (open) setError(null)
+    if (!open) return
+    setFailed(false)
+    setSent(null)
+    setDone(false)
   }, [open])
 
   const fromRoast = context?.source === 'ai_roaster'
@@ -145,6 +151,18 @@ export function LeadModal({ open, onClose, context }: LeadModalProps) {
                 </div>
               )}
 
+              {done && sent ? (
+                <div role="status" data-testid="lead-success">
+                  <p className="mb-3 font-sans text-[18px] font-medium text-[#111111]">Заявка принята</p>
+                  <p className="font-sans text-[14px] leading-relaxed text-[#111111]">
+                    Напишем тебе: {sent.contact}. Хочешь быстрее —{' '}
+                    <a href={telegramLeadUrl(sent)} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                      напиши нам в Telegram
+                    </a>
+                    .
+                  </p>
+                </div>
+              ) : (
               <form
                 className="flex flex-col gap-7"
                 onSubmit={(e) => {
@@ -156,8 +174,8 @@ export function LeadModal({ open, onClose, context }: LeadModalProps) {
                   if (!name || !contact) return
 
                   setSubmitting(true)
-                  setError(null)
-                  void captureLead({
+                  setFailed(false)
+                  const payload: LeadPayload = {
                     name,
                     contact,
                     source: context?.source || 'booking',
@@ -166,18 +184,18 @@ export function LeadModal({ open, onClose, context }: LeadModalProps) {
                     niche: context?.niche,
                     buyer_role: context?.buyerRole,
                     plan: context?.plan,
-                  })
+                  }
+                  setSent(payload)
+                  submitLead(payload)
                     .then(() => {
                       track('lead_submitted', {
                         source: context?.source || 'booking',
                         plan: context?.plan,
                         niche: context?.niche,
                       })
-                      onClose()
+                      setDone(true)
                     })
-                    .catch(() => {
-                      setError('Не удалось отправить. Напиши напрямую в Telegram.')
-                    })
+                    .catch(() => setFailed(true))
                     .finally(() => setSubmitting(false))
                 }}
               >
@@ -193,6 +211,7 @@ export function LeadModal({ open, onClose, context }: LeadModalProps) {
                       id="lead-name"
                       name="name"
                       required
+                      maxLength={120}
                       disabled={submitting}
                       placeholder="Майдан"
                       className="w-full bg-transparent font-sans text-[14px] text-[#111111] placeholder:text-[#111111]/35 focus:outline-none disabled:opacity-50 md:text-[15px]"
@@ -212,6 +231,8 @@ export function LeadModal({ open, onClose, context }: LeadModalProps) {
                       id="lead-contact"
                       name="contact"
                       required
+                      minLength={2}
+                      maxLength={200}
                       disabled={submitting}
                       placeholder="@MaydanMR / +77024383624"
                       className="w-full bg-transparent font-sans text-[14px] text-[#111111] placeholder:text-[#111111]/35 focus:outline-none disabled:opacity-50 md:text-[15px]"
@@ -219,12 +240,16 @@ export function LeadModal({ open, onClose, context }: LeadModalProps) {
                   </div>
                 </div>
 
-                {error && (
+                {failed && sent && (
                   <p
                     className="font-[family-name:var(--font-jetbrains)] text-[11px] leading-relaxed text-[#8a3a3a]"
                     role="alert"
                   >
-                    {error}
+                    Заявка не отправилась. Попробуй ещё раз или{' '}
+                    <a href={telegramLeadUrl(sent)} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                      отправь её в Telegram
+                    </a>
+                    : текст уже готов.
                   </p>
                 )}
 
@@ -243,6 +268,7 @@ export function LeadModal({ open, onClose, context }: LeadModalProps) {
                   )}
                 </button>
               </form>
+              )}
 
               <p className="mt-8 border-t border-[#111111] pt-5 font-[family-name:var(--font-jetbrains)] text-[10px] uppercase leading-relaxed tracking-[0.12em] text-[#6b6b6b]">
                 Или напрямую:{' '}

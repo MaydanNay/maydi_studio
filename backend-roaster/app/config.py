@@ -56,6 +56,9 @@ class Settings(BaseSettings):
     rate_limit_requests: int = 8
     rate_limit_window_seconds: int = 3600
     rate_limit_wow_requests: int = 3
+    # Сколько своих прокси с ПУБЛИЧНЫМ адресом стоит перед приложением (CDN и т.п.).
+    # Прокси с внутренним адресом (nginx, docker) пропускаются сами, их считать не нужно.
+    trusted_public_proxies: int = 0
 
     # Lead capture (legacy jsonl kept for one-time import)
     leads_file: str = "data/leads.jsonl"
@@ -63,7 +66,8 @@ class Settings(BaseSettings):
     telegram_chat_id: str = ""
 
     # Admin + SQLite
-    admin_password: str = "mimora"
+    # Пусто или публичное значение из репозитория = вход в админку выключен (см. services/auth.py)
+    admin_password: str = ""
     admin_session_secret: str = ""
     admin_session_days: int = 14
     # Set true only behind HTTPS (mimora.io). Keep false for local docker http://localhost:8080

@@ -341,3 +341,67 @@ def test_telegram_chat_ids_accept_several_recipients():
     assert leads_mod._chat_ids("1, 2;3 2") == ["1", "2", "3"]
     assert leads_mod._chat_ids("") == []
     assert leads_mod._chat_ids(None) == []
+
+
+def test_booking_lead_keeps_plan_and_email(tmp_path) -> None:
+    from app.schemas import LeadRequest
+    from app.services import leads as leads_mod
+
+    settings = _lead_settings(tmp_path)
+    body = LeadRequest(
+        name="Анна", contact="@anna", plan="Pro (Месяц)", email="anna@example.com", roast_source="https://x.kz/?" + "u" * 900
+    )
+    asyncio.run(leads_mod.save_lead(body, settings, ip="1.1.1.1"))
+    lead = leads_mod.list_leads(settings)[0]
+    assert (lead["plan"], lead["email"]) == ("Pro (Месяц)", "anna@example.com")
+    assert len(lead["roastSource"]) == 500
+    text = leads_mod._telegram_text("id", body)
+    assert "plan: Pro (Месяц)" in text and "email: anna@example.com" in text
+
+
+def _request(peer: str, forwarded: str | None = None, cookie: str | None = None):
+    from fastapi import Request
+
+    headers = [(k, v.encode()) for k, v in ((b"x-forwarded-for", forwarded), (b"cookie", cookie)) if v]
+    return Request({"type": "http", "headers": headers, "client": (peer, 1)})
+
+
+def test_client_ip_ignores_spoofed_forwarded_for(monkeypatch) -> None:
+    from app import deps
+    from app.config import Settings
+
+    # nginx в docker дописывает настоящий адрес справа, подделка остаётся слева
+    assert deps.client_ip(_request("172.18.0.2", "9.9.9.9, 8.8.8.8")) == "8.8.8.8"
+    assert deps.client_ip(_request("172.18.0.2", "9.9.9.9, 8.8.8.8, 10.0.0.3")) == "8.8.8.8"
+    # запрос напрямую, без прокси
+    assert deps.client_ip(_request("8.8.8.8", "9.9.9.9")) == "8.8.8.8"
+    assert deps.client_ip(_request("127.0.0.1")) == "127.0.0.1"
+    # CDN с публичным адресом
+    monkeypatch.setattr(deps, "get_settings", lambda: Settings(trusted_public_proxies=1))
+    assert deps.client_ip(_request("172.18.0.2", "9.9.9.9, 8.8.8.8, 1.1.1.1")) == "8.8.8.8"
+
+
+@pytest.mark.parametrize("password", ["", "mimora"])
+def test_public_password_disables_admin(password: str) -> None:
+    from fastapi import HTTPException
+
+    from app.config import Settings
+    from app.services import auth
+
+    settings = Settings(admin_password=password, admin_session_secret="")
+    assert not auth.verify_password(settings, password)
+    token = auth.create_session_token(settings)
+    with pytest.raises(HTTPException):
+        auth.require_admin(_request("8.8.8.8", cookie=f"{auth.COOKIE_NAME}={token}"), settings)
+
+
+def test_public_session_secret_cannot_forge_cookie() -> None:
+    from app.config import Settings
+    from app.services import auth
+
+    public = "change-me-to-a-long-random-string"
+    forged = auth.create_session_token(Settings(admin_password="x", admin_session_secret=public))
+    real = Settings(admin_password="own-strong-password", admin_session_secret=public)
+    assert auth.parse_session_token(forged, real) is None
+    assert auth.verify_password(real, "own-strong-password")
+    assert auth.parse_session_token(auth.create_session_token(real), real)

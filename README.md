@@ -23,7 +23,7 @@
   source .venv/bin/activate
   pip install -r requirements.txt
   cp .env.example .env
-  # задай ADMIN_PASSWORD и ADMIN_SESSION_SECRET
+  # задай свои ADMIN_PASSWORD и ADMIN_SESSION_SECRET (пустой или «mimora» пароль выключает вход)
   uvicorn app.main:app --reload --port 8000
 
 
