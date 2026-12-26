@@ -100,8 +100,8 @@ function Problem() {
       <div className="v2-wrap">
         <Head
           eyebrow="Знакомо каждому, кто запускал рекламу."
-          title="Классический запуск"
-          muted="сжигает ваш бюджет до первой заявки"
+          title="Обычный запуск"
+          muted="сжигает ваш бюджет"
           art={artBurn}
         />
         <div className="v2-row v2-row--3">
