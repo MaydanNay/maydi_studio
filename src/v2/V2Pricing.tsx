@@ -49,8 +49,12 @@ function Plan({ row, billing, onSelect }: { row: PartnerPlanRow; billing: Billin
         <h2>{partnersRu.tariffs.planNames[row.id]}</h2>
         {BADGES[row.id] ? <span>{BADGES[row.id]}</span> : null}
       </div>
-      <p className="v2-plan__price">{priceText(row, billing)}</p>
-      <p className="v2-plan__period">{custom ? '\u00a0' : billing === 'year' && !free ? T.card.perMonthYearly : T.card.perMonth}</p>
+      <div className="v2-plan__cost">
+        <p className="v2-plan__price">{priceText(row, billing)}</p>
+        {custom ? null : <p className="v2-plan__period">{T.card.perMonth}</p>}
+      </div>
+      {/* Строка есть у всех карточек, чтобы списки стояли вровень. */}
+      {billing === 'year' ? <p className="v2-plan__yearly">{free || custom ? '\u00a0' : 'при оплате за год'}</p> : null}
       <dl>
         {features.map((f) => (
           <div key={f.key}>
