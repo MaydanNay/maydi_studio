@@ -69,7 +69,7 @@ html:has(.v2) body { background: #f3f2ef; }
 .v2 .v2-link { display: inline-block; padding-bottom: 3px; border-bottom: 1.5px solid currentColor; font-size: 15px; font-weight: 500; }
 .v2 .v2-inline { border-bottom: 1px solid currentColor; color: var(--ink); font: inherit; }
 
-.v2 .v2-hero { display: flex; align-items: center; min-height: min(640px, 72svh); padding-top: 80px; padding-bottom: 72px; }
+.v2 .v2-hero { display: flex; align-items: center; min-height: min(640px, 72svh); padding-top: 144px; padding-bottom: 72px; }
 .v2 .v2-hero__text { max-width: 800px; }
 .v2 .v2-intro { position: relative; isolation: isolate; overflow: hidden; background: #f3f2ef; }
 /* Толпа: --crowd это высота от блока, --crowd-out насколько она уходит за правый край. Выше нельзя: головы упрутся в заголовок. */
@@ -268,7 +268,7 @@ html:has(.v2) body { background: #f3f2ef; }
 }
 @media (max-width: 900px) {
   .v2 .v2-split { grid-template-columns: minmax(0, 1fr); gap: 32px; }
-  .v2 .v2-hero { min-height: 0; padding-top: 48px; padding-bottom: 0; }
+  .v2 .v2-hero { min-height: 0; padding-top: 80px; padding-bottom: 0; }
   .v2 .v2-intro { display: flex; flex-direction: column; }
   .v2 .v2-intro__image { order: 2; position: relative; height: 256px; margin-top: 8px; --crowd: 92%; --crowd-out: 0px; }
   .v2 .v2-split { gap: 0; }
