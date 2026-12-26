@@ -93,16 +93,24 @@ function Hero({ onBookCall }: { onBookCall: () => void }) {
   )
 }
 
+// Цифры уже есть на сайте: 20–30 креативов на /creatives, неделя-две и «кабинет не объясняет почему» там же и в возражениях партнёров.
+const problems = [
+  { stat: '20–30', line: 'Слабый креатив жжёт бюджет.', note: 'Столько креативов в месяц проверяют обычно. За показы слабых тоже платят.' },
+  { stat: '1–2 недели', line: 'Живой тест — недели и трафик.', note: 'Столько ждут, пока реклама наберёт данные для выводов.' },
+  { stat: '0 причин', line: 'Правду видишь после слива.', note: 'Рекламный кабинет покажет клики, но не скажет, почему не купили.' },
+]
+
 function Problem() {
-  const lines = ['Слабый креатив жжёт бюджет.', 'Живой тест — недели и трафик.', 'Правду видишь после слива.']
   return (
     <section id="problem" className="v2-section">
       <div className="v2-wrap">
         <Head title="Классический запуск" muted="сжигает бюджет до первой заявки" art={artBurn} />
         <div className="v2-row v2-row--3">
-          {lines.map((line, i) => (
-            <R key={line} className="v2-cell" delay={i * 0.09}>
-              <p className="v2-cell__big">{line}</p>
+          {problems.map((p, i) => (
+            <R key={p.line} className="v2-cell" delay={i * 0.09}>
+              <p className="v2-stat">{p.stat}</p>
+              <p className="v2-cell__big">{p.line}</p>
+              <p>{p.note}</p>
             </R>
           ))}
         </div>
@@ -127,7 +135,7 @@ function Solution() {
               aria-selected={tab.id === t.id}
               onClick={(e) => {
                 setActive(t.id)
-                // На телефоне вкладки листаются: выбранную ставим по центру.
+                // Вкладки стоят в одну строку и листаются: выбранную ставим по центру.
                 const tab = e.currentTarget
                 const row = tab.parentElement
                 row?.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2, behavior: scrollMode() })
@@ -161,6 +169,13 @@ function Solution() {
   )
 }
 
+// Объём проверки на главной короче, чем в общих данных: одна строка под процентом.
+const checked: Record<string, { stat: string; note: string; label?: string }> = {
+  'Реклама и креативы': { stat: '+1 000', note: 'реальных бизнес-креативов' },
+  'Опросы и решения': { stat: '+150к', note: 'реальных опросов' },
+  'Лендинги и сайты': { stat: '+50', note: 'реальных сайтов', label: 'Совпадение с данными веб-аналитики' },
+}
+
 /** «Совпадение по кликам 75–83%.» → крупная цифра и подпись; тексты общие с другими страницами. */
 function matchOf(body: string) {
   const value = body.match(/~?\d+(?:–\d+)?%/)?.[0] ?? ''
@@ -185,10 +200,9 @@ function Validation() {
                 {m.beta ? <em> бета</em> : null}
               </p>
               <p className="v2-stat">{matchOf(m.body).value}</p>
-              <p className="v2-cell__note">{matchOf(m.body).label}</p>
+              <p className="v2-cell__note">{checked[m.kicker].label ?? matchOf(m.body).label}</p>
               <p className="v2-cell__foot">
-                <b>{m.stat}</b>
-                {m.stat === '50+' ? 'реальных сайтов' : m.note}
+                <b>{checked[m.kicker].stat}</b> {checked[m.kicker].note}
               </p>
             </R>
           ))}
