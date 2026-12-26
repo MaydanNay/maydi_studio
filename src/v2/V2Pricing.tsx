@@ -67,8 +67,9 @@ function Plan({ row, billing, onSelect }: { row: PartnerPlanRow; billing: Billin
   )
 }
 
-/** Тарифы. Цены, пакеты и тексты общие с /v1/pricing. */
-export function V2Pricing({ onBookCall }: { onBookCall: (ctx?: LeadContext) => void }) {
+/** Переключатели, карточки и примечания: на /pricing это вся страница, на лендингах блок. */
+export function Plans({ onBookCall, page = false }: { onBookCall: (ctx?: LeadContext) => void; page?: boolean }) {
+  const Title = page ? 'h1' : 'h2'
   const [audience, setAudience] = useState<Audience>('people')
   const [billing, setBilling] = useState<Billing>('month')
 
@@ -83,16 +84,12 @@ export function V2Pricing({ onBookCall }: { onBookCall: (ctx?: LeadContext) => v
   }
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="v2">
-        <Header />
-        <main>
-          <section id="pricing" className="v2-pricing">
-            <div className="v2-wrap">
+    <section id="pricing" className={page ? 'v2-pricing' : 'v2-section v2-pricing--block'}>
+      <div className="v2-wrap">
               <R className="v2-pricing__head">
-                <h1>
-                  Тарифы <span className="v2-h1-light">и цены</span>
-                </h1>
+                <Title>
+                  Тарифы <span className={page ? 'v2-h1-light' : 'v2-t2'}>и цены</span>
+                </Title>
                 <div className="v2-pricing__switches">
                   <div className="v2-switch" role="tablist" aria-label={T.switchLabel}>
                     {(['people', 'business'] as const).map((id) => (
@@ -140,8 +137,19 @@ export function V2Pricing({ onBookCall }: { onBookCall: (ctx?: LeadContext) => v
                 <p>{tpl(T.topup)}</p>
                 <p>{T.billingNote}</p>
               </div>
-            </div>
-          </section>
+      </div>
+    </section>
+  )
+}
+
+/** Тарифы. Цены, пакеты и тексты общие с /v1/pricing. */
+export function V2Pricing({ onBookCall }: { onBookCall: (ctx?: LeadContext) => void }) {
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="v2">
+        <Header />
+        <main>
+          <Plans onBookCall={onBookCall} page />
           <section className="v2-section">
             <div className="v2-wrap">
               <Head title="Или используйте mimora" muted="через партнёров" lead={T.viaPartners.body} art={artPartners} />
