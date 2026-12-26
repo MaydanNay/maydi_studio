@@ -741,3 +741,4 @@ html:has(.v2) .contacts-drawer__close { width: 40px; height: 40px; border: 0; bo
 }
 /* Подпись под картой выступает за низ секции: добавляем эти 28px. */
 .v2 main > #audience-map { padding-bottom: 28px; }
+.v2 .v2-head__btn { margin-top: 28px; }
