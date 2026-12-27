@@ -26,10 +26,10 @@ export function ComparisonSection({ costRow = false }: { costRow?: boolean }) {
               <tr className="border-b border-[#111111] bg-[#111111] text-[#f2f2f2]">
                 <th className="px-4 py-3 font-medium uppercase tracking-[0.06em]">Критерий</th>
                 <th className="border-x border-[#dc2418] bg-[#dc2418] px-4 py-3 font-medium uppercase tracking-[0.06em] text-white">
-                  <Brandify text="mimora (AI-аудитория)" />
+                  <Brandify text={costRow ? 'mimora' : 'mimora (AI-аудитория)'} />
                 </th>
                 <th className="px-4 py-3 font-medium uppercase tracking-[0.06em]">Фокус-группа / кастдев</th>
-                <th className="px-4 py-3 font-medium uppercase tracking-[0.06em]">A/B-тест в рекламе</th>
+                <th className="px-4 py-3 font-medium uppercase tracking-[0.06em]">{costRow ? 'Обычный запуск рекламы' : 'A/B-тест в рекламе'}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#d6d6d6] text-[#111111]">
