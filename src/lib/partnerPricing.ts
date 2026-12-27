@@ -44,7 +44,7 @@ export const PARTNER_PRICING = {
    * Ставки базового тира, % от чистой оплаты: первый платёж; далее до midMonths месяцев; после.
    * Ставки тиров настраиваются в кабинете, сайт их не читает: меняете базовый тир — поправьте здесь.
    */
-  commission: { firstPct: 50, midPct: 30, afterPct: 10, midMonths: 12 },
+  commission: { firstPct: 50, midPct: 30, afterPct: 30, midMonths: 12 },
   /** Докупка кредитов вне тарифа, ₸ за кредит: розница и для партнёров. По подписке кредит дешевле (см. subscriptionCreditRange). */
   creditPrice: { retail: 5, reseller: 3 },
   creditMinPack: 5000,

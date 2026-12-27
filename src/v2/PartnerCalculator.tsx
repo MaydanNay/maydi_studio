@@ -146,7 +146,6 @@ export function PartnerCalculator({ mode }: { mode: PartnerMode }) {
               <ResultRow label={T.calc.promo.otherFees} value={`−${formatTenge(promo.deductions)}`} />
               <ResultRow label={tpl(T.calc.promo.earnFirst)} value={formatTenge(promo.earnFirst)} strong />
               <ResultRow label={tpl(T.calc.promo.earnMid)} value={formatTenge(promo.earnMid)} />
-              <ResultRow label={tpl(T.calc.promo.earnAfter)} value={formatTenge(promo.earnAfter)} />
               <ResultRow label={T.calc.promo.earnYear} value={formatTenge(promo.earnFirstYear)} total />
             </>
           ) : (
