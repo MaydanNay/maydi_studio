@@ -8,8 +8,8 @@ import { EMPTY, loadModel, pixelDots, rasterizer } from './mesh'
 export async function handshake(url: string): Promise<Scene> {
   // Размеры модели в миллиметрах, начало координат между ладонями. x вправо, y вверх, z к зрителю.
   const { count, at, normal, groove, faces: single } = await loadModel(url, [0.1, 0.1, 0.1])
-  const W = 1200
-  const H = 725
+  const W = 1640
+  const H = 700
   const GRID = 6.4
   const ROW = GRID * 0.866
   const CELL = GRID / 2
@@ -59,7 +59,7 @@ export async function handshake(url: string): Promise<Scene> {
           const z1 = z * cy - x * sy
           const nz1 = nz * cy - nx * sy
           seen[o] = (W / 2 + (x * cy + z * sy) * SCALE) / CELL
-          seen[o + 1] = (H / 2 + 14 - (y * cp - z1 * sp) * SCALE) / LINE
+          seen[o + 1] = (H / 2 + 6 - (y * cp - z1 * sp) * SCALE) / LINE
           seen[o + 2] = y * sp + z1 * cp
           const lit = (nx * cy + nz * sy) * LIGHT[0] + (ny * cp - nz1 * sp) * LIGHT[1] + (ny * sp + nz1 * cp) * LIGHT[2]
           // Свет огибает форму: в тени остаются полутона.
@@ -93,7 +93,7 @@ export async function handshake(url: string): Promise<Scene> {
           const y = (row * 2 + 0.5) * LINE
           // Рукава растворяются к краям, появление идёт от краёв к ладоням.
           const edge = Math.min(x, W - x)
-          const grow = smooth(on * 1.6 - (edge / (W / 2)) * 0.6) * smooth((edge - 14) / 190)
+          const grow = smooth(on * 1.6 - (edge / (W / 2)) * 0.6) * smooth((edge - 10) / 150)
           const size = Math.sqrt(clamp(0.07 + 0.93 * clamp(shade) ** 1.3)) * (1 - 0.8 * smooth((gap - 5) / 5))
           dots.add(owner > 0.5 ? 1 : 0, x, y, GRID * 0.56 * size * grow)
         }

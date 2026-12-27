@@ -178,7 +178,7 @@ export function V2Pricing({ onBookCall }: { onBookCall: (ctx?: LeadContext) => v
         <Header />
         <main>
           <Plans onBookCall={onBookCall} page />
-          <section className="v2-section">
+          <section id="via-partners" className="v2-section">
             <div className="v2-wrap">
               <Head title="Или используй mimora" muted="через партнёров" lead={T.viaPartners.body} art={artHandshake}>
                 <A href={PARTNERS_LIST_PATH} className="v2-btn v2-btn--ink v2-head__btn">

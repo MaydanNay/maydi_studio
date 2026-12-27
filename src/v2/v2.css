@@ -1080,3 +1080,13 @@ html:has(.v2) .contacts-drawer__close { width: 40px; height: 40px; border: 0; bo
   .v2 :is(.v2-qa__item, .v2-case, .v2-numbered li, .v2-links li, .v2-ptable tr) { break-inside: avoid; }
   .v2 :is(h2, h3) { break-after: avoid; }
 }
+
+/* Тарифы, «через партнёров»: рукопожатие во всю правую часть, на телефоне рукава уходят за края экрана. */
+@media (min-width: 901px) {
+  .v2 #via-partners .v2-head--art { grid-template-columns: minmax(0, 1fr) minmax(0, 56%); gap: 32px; }
+  .v2 #via-partners .v2-art { width: calc(100% + 16px); margin-right: -16px; }
+  .v2 #via-partners h2 .v2-t2 { display: block; }
+}
+@media (max-width: 900px) {
+  .v2 #via-partners .v2-art { justify-self: center; width: 132%; max-width: 720px; }
+}
