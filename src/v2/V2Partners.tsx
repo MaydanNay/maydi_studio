@@ -136,8 +136,8 @@ function Ladder() {
 function Sell() {
   return (
     <Section id="partner-sell">
-      <Head {...two(T.sell.title, 'продавать')} lead={T.sell.lead}>
-        <p className="v2-lead">{T.sell.body}</p>
+      <Head eyebrow={T.sell.eyebrow} {...two(T.sell.title, 'продавать')}>
+        <p className="v2-lead v2-lead--wide">{T.sell.body}</p>
       </Head>
       <ValidationRow />
       <R className="v2-after">
@@ -211,8 +211,12 @@ function tariffCells(row: PartnerPlanRow, mode: PartnerMode) {
     return { price: `${T.tariffs.cells.from} ${formatNumber(PARTNER_PRICING.custom.minPrice)}${unit}`, was: null, earn: T.tariffs.cells.contract }
   }
   const { price, compareAt } = planPartnerClientDisplay(row.retail)
-  const earn = mode === 'referral' ? promoEarnAtZeroDiscount(row.retail).earnMid : (compareAt ?? row.retail) - price
-  return { price: `${formatNumber(price)}${unit}`, was: compareAt, earn: `${formatNumber(earn)}${unit}` }
+  // По промокоду показываем заработок за год (первая оплата + 11 следующих), в перепродаже — разницу за месяц.
+  const earn =
+    mode === 'referral'
+      ? formatTenge(promoEarnAtZeroDiscount(row.retail).earnFirstYear)
+      : `${formatNumber((compareAt ?? row.retail) - price)}${unit}`
+  return { price: `${formatNumber(price)}${unit}`, was: compareAt, earn }
 }
 
 function Tariffs({ mode }: { mode: PartnerMode }) {
