@@ -920,10 +920,10 @@ html:has(.v2) .contacts-drawer__close { width: 40px; height: 40px; border: 0; bo
 /* «Партнёрам»: монеты крупнее, колонка с ними шире и выходит в правое поле. */
 @media (min-width: 1101px) {
   .v2 .v2-lhero--money .v2-lhero__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 24px; }
-  .v2 .v2-lhero--money .v2-art { width: calc(100% + 48px); max-width: none; justify-self: start; }
+  .v2 .v2-lhero--money .v2-art { width: calc(100% + 24px); max-width: none; justify-self: start; transform: translateY(-64px); }
   .v2 .v2-lhero--money h1 { font-size: clamp(44px, 4.1vw, 68px); }
   .v2 .v2-lhero--money .v2-h1-light { white-space: nowrap; }
 }
 @media (max-width: 900px) {
-  .v2 .v2-lhero--money .v2-art { width: calc(100% + 32px); max-width: none; margin-inline: -16px; }
+  .v2 .v2-lhero--money .v2-art { width: calc(100% + 24px); max-width: none; margin: -40px -12px 0; pointer-events: none; }
 }
