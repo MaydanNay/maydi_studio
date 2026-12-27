@@ -685,9 +685,9 @@ html:has(.v2) .contacts-drawer__close { width: 40px; height: 40px; border: 0; bo
 .v2 .v2-lhero .v2-hero__copy p { min-height: 4.5em; }
 .v2 .v2-scene { height: 420px; }
 /* Два ряда по три: макеты вытянуты по высоте, как настоящие объявления. */
-.v2 .v2-scene.v2-scene--ads { grid-template-rows: repeat(2, minmax(0, 1fr)); height: 520px; }
+.v2 .v2-scene.v2-scene--ads { grid-template-rows: repeat(2, minmax(0, 1fr)); height: 430px; }
 @media (max-width: 900px) {
-  .v2 .v2-scene.v2-scene--ads { height: 400px; gap: 14px 10px; }
+  .v2 .v2-scene.v2-scene--ads { height: 290px; gap: 14px 10px; }
 }
 .v2 .v2-ad { display: flex; flex-direction: column; min-height: 0; }
 .v2 .v2-ad__pic { flex: 1; min-height: 0; aspect-ratio: auto; }
