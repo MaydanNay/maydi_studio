@@ -930,3 +930,14 @@ html:has(.v2) .contacts-drawer__close { width: 40px; height: 40px; border: 0; bo
 /* Надзаголовки над разделами — в квадратных скобках. */
 .v2 :is(main .v2-eyebrow:not(.v2-legal__text > *, .is-plain), .v2-footer__top .v2-eyebrow, #audience-map header > p:first-child, #comparison header > p:first-child)::before { content: '[\00a0'; }
 .v2 :is(main .v2-eyebrow:not(.v2-legal__text > *, .is-plain), .v2-footer__top .v2-eyebrow, #audience-map header > p:first-child, #comparison header > p:first-child)::after { content: '\00a0]'; }
+/* Главная: одинаковые отступы у всех блоков (144 на широком экране, 80 на телефоне). */
+@media (min-width: 901px) {
+  .v2 #problem .v2-head--art { align-items: start; }
+  .v2 #problem .v2-head--art > div:first-child { padding-bottom: 0; }
+  .v2 #problem .v2-art { margin-top: -64px; }
+  .v2 .v2-people__stage { padding-top: 144px; }
+  .v2 main > .v2-section.v2-people { padding-bottom: 144px; }
+}
+@media (max-width: 900px) {
+  .v2 main > .v2-section.v2-people { padding-bottom: 80px; }
+}
