@@ -9,12 +9,15 @@ import artFunnel from '../assets/art-funnel.webp'
 import artBuild from '../assets/art-build.webp'
 import artInterview from '../assets/art-interview.webp'
 import artBrain from '../assets/art-brain.webp'
+import artHandshake from '../assets/art-handshake.webp'
 import brainModel from '../assets/dots/brain.bin?url'
+import handshakeModel from '../assets/dots/handshake.bin?url'
 import burnDots from '../assets/dots/burn.bin?url'
 import networkDots from '../assets/dots/network.bin?url'
 import links from '../assets/dots/network-links.json'
 import partnersDots from '../assets/dots/partners.bin?url'
 import { brain } from './scene-brain'
+import { handshake } from './scene-handshake'
 import { build, funnel, interview, ranking } from './scenes-pages'
 import { circle, clamp, css, layers, loadDots, mix, seeded, smooth, type RGB, type Scene } from './dots'
 
@@ -476,4 +479,5 @@ export const SCENES: Record<string, () => Scene | Promise<Scene>> = {
   [artHelix]: helix,
   [artNetwork]: network,
   [artPartners]: partners,
+  [artHandshake]: () => handshake(handshakeModel),
 }

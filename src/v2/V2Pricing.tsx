@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { MotionConfig } from 'framer-motion'
-import artPartners from '../assets/art-partners.webp'
+import artHandshake from '../assets/art-handshake.webp'
 import { PARTNERS_LIST_PATH } from '../components/PricingSection'
 import { partnersRu } from '../i18n/partners.ru'
 import { pricingRu as T } from '../i18n/pricing.ru'
@@ -180,7 +180,7 @@ export function V2Pricing({ onBookCall }: { onBookCall: (ctx?: LeadContext) => v
           <Plans onBookCall={onBookCall} page />
           <section className="v2-section">
             <div className="v2-wrap">
-              <Head title="Или используй mimora" muted="через партнёров" lead={T.viaPartners.body} art={artPartners}>
+              <Head title="Или используй mimora" muted="через партнёров" lead={T.viaPartners.body} art={artHandshake}>
                 <A href={PARTNERS_LIST_PATH} className="v2-btn v2-btn--ink v2-head__btn">
                   {T.viaPartners.button}
                 </A>
