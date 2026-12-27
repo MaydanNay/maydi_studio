@@ -25,7 +25,6 @@ import { AudienceMapSection } from './components/AudienceMapSection'
 import { AgentViewPage } from './components/AgentViewPage'
 import { AudienceModeSwitchFixed } from './components/AudienceModeSwitch'
 import { ObjectionsLandingPage } from './components/landings/ObjectionsLandingPage'
-import { ManifestoPage } from './components/ManifestoPage'
 import { WhitepaperPage } from './components/WhitepaperPage'
 import { creativesLandingRu } from './i18n/creatives.ru'
 import { roastLandingRu } from './i18n/roast.ru'
@@ -288,8 +287,6 @@ export default function App() {
             <PricingPage onBookCall={openModal} />
           ) : isObjections ? (
             <ObjectionsLandingPage onBookCall={openModal} />
-          ) : isManifesto ? (
-            <ManifestoPage />
           ) : isWhitepaper ? (
             <WhitepaperPage />
           ) : partnerProfileId !== null ? (

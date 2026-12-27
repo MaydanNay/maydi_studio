@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { MotionConfig } from 'framer-motion'
-import artPartners from '../assets/art-partners.webp'
+import artMoney from '../assets/art-money.webp'
 import { PartnerApplyModal, openPartnerApply } from '../components/partners/PartnerApplyModal'
 import { MATERIALS_PATH, OBJECTIONS_PATH, PARTNERS_LIST_PATH } from '../components/partners/partnersShared'
 import { usePartnerMode, type PartnerMode } from '../components/partners/usePartnerMode'
@@ -52,7 +52,7 @@ function Hero() {
   const names = DIRECTORY_PARTNERS.map((p) => p.name)
   return (
     <>
-      <section className="v2-lhero v2-lhero--art">
+      <section className="v2-lhero v2-lhero--art v2-lhero--money">
         <div className="v2-wrap v2-lhero__row">
           <R className="v2-hero__text">
             <p className="v2-eyebrow">{T.hero.eyebrow}</p>
@@ -71,7 +71,7 @@ function Hero() {
               </button>
             </div>
           </R>
-          <DotArt src={artPartners} />
+          <DotArt src={artMoney} />
         </div>
       </section>
       <section className="v2-section">

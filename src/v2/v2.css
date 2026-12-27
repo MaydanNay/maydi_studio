@@ -36,7 +36,7 @@ html:has(.v2) :is(a, button, summary), html:has(.v2) :is(a, button, summary) * {
 .v2 .v2-header__row::after { content: ''; position: absolute; left: 24px; right: 24px; bottom: 0; height: 1px; background: var(--h-line); transition: background 0.35s; }
 .v2 .v2-logo { font-family: var(--font-wordmark); font-size: 21px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; justify-self: start; }
 .v2 .v2-nav { display: flex; gap: 32px; }
-.v2 .v2-nav > a, .v2 .v2-drop > button { position: relative; display: inline-flex; align-items: center; gap: 7px; height: 40px; font-size: 15px; font-weight: 400; letter-spacing: -0.01em; color: inherit; white-space: nowrap; }
+.v2 .v2-nav > a, .v2 .v2-drop > button { position: relative; display: inline-flex; align-items: center; gap: 7px; height: 40px; font-size: 14px; font-weight: 400; letter-spacing: -0.01em; color: inherit; white-space: nowrap; }
 .v2 .v2-nav > a::after, .v2 .v2-drop > button::after { content: ''; position: absolute; left: 0; right: 0; bottom: 8px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .v2 .v2-nav > a:hover::after, .v2 .v2-drop > button:hover::after, .v2 .v2-drop > button[aria-expanded='true']::after { transform: scaleX(1); }
 .v2 .v2-drop svg { transition: transform 0.3s; }
@@ -53,7 +53,7 @@ html:has(.v2) :is(a, button, summary), html:has(.v2) :is(a, button, summary) * {
 .v2 .is-dark .v2-drop__menu a + a { border-color: rgba(255, 255, 255, 0.16); }
 .v2 .is-dark .v2-drop__menu a:hover { color: #ff5a4a; }
 .v2 .is-dark .v2-drop__menu small { color: rgba(255, 255, 255, 0.65); }
-.v2 .v2-login { justify-self: end; grid-column: 3; grid-row: 1; display: inline-flex; align-items: center; height: 36px; padding: 0 22px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 500; transition: background 0.25s, color 0.25s; }
+.v2 .v2-login { justify-self: end; grid-column: 3; grid-row: 1; display: inline-flex; align-items: center; height: 36px; padding: 0 22px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 500; transition: background 0.25s, color 0.25s; }
 .v2 .v2-login:hover { background: var(--red); }
 .v2 .is-dark .v2-login { background: #fff; color: var(--ink); }
 .v2 .is-dark .v2-login:hover { background: var(--red); color: #fff; }
@@ -182,7 +182,10 @@ html:has(.v2) :is(a, button, summary), html:has(.v2) :is(a, button, summary) * {
 .v2 .v2-after { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px; margin-top: 8px; padding-top: 24px; border-top: 1px solid var(--line); }
 .v2 .v2-after p { max-width: 46rem; }
 
-.v2 .v2-tabs { position: relative; display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
+/* Один ряд на всех ширинах: листается вбок, полоса прокрутки скрыта, справа затухание. */
+.v2 .v2-tabs { position: relative; display: flex; gap: 8px; margin: 0 -24px 32px; padding: 2px 24px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.v2 .v2-tabs::-webkit-scrollbar { display: none; }
+.v2 .v2-tabs.has-more { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); }
 .v2 .v2-tabs button { flex: none; height: 40px; padding: 0 18px; border-radius: 999px; background: #f1f1f0; font-size: 14px; font-weight: 500; transition: background 0.2s, color 0.2s; }
 .v2 .v2-tabs button[aria-selected='true'] { background: var(--ink); color: #fff; }
 
@@ -400,9 +403,7 @@ html:has(.v2) .contacts-drawer__close { width: 40px; height: 40px; border: 0; bo
 
   /* вкладки и страны: одна строка, листается пальцем */
   .v2 #audience-map div:has(> button[class*='px-2.5']) { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; }
-  .v2 .v2-tabs { flex-wrap: nowrap; margin: 0 -24px 20px; padding: 0 24px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
-  .v2 .v2-tabs::-webkit-scrollbar { display: none; }
-  .v2 .v2-tabs.has-more { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); }
+  .v2 .v2-tabs { margin-bottom: 20px; }
   .v2 #audience-map button[class*='px-2.5'] { flex: none; }
 
   /* шаги проверки: заголовок и текст рядом */
@@ -441,7 +442,7 @@ html:has(.v2) .contacts-drawer__close { width: 40px; height: 40px; border: 0; bo
   .v2 :is(.v2-logo, .v2-login, .v2-link, .v2-inline, .v2-tabs button, .v2-footer__bottom [role='tab'], .v2-footer__legal > div button), .v2 #audience-map button:is([role='tab'], [class*='px-2.5']:not([class*='flex-col'])) { position: relative; }
   .v2 :is(.v2-logo, .v2-login, .v2-link, .v2-inline, .v2-tabs button, .v2-footer__bottom [role='tab'], .v2-footer__legal > div button)::before, .v2 #audience-map button:is([role='tab'], [class*='px-2.5']:not([class*='flex-col']))::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
   /* в листаемом ряду зоне нужно место по высоте */
-  .v2 .v2-tabs { padding-top: 2px; padding-bottom: 2px; margin-top: -2px; margin-bottom: 18px; }
+  .v2 .v2-tabs { margin-top: -2px; margin-bottom: 18px; }
   .v2 .v2-after .v2-link { z-index: 1; }
   .v2 .v2-footer__cols li a { display: block; }
 }
@@ -576,12 +577,27 @@ html:has(.v2) .contacts-drawer__close { width: 40px; height: 40px; border: 0; bo
 .v2 .v2-roaster :is(h2, label, button, p, input, textarea, span) { font-family: var(--font) !important; letter-spacing: 0 !important; text-transform: none !important; }
 .v2 .v2-roaster .page-grid { display: block; max-width: 1240px; margin: 0 auto; padding: 0 24px; }
 .v2 .v2-roaster .page-grid > * { padding-left: 0; padding-right: 0; margin-left: 0; margin-right: 0; }
-.v2 .v2-roaster h2 { border-top: 1px solid #1a1a1a; padding-top: 24px; }
 .v2 .v2-roaster section > div { padding-top: 0; padding-bottom: 0; }
 @media (max-width: 900px) {
   .v2 .v2-roaster { padding-top: 64px; }
 }
 .v2 .v2-roaster #ai-roaster { background: #fff; }
+/* На широком экране две колонки: слева форма, справа что получишь, пунктами 01–03. */
+.v2 .v2-roaster .page-grid { counter-reset: roast; }
+.v2 .v2-roaster .page-grid > div:nth-child(n+3) { margin-top: 0; }
+.v2 .v2-roaster .page-grid > div:nth-child(n+3) p { counter-increment: roast; display: grid; grid-template-columns: 64px minmax(0, 1fr); margin: 0; padding: 20px 0; border-top: 1px solid var(--line); font-size: 16px; line-height: 1.55; }
+.v2 .v2-roaster .page-grid > div:nth-child(n+3) p::before { content: counter(roast, decimal-leading-zero); font-size: 28px; font-weight: 300; line-height: 1; letter-spacing: -0.04em; }
+.v2 .v2-roaster .page-grid > div:nth-child(4) p { border-bottom: 1px solid var(--line); }
+@media (max-width: 900px) {
+  .v2 .v2-roaster .page-grid > div:nth-child(3) { margin-top: 32px; }
+}
+@media (min-width: 901px) {
+  .v2 .v2-roaster .page-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 72px; align-items: start; }
+  .v2 .v2-roaster .page-grid > h2 { grid-column: 1 / -1; grid-row: 1; }
+  .v2 .v2-roaster .page-grid > div:nth-child(2) { grid-column: 1; grid-row: 2 / span 2; }
+  .v2 .v2-roaster .page-grid > div:nth-child(3) { grid-column: 2; grid-row: 2; }
+  .v2 .v2-roaster .page-grid > div:nth-child(4) { grid-column: 2; grid-row: 3; }
+}
 .v2 .v2-roaster .page-grid > * { padding-inline: 0 !important; }
 .v2 .v2-roaster .page-grid > div > * { padding-inline: 0 !important; }
 .v2 .v2-roaster button[class*='bg-[#111111]'] { width: auto; align-self: flex-start; height: 52px; padding: 0 28px; border-radius: 999px; border-color: var(--red); background: var(--red); font-size: 16px !important; font-weight: 500; }
@@ -737,11 +753,11 @@ html:has(.v2) .contacts-drawer__close { width: 40px; height: 40px; border: 0; bo
 }
 
 /* «6 слоёв»: видно, что это кнопка, и без наведения (на телефоне его нет). */
-.v2 .v2-more { border: 0; }
-.v2 .v2-more summary { padding: 18px 24px; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 999px; background: rgba(255, 255, 255, 0.06); transition: background 0.2s, border-color 0.2s; }
-.v2 .v2-more summary::after { flex: none; width: 36px; height: 36px; margin-left: 16px; border-radius: 999px; background-color: #fff; color: var(--ink); transition: background-color 0.2s, color 0.2s; }
-.v2 .v2-more summary:hover { background: rgba(255, 255, 255, 0.14); border-color: #fff; }
-.v2 .v2-more summary:hover::after { background-color: var(--red); color: #fff; }
+/* Строка в стиле блока и FAQ: тонкие линии и плюс; при наведении краснеет, чтобы было видно, что нажимается. */
+.v2 .v2-more summary { gap: 24px; font-size: clamp(18px, 1.6vw, 22px); transition: color 0.2s; }
+.v2 .v2-more summary::after { flex: none; width: 24px; height: 24px; background-size: 18px 1.5px, 1.5px 18px; transition: color 0.2s; }
+.v2 .v2-more[open] summary::after { background-size: 18px 1.5px, 0 0; }
+.v2 .v2-more summary:hover, .v2 .v2-more summary:focus-visible { color: var(--red); }
 .v2 .v2-more[open] summary { margin-bottom: 8px; }
 
 /* Одинаковый шаг и у тёмного блока с подвалом. */
@@ -889,4 +905,25 @@ html:has(.v2) .contacts-drawer__close { width: 40px; height: 40px; border: 0; bo
 }
 @media (prefers-reduced-motion: reduce) {
   .v2 .v2-float { transition: none; }
+}
+
+/* Манифест. */
+.v2 .v2-prose { max-width: 40rem; margin-top: 24px; }
+.v2 .v2-split__side .v2-prose { margin-top: 0; }
+.v2 .v2-prose p { font-size: 17px; line-height: 1.6; color: #4a4a4a; }
+.v2 .v2-prose p + p { margin-top: 16px; }
+.v2 .v2-prose p.is-strong { font-weight: 500; color: var(--ink); }
+.v2 .v2-finale { border-top: 1px solid #1a1a1a; padding: 56px 0 0; }
+.v2 .v2-finale > p { font-size: 17px; line-height: 1.5; color: #4a4a4a; }
+.v2 .v2-finale h2 { max-width: 22em; margin: 16px 0 20px; }
+.v2 [data-testid='manifesto-page'] .v2-split .v2-head { padding-top: 24px; }
+/* «Партнёрам»: монеты крупнее, колонка с ними шире и выходит в правое поле. */
+@media (min-width: 1101px) {
+  .v2 .v2-lhero--money .v2-lhero__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 24px; }
+  .v2 .v2-lhero--money .v2-art { width: 88%; max-width: none; justify-self: center; transform: translateY(-14%); }
+  .v2 .v2-lhero--money h1 { font-size: clamp(44px, 4.1vw, 68px); }
+  .v2 .v2-lhero--money .v2-h1-light { white-space: nowrap; }
+}
+@media (max-width: 900px) {
+  .v2 .v2-lhero--money .v2-art { width: 94%; max-width: none; margin: -32px auto 0; pointer-events: none; }
 }

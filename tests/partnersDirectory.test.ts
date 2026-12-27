@@ -15,6 +15,6 @@ test('партнёры: уникальные id, у каждого есть им
   }
   assert.deepEqual(
     DIRECTORY_PARTNERS.map((p) => p.name),
-    ['Cool Traffic', 'Belek Sadakbek', 'ShuStudio'],
+    ['Cool Traffic', 'Origanima Studio', 'ShuStudio'],
   )
 })

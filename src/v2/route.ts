@@ -3,14 +3,15 @@ import { isLegalPath } from '../legal/pages'
 import type { LeadContext } from '../lib/leads'
 
 export type V2PageType = ComponentType<{ path: string; onBookCall: (ctx?: LeadContext) => void }>
-type Kind = 'v2' | 'legal' | 'landing' | 'partners' | 'why'
+type Kind = 'v2' | 'legal' | 'landing' | 'partners' | 'why' | 'manifesto'
 
-/** Страницы нового дизайна: главная, тарифы, лендинги «Для кого», партнёрам, «Почему это работает» и юридические. Код каждой группы лежит отдельным файлом. */
+/** Страницы нового дизайна: главная, тарифы, лендинги «Для кого», партнёрам, «Почему это работает», манифест и юридические. Код каждой группы лежит отдельным файлом. */
 function kindOf(path: string): Kind | null {
   if (path === '/' || path === '/pricing') return 'v2'
   if (path === '/creatives' || path === '/roast' || path === '/custdev') return 'landing'
   if (path === '/partners') return 'partners'
   if (path === '/why-it-works') return 'why'
+  if (path === '/manifesto') return 'manifesto'
   return isLegalPath(path) ? 'legal' : null
 }
 
@@ -24,6 +25,7 @@ const loaders: Record<Kind, () => Promise<V2PageType>> = {
   landing: () => import('./V2Landing').then((m) => m.V2Landing),
   partners: () => import('./V2Partners').then((m) => m.V2Partners),
   why: () => import('./V2WhyItWorks').then((m) => m.V2WhyItWorks),
+  manifesto: () => import('./V2Manifesto').then((m) => m.V2Manifesto),
 }
 
 const lazyPages: Record<Kind, V2PageType> = {
@@ -32,6 +34,7 @@ const lazyPages: Record<Kind, V2PageType> = {
   landing: lazy(() => loaders.landing().then((page) => ({ default: page }))),
   partners: lazy(() => loaders.partners().then((page) => ({ default: page }))),
   why: lazy(() => loaders.why().then((page) => ({ default: page }))),
+  manifesto: lazy(() => loaders.manifesto().then((page) => ({ default: page }))),
 }
 
 const ready: Partial<Record<Kind, V2PageType>> = {}
