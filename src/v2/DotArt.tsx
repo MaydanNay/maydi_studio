@@ -5,6 +5,11 @@ import artMoney from '../assets/art-money.webp'
 import artHelix from '../assets/art-helix.webp'
 import artNetwork from '../assets/art-network.webp'
 import artPartners from '../assets/art-partners.webp'
+import artRanking from '../assets/art-ranking.webp'
+import artFunnel from '../assets/art-funnel.webp'
+import artBuild from '../assets/art-build.webp'
+import artInterview from '../assets/art-interview.webp'
+import artPrint from '../assets/art-print.webp'
 import crowd from '../assets/crowd-walk.webp'
 import { useScene } from './dots'
 import { SCENES } from './scenes'
@@ -18,6 +23,11 @@ const ART_RATIO: Record<string, string> = {
   [artHelix]: '1158 / 511',
   [artNetwork]: '1060 / 714',
   [artPartners]: '1200 / 725',
+  [artRanking]: '1048 / 738',
+  [artFunnel]: '1048 / 738',
+  [artBuild]: '1048 / 738',
+  [artInterview]: '1048 / 738',
+  [artPrint]: '1060 / 714',
 }
 
 function artStyle(src: string) {
