@@ -100,6 +100,9 @@ export function Head({ eyebrow, title, muted, lead, art, children }: { eyebrow?:
   )
 }
 
+// «Проблема» в шапке не нужна; в старой версии она остаётся.
+const headerLinks = links.filter((l) => l.href !== '#problem')
+
 export function Header() {
   const [open, setOpen] = useState(false)
   const [forWho, setForWho] = useState(false)
@@ -147,7 +150,7 @@ export function Header() {
           mimora
         </A>
         <nav className={`v2-nav ${open ? 'is-open' : ''}`}>
-          {links.map((l) =>
+          {headerLinks.map((l) =>
             l.children ? (
               <div key={l.href} className="v2-drop" onMouseLeave={() => setForWho(false)}>
                 <button type="button" aria-expanded={forWho} onClick={() => setForWho((v) => !v)}>

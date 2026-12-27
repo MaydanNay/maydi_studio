@@ -2,7 +2,7 @@
 import type { CSSProperties } from 'react'
 
 // 0 — слабый макет гаснет, 1 и 2 — победители.
-const ADS = [0, 0, 1, 0, 0, 0, 0, 0, 0, 2, 0, 0]
+const ADS = [0, 1, 0, 0, 0, 2]
 
 export function CreativesArt() {
   let weak = 0
