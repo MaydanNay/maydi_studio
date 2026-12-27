@@ -2,10 +2,11 @@ import '@fontsource-variable/onest'
 import './v2.css'
 import type { ReactNode } from 'react'
 import { MotionConfig } from 'framer-motion'
-import artBurn from '../assets/art-burn.webp'
 import artCreatives from '../assets/art-creatives.webp'
-import artHelix from '../assets/art-helix.webp'
-import artNetwork from '../assets/art-network.webp'
+import artBuild from '../assets/art-build.webp'
+import artFunnel from '../assets/art-funnel.webp'
+import artInterview from '../assets/art-interview.webp'
+import artRanking from '../assets/art-ranking.webp'
 import { LazyRoaster } from '../components/landings/LazyRoaster'
 import { scrollToRoaster } from '../components/landings/landingCta'
 import { PARTNERS_LIST_PATH } from '../components/PricingSection'
@@ -137,7 +138,7 @@ function Creatives({ onBookCall }: { onBookCall: Book }) {
       </section>
       <section className="v2-section">
         <div className="v2-wrap">
-          <Head title="Как проходит" muted="тест креативов" art={artNetwork} />
+          <Head title="Как проходит" muted="тест креативов" art={artRanking} />
           <Cards cards={T.steps.items} four />
           <div className="v2-ctas">
             <Cta event="creatives_cta_clicked" placement="mid" ink>{T.hero.midCta}</Cta>
@@ -166,7 +167,7 @@ function Roast({ onBookCall }: { onBookCall: Book }) {
       />
       <section className="v2-section">
         <div className="v2-wrap">
-          <Head eyebrow={T.findings.eyebrow} title="Три дыры," muted="из-за которых трафик не окупается" art={artBurn} />
+          <Head eyebrow={T.findings.eyebrow} title="Три дыры," muted="из-за которых трафик не окупается" art={artFunnel} />
           <Cards cards={T.findings.cards} />
         </div>
       </section>
@@ -219,13 +220,13 @@ function Custdev({ onBookCall }: { onBookCall: Book }) {
       />
       <section className="v2-section">
         <div className="v2-wrap">
-          <Head eyebrow={T.pain.eyebrow} title="Первая проверка" muted="обычно случается после разработки" art={artHelix} />
+          <Head eyebrow={T.pain.eyebrow} title="Первая проверка" muted="обычно случается после разработки" art={artBuild} />
           <Cards cards={T.pain.cards} />
         </div>
       </section>
       <section className="v2-section">
         <div className="v2-wrap">
-          <Head title="Как проходит" muted="AI-кастдев" art={artNetwork} />
+          <Head title="Как проходит" muted="AI-кастдев" art={artInterview} />
           <Cards cards={T.steps.items} four />
           <div className="v2-ctas">
             <Cta event="custdev_cta_clicked" placement="mid" labs ink>{T.hero.midCta}</Cta>
