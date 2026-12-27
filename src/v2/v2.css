@@ -609,7 +609,7 @@ html:has(.v2) .contacts-drawer__close { width: 40px; height: 40px; border: 0; bo
 .v2 .v2-lhero .v2-note { max-width: 28rem; font-size: 13px; }
 .v2 .v2-scene { width: 100%; max-width: 520px; justify-self: end; }
 
-.v2 .v2-scene--ads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.v2 .v2-scene--ads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .v2 .v2-ad { position: relative; padding: 7px 7px 10px; border-radius: 10px; background: #fff; }
 .v2 .v2-ad__pic { display: block; aspect-ratio: 1; margin-bottom: 8px; border-radius: 6px; background: radial-gradient(#111 32%, transparent 36%) 0 0 / 7px 7px; }
 .v2 .v2-ad__pic--1 { background-size: 10px 10px; -webkit-mask-image: linear-gradient(135deg, #000, transparent); mask-image: linear-gradient(135deg, #000, transparent); }
@@ -684,7 +684,11 @@ html:has(.v2) .contacts-drawer__close { width: 40px; height: 40px; border: 0; bo
 .v2 .v2-lhero__row { align-items: start; align-content: start; height: auto; min-height: 640px; padding-top: 72px; }
 .v2 .v2-lhero .v2-hero__copy p { min-height: 4.5em; }
 .v2 .v2-scene { height: 420px; }
-.v2 .v2-scene--ads { grid-template-rows: repeat(3, minmax(0, 1fr)); }
+/* Два ряда по три: макеты вытянуты по высоте, как настоящие объявления. */
+.v2 .v2-scene.v2-scene--ads { grid-template-rows: repeat(2, minmax(0, 1fr)); height: 520px; }
+@media (max-width: 900px) {
+  .v2 .v2-scene.v2-scene--ads { height: 400px; gap: 14px 10px; }
+}
 .v2 .v2-ad { display: flex; flex-direction: column; min-height: 0; }
 .v2 .v2-ad__pic { flex: 1; min-height: 0; aspect-ratio: auto; }
 .v2 .v2-ad b { flex: none; }
