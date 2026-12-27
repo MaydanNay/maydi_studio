@@ -34,7 +34,7 @@ export function V2WhyItWorks({ onBookCall }: { onBookCall: (ctx?: LeadContext) =
               <div className="v2-row v2-row--3">
                 {T.cards.map((card, i) => (
                   <R key={card.kicker} className="v2-cell" delay={i * 0.09}>
-                    <p className="v2-eyebrow">{card.kicker}</p>
+                    <p className="v2-eyebrow is-plain">{card.kicker}</p>
                     <p className="v2-stat">{card.stat}</p>
                     <p className="v2-cell__note">{card.note}</p>
                     <p className="v2-cell__foot v2-cell__foot--end">{card.body}</p>

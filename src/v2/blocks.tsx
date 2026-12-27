@@ -22,7 +22,7 @@ export function ValidationRow() {
     <div className="v2-row v2-row--3">
       {VALIDATION_METRICS.map((m, i) => (
         <R key={m.kicker} className="v2-cell" delay={i * 0.09}>
-          <p className="v2-eyebrow">
+          <p className="v2-eyebrow is-plain">
             {m.kicker}
             {m.beta ? <em> бета</em> : null}
           </p>
