@@ -30,24 +30,24 @@ test('партнёрские цены: розница × 0,70', () => {
   assert.equal(resellerPrice('agency'), 55930)
 })
 
-// Эталон — начисления кабинета партнёра (core_hub): НДС 16% и эквайринг 3%, ставки 50/30/10.
-test('якорный: Solo без скидки → 8 071 / 4 842 / 1 614, за первый год 61 333', () => {
+// Эталон — начисления кабинета партнёра (core_hub): НДС 16% и эквайринг 3%, ставки 50/30/30.
+test('якорный: Solo без скидки → 8 071 / 4 842 / 4 842, за первый год 61 333', () => {
   assert.equal(publicPrice(PARTNER_PRICING.retail.solo), 19400)
   assert.equal(netAmount(19400), 16143)
   const r = promoEarnAtZeroDiscount(PARTNER_PRICING.retail.solo)
   assert.equal(r.earnFirst, 8071)
   assert.equal(r.earnMid, 4842)
-  assert.equal(r.earnAfter, 1614)
+  assert.equal(r.earnAfter, 4842)
   assert.equal(r.earnFirstYear, 61333)
   assert.equal(r.deductions, 19400 - 16143)
 })
 
-test('Solo со скидкой 10% → 7 264 / 4 358 / 1 452', () => {
+test('Solo со скидкой 10% → 7 264 / 4 358 / 4 358', () => {
   const r = calcPromo(counts(1, 0, 0), 10)
   assert.equal(r.clientPrice, 17460)
   assert.equal(r.earnFirst, 7264)
   assert.equal(r.earnMid, 4358)
-  assert.equal(r.earnAfter, 1452)
+  assert.equal(r.earnAfter, 4358)
 })
 
 test('несколько клиентов: начисления считаются по каждой оплате и складываются', () => {

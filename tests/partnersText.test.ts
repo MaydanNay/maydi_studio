@@ -30,7 +30,7 @@ test('тексты из ТЗ получаются из PARTNER_PRICING', () => {
   assert.equal(t.PROMO_MIN_PCT, '1')
   assert.equal(t.RATE_FIRST, '50%')
   assert.equal(t.RATE_MID, '30%')
-  assert.equal(t.RATE_AFTER, '10%')
+  assert.equal(t.RATE_AFTER, '30%')
   assert.equal(t.MID_MONTHS, '12')
   assert.equal(t.AFTER_FROM_MONTH, '13')
   assert.equal(t.PRICE_PRO, '27 900 ₸')
