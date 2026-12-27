@@ -11,10 +11,6 @@ import { FooterCta } from './components/FooterCta'
 import { LeadModal } from './components/LeadModal'
 import type { LeadContext } from './lib/leads'
 import { track } from './lib/analytics'
-import { PartnersMaterialsPage } from './components/partners/PartnersMaterialsPage'
-import { PartnersObjectionsPage } from './components/partners/PartnersObjectionsPage'
-import { PartnersListPage } from './components/partners/PartnersListPage'
-import { PartnerProfilePage } from './components/partners/PartnerProfilePage'
 import { PricingPage } from './components/PricingPage'
 import { ComparisonSection } from './components/ComparisonSection'
 import { EntryOfferSection } from './components/EntryOfferSection'
@@ -24,14 +20,14 @@ import { PersonLayersSection } from './components/PersonLayersSection'
 import { AudienceMapSection } from './components/AudienceMapSection'
 import { AgentViewPage } from './components/AgentViewPage'
 import { AudienceModeSwitchFixed } from './components/AudienceModeSwitch'
-import { ObjectionsLandingPage } from './components/landings/ObjectionsLandingPage'
-import { WhitepaperPage } from './components/WhitepaperPage'
 import { creativesLandingRu } from './i18n/creatives.ru'
 import { roastLandingRu } from './i18n/roast.ru'
 import { custdevLandingRu } from './i18n/custdev.ru'
 import { objectionsLandingRu } from './i18n/objections.ru'
 import { whyItWorksRu } from './i18n/whyItWorks.ru'
 import { isV1Path, navigate, usePath } from './lib/nav'
+import { partnerIdOf } from './lib/partnerPaths'
+import { DIRECTORY_PARTNERS } from './data/partnersDirectory'
 import { LEGAL_PAGES, isLegalPath } from './legal/pages'
 import { getV2Page, isV2Path } from './v2/route'
 
@@ -62,7 +58,8 @@ export default function App() {
   const isPartnersMaterials = path === '/partners/materials'
   const isPartnersObjections = path === '/partners/objections'
   const isPartnersList = path === '/partners/list'
-  const partnerProfileId = path.startsWith('/partners/p/') ? decodeURIComponent(path.slice('/partners/p/'.length)) : null
+  const partnerProfileId = partnerIdOf(path)
+  const partnerName = DIRECTORY_PARTNERS.find((p) => p.id === partnerProfileId)?.name
 
   const [loading, setLoading] = useState(() => isV1Home || path === '/')
   const [heroRevealed, setHeroRevealed] = useState(() => !isV1Home)
@@ -159,7 +156,7 @@ export default function App() {
                         }
                     : partnerProfileId !== null
                       ? {
-                          title: 'Партнёр mimora — официальный представитель',
+                          title: partnerName ? `${partnerName} — официальный партнёр mimora` : 'Официальные партнёры mimora',
                           description: 'Профиль официального партнёра платформы mimora.',
                         }
                       : isPartners
@@ -214,6 +211,7 @@ export default function App() {
     isPartnersList,
     isPartnersMaterials,
     partnerProfileId,
+    partnerName,
   ])
 
   useEffect(() => {
@@ -224,7 +222,7 @@ export default function App() {
     }
     let tries = 0
     const tryScroll = () => {
-      const target = document.querySelector(hash)
+      const target = document.getElementById(decodeURIComponent(hash.slice(1)))
       if (target) {
         target.scrollIntoView({ behavior: 'smooth' })
         return
@@ -285,18 +283,6 @@ export default function App() {
             <AgentViewPage />
           ) : isPricing ? (
             <PricingPage onBookCall={openModal} />
-          ) : isObjections ? (
-            <ObjectionsLandingPage onBookCall={openModal} />
-          ) : isWhitepaper ? (
-            <WhitepaperPage />
-          ) : partnerProfileId !== null ? (
-            <PartnerProfilePage id={partnerProfileId} />
-          ) : isPartnersList ? (
-            <PartnersListPage />
-          ) : isPartnersMaterials ? (
-            <PartnersMaterialsPage />
-          ) : isPartnersObjections ? (
-            <PartnersObjectionsPage />
           ) : (
             <>
               <Hero
@@ -315,25 +301,9 @@ export default function App() {
               <MissionStatement />
             </>
           )}
-          {!isForAgents && (
-            <FooterCta
-              onBookCall={
-                isCreatives || isRoast || isCustdev || isObjections
-                  ? () => openModal({ source: 'footer' })
-                  : undefined
-              }
-            />
-          )}
+          {!isForAgents && <FooterCta />}
         </main>
-        {/* На целевых лендингах и партнёрских страницах GEO-switch отвлекает от основного сценария */}
-        {!isCreatives &&
-          !isRoast &&
-          !isCustdev &&
-          !isObjections &&
-          !isPartnersMaterials &&
-          !isPartnersObjections &&
-          !isPartnersList &&
-          partnerProfileId === null && <AudienceModeSwitchFixed />}
+        <AudienceModeSwitchFixed />
         <LeadModal open={modalOpen} onClose={closeModal} context={leadContext} />
       </div>
     </>

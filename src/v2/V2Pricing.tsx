@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { MotionConfig } from 'framer-motion'
 import artHandshake from '../assets/art-handshake.webp'
-import { PARTNERS_LIST_PATH } from '../components/PricingSection'
+import { PARTNERS_LIST_PATH } from '../lib/partnerPaths'
 import { partnersRu } from '../i18n/partners.ru'
 import { pricingRu as T } from '../i18n/pricing.ru'
 import { track } from '../lib/analytics'

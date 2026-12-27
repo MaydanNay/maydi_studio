@@ -6,18 +6,21 @@ import artCreatives from '../assets/art-creatives.webp'
 import artBuild from '../assets/art-build.webp'
 import artFunnel from '../assets/art-funnel.webp'
 import artInterview from '../assets/art-interview.webp'
+import artPiles from '../assets/art-piles.webp'
 import artRanking from '../assets/art-ranking.webp'
+import artSilence from '../assets/art-silence.webp'
 import { LazyRoaster } from '../components/landings/LazyRoaster'
 import { scrollToRoaster } from '../components/landings/landingCta'
-import { PARTNERS_LIST_PATH } from '../components/PricingSection'
 import { creativesLandingRu } from '../i18n/creatives.ru'
 import { custdevLandingRu } from '../i18n/custdev.ru'
+import { objectionsLandingRu } from '../i18n/objections.ru'
 import { pricingRu } from '../i18n/pricing.ru'
 import { roastLandingRu } from '../i18n/roast.ru'
 import { track } from '../lib/analytics'
 import type { LeadContext } from '../lib/leads'
+import { PARTNERS_LIST_PATH } from '../lib/partnerPaths'
 import { FaqSection, Validation } from './blocks'
-import { CreativesArt, CustdevArt, RoastArt } from './LandingArt'
+import { CreativesArt, CustdevArt, ObjectionsArt, RoastArt } from './LandingArt'
 import { A, Footer, Head, Header, LABS_URL, R } from './shared'
 import { Plans } from './V2Pricing'
 
@@ -102,6 +105,29 @@ function Cards({ cards, four }: { cards: readonly Card[]; four?: boolean }) {
   )
 }
 
+type Finding = { id: string; severity: string; title: string; detail: string; fix: string }
+
+/** Три находки из примера отчёта. */
+function Findings({ items }: { items: readonly Finding[] }) {
+  return (
+    <div className="v2-row v2-row--3">
+      {items.map((item, i) => (
+        <R key={item.id} className="v2-cell v2-finding" delay={i * 0.09}>
+          <p className="v2-finding__top">
+            <span>{item.id}</span>
+            <em>{item.severity === 'HIGH' ? 'важно' : 'средне'}</em>
+          </p>
+          <h3>{item.title}</h3>
+          <p>{item.detail}</p>
+          <p className="v2-finding__fix">
+            <b>Правка:</b> {item.fix}
+          </p>
+        </R>
+      ))}
+    </div>
+  )
+}
+
 function Creatives({ onBookCall }: { onBookCall: Book }) {
   const T = creativesLandingRu
   return (
@@ -174,21 +200,7 @@ function Roast({ onBookCall }: { onBookCall: Book }) {
       <section className="v2-section">
         <div className="v2-wrap">
           <Head eyebrow={T.example.eyebrow} title="Что ты получишь" muted="после прожарки" lead={T.example.source} />
-          <div className="v2-row v2-row--3">
-            {T.example.items.map((item, i) => (
-              <R key={item.id} className="v2-cell v2-finding" delay={i * 0.09}>
-                <p className="v2-finding__top">
-                  <span>{item.id}</span>
-                  <em>{item.severity === 'HIGH' ? 'важно' : 'средне'}</em>
-                </p>
-                <h3>{item.title}</h3>
-                <p>{item.detail}</p>
-                <p className="v2-finding__fix">
-                  <b>Правка:</b> {item.fix}
-                </p>
-              </R>
-            ))}
-          </div>
+          <Findings items={T.example.items} />
           <p className="v2-note">{T.example.note}</p>
           <div className="v2-ctas">
             <Cta event="roast_landing_cta_clicked" placement="mid" ink>{T.hero.midCta}</Cta>
@@ -262,10 +274,65 @@ function Custdev({ onBookCall }: { onBookCall: Book }) {
   )
 }
 
+function Objections({ onBookCall }: { onBookCall: Book }) {
+  const T = objectionsLandingRu
+  return (
+    <>
+      <Intro
+        art={<ObjectionsArt />}
+        eyebrow={T.hero.eyebrow}
+        title={['Узнай, что мешает купить —', 'до запуска']}
+        subtitle={T.hero.subtitle}
+        cta={<Cta event="objections_cta_clicked" placement="hero">{T.hero.ctaPrimary}</Cta>}
+        secondary={T.hero.ctaSecondary}
+        onSecondary={() => {
+          track('objections_cta_clicked', { action: 'booking' })
+          onBookCall({ source: 'booking', niche: 'Возражения аудитории' })
+        }}
+      />
+      <section className="v2-section">
+        <div className="v2-wrap">
+          <div className="v2-row v2-row--3">
+            {T.hero.metrics.map((m, i) => (
+              <R key={m.value} className="v2-cell" delay={i * 0.09}>
+                <p className="v2-stat v2-stat--word">{m.value}</p>
+                <p>{m.label}</p>
+              </R>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="v2-section">
+        <div className="v2-wrap">
+          <Head eyebrow={T.pain.eyebrow} title="Клиент молчит на сайте" muted="и отказывает на звонке" art={artSilence} />
+          <Cards cards={T.pain.cards} />
+        </div>
+      </section>
+      <section className="v2-section">
+        <div className="v2-wrap">
+          <Head title="Как собираем" muted="возражения" art={artPiles} />
+          <Cards cards={T.steps.items} four />
+          <div className="v2-ctas">
+            <Cta event="objections_cta_clicked" placement="mid" ink>{T.hero.midCta}</Cta>
+          </div>
+        </div>
+      </section>
+      <section className="v2-section">
+        <div className="v2-wrap">
+          <Head eyebrow={T.example.eyebrow} title="Какие возражения" muted="всплывают чаще" lead={T.example.source} />
+          <Findings items={T.example.items} />
+          <p className="v2-note">{T.example.note}</p>
+        </div>
+      </section>
+    </>
+  )
+}
+
 const pages = {
   '/creatives': { Body: Creatives, faq: creativesLandingRu.faq },
   '/roast': { Body: Roast, faq: roastLandingRu.faq },
   '/custdev': { Body: Custdev, faq: custdevLandingRu.faq },
+  '/objections': { Body: Objections, faq: objectionsLandingRu.faq },
 }
 
 /** Лендинги «Для кого»: свой верх у каждого, дальше общие точность, тарифы, прожарка и вопросы. */

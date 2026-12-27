@@ -12,9 +12,9 @@ import { ads100Label, planText, priceText, type Billing } from '../lib/planText'
 import { appHref, navigate } from '../lib/nav'
 import { track } from '../lib/analytics'
 import type { LeadContext } from '../lib/leads'
+import { PARTNERS_LIST_PATH } from '../lib/partnerPaths'
 import './partners/partners.css'
 
-export const PARTNERS_LIST_PATH = '/partners/list'
 
 type Audience = 'people' | 'business'
 

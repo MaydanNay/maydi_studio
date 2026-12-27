@@ -91,6 +91,7 @@ const ROUTES = [
     title: 'Возражения аудитории до запуска — mimora',
     description:
       'Узнай, что останавливает клиентов: сомнения, недоверие и «почему не купят» — на AI-аудитории до рекламы и продаж.',
+    chunk: 'src/v2/V2Landing.tsx',
   },
   {
     path: '/manifesto',
@@ -104,6 +105,7 @@ const ROUTES = [
     title: 'Whitepaper Helixa — архитектура поведенческих AI-агентов | mimora',
     description:
       'Техническое описание ядра Helixa: 5-ступенчатый когнитивный цикл, 13-stage DNA, GraphRAG-память, Gatekeeper и Auto-CI.',
+    chunk: 'src/v2/V2Whitepaper.tsx',
   },
   {
     path: '/why-it-works',
@@ -123,32 +125,38 @@ const ROUTES = [
     path: '/partners/list',
     title: 'Официальные партнёры mimora — фрилансеры и агентства',
     description: 'Фрилансеры и агентства, которые подключают к mimora и помогают с запуском.',
+    chunk: 'src/v2/V2PartnerPages.tsx',
   },
   {
     path: '/partners/materials',
     title: 'Материалы для партнёров mimora',
     description: 'Аргументы, расчёты и ответы на возражения для партнёров mimora.',
+    chunk: 'src/v2/V2PartnerPages.tsx',
   },
   {
     path: '/partners/objections',
     title: 'Возражения клиента: что отвечать — mimora partners',
     description:
       'Шпаргалка возражений для партнёров mimora: короткие ответы на демо без обещаний конверсии.',
+    chunk: 'src/v2/V2PartnerPages.tsx',
   },
   {
     path: '/partners/p/cooltraffic',
     title: 'Cool Traffic — официальный партнёр mimora',
     description: 'Профиль официального партнёра платформы mimora.',
+    chunk: 'src/v2/V2PartnerPages.tsx',
   },
   {
     path: '/partners/p/origanima-studio',
     title: 'Origanima Studio — официальный партнёр mimora',
     description: 'Профиль официального партнёра платформы mimora.',
+    chunk: 'src/v2/V2PartnerPages.tsx',
   },
   {
     path: '/partners/p/shustudio',
     title: 'ShuStudio — официальный партнёр mimora',
     description: 'Профиль официального партнёра платформы mimora.',
+    chunk: 'src/v2/V2PartnerPages.tsx',
   },
 ]
 
