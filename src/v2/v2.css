@@ -928,5 +928,5 @@ html:has(.v2) .contacts-drawer__close { width: 40px; height: 40px; border: 0; bo
   .v2 .v2-lhero--money .v2-art { width: 94%; max-width: none; margin: -32px auto 0; pointer-events: none; }
 }
 /* Надзаголовки над разделами — в квадратных скобках. */
-.v2 :is(main .v2-eyebrow:not(.v2-legal__text > *), .v2-footer__top .v2-eyebrow, #audience-map header > p:first-child, #comparison header > p:first-child)::before { content: '[\00a0'; }
-.v2 :is(main .v2-eyebrow:not(.v2-legal__text > *), .v2-footer__top .v2-eyebrow, #audience-map header > p:first-child, #comparison header > p:first-child)::after { content: '\00a0]'; }
+.v2 :is(main .v2-eyebrow:not(.v2-legal__text > *, .is-plain), .v2-footer__top .v2-eyebrow, #audience-map header > p:first-child, #comparison header > p:first-child)::before { content: '[\00a0'; }
+.v2 :is(main .v2-eyebrow:not(.v2-legal__text > *, .is-plain), .v2-footer__top .v2-eyebrow, #audience-map header > p:first-child, #comparison header > p:first-child)::after { content: '\00a0]'; }
