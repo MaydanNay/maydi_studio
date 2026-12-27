@@ -678,6 +678,7 @@ html:has(.v2) .contacts-drawer__close { width: 40px; height: 40px; border: 0; bo
   .v2 .v2-ad.is-win .v2-ad__pic { background-image: radial-gradient(var(--red) 32%, transparent 36%); }
   .v2 .v2-ad span { opacity: 1; }
   .v2 .v2-site__scan { display: none; }
+  .v2 .v2-doubt p:first-child span { color: var(--muted); }
 }
 /* Три лендинга стоят одинаково: общие верх текста, строка кнопок и рамка сцены. */
 .v2 .v2-lhero__row { align-items: start; align-content: start; height: auto; min-height: 640px; padding-top: 72px; }
@@ -943,3 +944,149 @@ html:has(.v2) .contacts-drawer__close { width: 40px; height: 40px; border: 0; bo
 }
 /* Партнёры, «Что ты будешь продавать?»: абзац на всю ширину заголовка. */
 .v2 .v2-lead.v2-lead--wide { max-width: 960px; }
+
+/* Внутренние страницы: каталог, профиль, материалы, возражения, whitepaper. */
+.v2 .v2-inner > .v2-section { padding-top: 144px; }
+.v2 .v2-inner > .v2-lhero + .v2-section { padding-top: 112px; }
+.v2 .v2-first { padding: 148px 0 0; }
+.v2 main.v2-inner > .v2-first:last-child { padding-bottom: 144px; }
+.v2 .v2-top { margin-bottom: 64px; }
+.v2 .v2-top h1 { margin: 0; }
+.v2 .v2-top h1 > span { display: inline; }
+.v2 .v2-ctas--line { margin-top: 0; padding-top: 32px; border-top: 1px solid var(--line); }
+.v2 .v2-note--wide { max-width: none; }
+.v2 .v2-inner > .v2-section .v2-finale { border-top: 0; padding: 0; }
+.v2 .v2-inner .v2-finale h2 { margin-top: 0; }
+.v2 .v2-stat--word { font-size: clamp(30px, 3vw, 42px) !important; }
+
+.v2 .v2-person { padding-top: 36px; padding-bottom: 40px; }
+.v2 .v2-person img { width: 128px; height: 128px; margin-bottom: 28px; border-radius: 50%; object-fit: cover; }
+.v2 .v2-person h2 { font-size: 26px; line-height: 1.15; }
+.v2 .v2-person > p { margin-top: 10px; }
+.v2 .v2-person .v2-ctas { margin-top: auto; padding-top: 28px; }
+.v2 .v2-profile { display: flex; align-items: center; gap: 56px; margin: 40px 0 64px; }
+.v2 .v2-profile img { flex: none; width: 220px; height: 220px; border-radius: 50%; object-fit: cover; }
+.v2 .v2-profile h1 { margin: 0; }
+.v2 #partner-contact { scroll-margin-top: 84px; }
+
+/* Материалы: слева содержание, справа разделы. */
+.v2 .v2-book { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 72px; padding-top: 32px; border-top: 1px solid #1a1a1a; }
+.v2 .v2-chapter { scroll-margin-top: 84px; }
+.v2 .v2-chapter + .v2-chapter { margin-top: 104px; }
+.v2 .v2-chapter > :is(h2, p, h3, .v2-list, .v2-numbered) { max-width: 46rem; }
+.v2 .v2-chapter > h2 { font-size: clamp(26px, 2.8vw, 38px); }
+.v2 .v2-chapter > h3 { margin: 40px 0 16px; font-size: 21px; }
+.v2 .v2-chapter > p:not([class]) { font-size: 17px; line-height: 1.55; color: #4a4a4a; }
+.v2 .v2-chapter .v2-switch { margin-top: 32px; }
+.v2 .v2-case { max-width: 46rem; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
+.v2 .v2-case p { margin-top: 12px; font-size: 17px; line-height: 1.55; color: #4a4a4a; }
+.v2 .v2-numbered { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; counter-reset: n; }
+.v2 .v2-numbered li { counter-increment: n; display: grid; grid-template-columns: 56px minmax(0, 1fr); padding: 16px 0; border-top: 1px solid var(--line); font-size: 17px; line-height: 1.5; color: #4a4a4a; }
+.v2 .v2-numbered li:last-child { border-bottom: 1px solid var(--line); }
+.v2 .v2-numbered li::before { content: counter(n, decimal-leading-zero); font-size: 24px; font-weight: 300; line-height: 1.06; letter-spacing: -0.04em; color: var(--ink); }
+.v2 .v2-lead + .v2-numbered, .v2 .v2-lead + .v2-qa, .v2 .v2-lead + .v2-links { margin-top: 32px; }
+.v2 .v2-links { border-bottom: 1px solid var(--line); }
+.v2 .v2-links a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 24px; padding: 20px 0; border-top: 1px solid var(--line); transition: color 0.2s; }
+.v2 .v2-links p { grid-column: 1; font-size: 15px; color: var(--sub); }
+.v2 .v2-links span { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 15px; font-weight: 500; color: var(--red); }
+.v2 .v2-links a:hover { color: var(--red); }
+
+/* Вопрос слева, ответ справа. */
+.v2 .v2-qa__item { display: grid; grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1.7fr); column-gap: 24px; padding: 28px 0; border-top: 1px solid var(--line); scroll-margin-top: 72px; }
+.v2 .v2-qa__item:last-child { border-bottom: 1px solid var(--line); }
+.v2 .v2-qa__num { font-size: 24px; font-weight: 300; line-height: 1.06; letter-spacing: -0.04em; }
+.v2 .v2-qa__item small { display: block; margin-top: 6px; font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--sub); }
+.v2 .v2-qa__item > div { max-width: 44rem; }
+.v2 .v2-qa__item > div p { font-size: 17px; line-height: 1.55; color: #333; white-space: pre-line; }
+.v2 .v2-qa__item > div .v2-qa__label { margin-bottom: 6px; font-size: 14px; color: var(--sub); }
+.v2 .v2-qa__item > div .v2-qa__step { margin-top: 14px; font-size: 15px; color: var(--sub); }
+.v2 .v2-qa__step b { font-weight: 500; color: var(--red); }
+.v2 .v2-book .v2-qa__item { grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1.6fr); }
+.v2 .v2-panel { display: none; margin-top: 40px; scroll-margin-top: 84px; }
+.v2 .v2-panel.is-open { display: block; }
+.v2 .v2-panel > h2 { margin-bottom: 28px; font-size: clamp(22px, 2.2vw, 30px); line-height: 1.15; }
+
+/* Таблицы с текстом и с числами. */
+.v2 .v2-ptable--text :is(th, td):last-child { text-align: left; }
+.v2 .v2-ptable--text td { font-size: 16px; line-height: 1.5; color: #4a4a4a; }
+.v2 .v2-ptable--text tbody th { white-space: nowrap; }
+.v2 .v2-ptable--text td code { white-space: nowrap; }
+.v2 .v2-ptable--num { margin-top: 24px; }
+.v2 .v2-ptable--num :is(th, td):not(:first-child) { text-align: right; }
+.v2 .v2-ptable--num thead th { vertical-align: bottom; line-height: 1.35; }
+.v2 .v2-inner code { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; font-size: 0.88em; color: var(--ink); overflow-wrap: anywhere; }
+
+.v2 .v2-steps { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--line); }
+.v2 .v2-steps li { display: grid; grid-template-columns: 120px minmax(0, 1fr) minmax(0, 1.7fr); gap: 24px; align-items: baseline; padding: 26px 0; border-top: 1px solid var(--line); }
+.v2 .v2-steps__num { font-size: 48px; font-weight: 300; line-height: 1; letter-spacing: -0.05em; }
+.v2 .v2-steps h3 { font-size: 22px; }
+.v2 .v2-steps p { font-size: 17px; line-height: 1.55; color: #4a4a4a; }
+.v2 .v2-api { border-bottom: 1px solid var(--line); }
+.v2 .v2-api li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 32px; align-items: baseline; padding: 24px 0; border-top: 1px solid var(--line); }
+.v2 .v2-api code { font-size: 15px; }
+.v2 .v2-api b { display: inline-block; min-width: 3.4em; font-weight: 600; color: var(--red); }
+.v2 .v2-api p { font-size: 17px; line-height: 1.55; color: #4a4a4a; }
+
+/* Первый экран /objections: сомнение зачёркивается, под ним появляется правка. */
+.v2 .v2-scene--doubts { display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.v2 .v2-doubt { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 0 28px; border-radius: 16px; background: #fff; }
+.v2 .v2-doubt p { display: flex; align-items: center; gap: 10px; }
+.v2 .v2-doubt p:first-child { font-size: 22px; font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; }
+.v2 .v2-doubt p:first-child span { background: linear-gradient(var(--red), var(--red)) 0 56% / 100% 2px no-repeat; animation: v2-strike 9s calc(var(--at) * 1.3s) infinite both; }
+.v2 .v2-doubt p + p { font-size: 16px; font-weight: 500; color: var(--red); animation: v2-fix 9s calc(var(--at) * 1.3s) infinite both; }
+.v2 .v2-doubt path { stroke-dasharray: 1; animation: v2-tick 9s calc(var(--at) * 1.3s) infinite both; }
+@keyframes v2-strike { 0%, 10% { background-size: 0 2px; color: var(--ink); } 17%, 66% { background-size: 100% 2px; color: var(--muted); } 71%, 100% { background-size: 0 2px; color: var(--ink); } }
+@keyframes v2-fix { 0%, 16% { opacity: 0; transform: translateY(6px); } 21%, 66% { opacity: 1; transform: none; } 71%, 100% { opacity: 0; transform: none; } }
+@keyframes v2-tick { 0%, 19% { stroke-dashoffset: 1; } 25%, 100% { stroke-dashoffset: 0; } }
+
+@media (max-width: 1100px) {
+  .v2 .v2-book { grid-template-columns: minmax(0, 1fr); }
+  .v2 .v2-book > .v2-legal__toc { position: static; max-height: none; }
+}
+@media (max-width: 900px) {
+  .v2 .v2-inner > .v2-section { padding-top: 80px; }
+  .v2 .v2-inner > .v2-lhero + .v2-section { padding-top: 64px; }
+  .v2 .v2-first { padding-top: 108px; }
+  .v2 main.v2-inner > .v2-first:last-child { padding-bottom: 80px; }
+  .v2 .v2-top { margin-bottom: 40px; }
+  .v2 .v2-profile { flex-direction: column; align-items: flex-start; gap: 28px; margin: 28px 0 40px; }
+  .v2 .v2-profile img { width: 160px; height: 160px; }
+  .v2 .v2-book { gap: 48px; }
+  .v2 .v2-book > .v2-legal__toc { display: block; }
+  .v2 .v2-chapter + .v2-chapter { margin-top: 72px; }
+  .v2 .v2-qa__item, .v2 .v2-book .v2-qa__item { grid-template-columns: 44px minmax(0, 1fr); row-gap: 12px; column-gap: 0; padding: 22px 0; }
+  .v2 .v2-qa__item > div { grid-column: 1 / -1; }
+  .v2 .v2-steps li { grid-template-columns: 64px minmax(0, 1fr); gap: 8px 0; }
+  .v2 .v2-steps__num { font-size: 34px; }
+  .v2 .v2-steps p { grid-column: 1 / -1; }
+  .v2 .v2-api li { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .v2 .v2-doubt p:first-child { font-size: 20px; }
+}
+@media (max-width: 700px) {
+  .v2 .v2-ptable.v2-ptable--text :is(th, td), .v2 .v2-ptable.v2-ptable--text td:last-child { display: block; text-align: left; }
+  .v2 .v2-ptable--text td::before { display: block; margin-bottom: 2px; font-size: 14px; }
+}
+
+/* «Скачать PDF»: только содержание, без шапки, подвала и кнопок. */
+@media print {
+  html:has(.v2) body, .v2 { background: #fff; }
+  .v2 :is(.v2-header, .v2-footer, .v2-noprint), .v2-modal { display: none !important; }
+  .v2 .v2-first, .v2 main.v2-inner > .v2-first:last-child { padding: 0; }
+  .v2 .v2-top { margin-bottom: 28px; }
+  .v2 .v2-book { display: block; padding-top: 24px; }
+  .v2 .v2-chapter + .v2-chapter { margin-top: 48px; }
+  .v2 .v2-panel { display: block; }
+  .v2 .v2-panel + .v2-panel { margin-top: 48px; break-before: page; }
+  .v2 :is(.v2-qa__item, .v2-case, .v2-numbered li, .v2-links li, .v2-ptable tr) { break-inside: avoid; }
+  .v2 :is(h2, h3) { break-after: avoid; }
+}
+
+/* Тарифы, «через партнёров»: рукопожатие шире обычной картинки, на телефоне от края до края экрана. */
+@media (min-width: 901px) {
+  .v2 #via-partners .v2-head--art { grid-template-columns: minmax(0, 1fr) minmax(0, 45%); gap: 32px; }
+  .v2 #via-partners .v2-art { width: calc(100% + 16px); margin-right: -16px; }
+  .v2 #via-partners h2 .v2-t2 { display: block; }
+}
+@media (max-width: 900px) {
+  .v2 #via-partners .v2-art { justify-self: center; width: 118%; max-width: 720px; }
+}

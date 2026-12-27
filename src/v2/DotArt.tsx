@@ -11,6 +11,9 @@ import artBuild from '../assets/art-build.webp'
 import artInterview from '../assets/art-interview.webp'
 import artBrain from '../assets/art-brain.webp'
 import artHandshake from '../assets/art-handshake.webp'
+import artSilence from '../assets/art-silence.webp'
+import artPiles from '../assets/art-piles.webp'
+import artMemory from '../assets/art-memory.webp'
 import crowd from '../assets/crowd-walk.webp'
 import { useScene } from './dots'
 import { SCENES } from './scenes'
@@ -24,12 +27,15 @@ const ART_RATIO: Record<string, string> = {
   [artHelix]: '1158 / 511',
   [artNetwork]: '1060 / 714',
   [artPartners]: '1200 / 725',
-  [artHandshake]: '1200 / 725',
+  [artHandshake]: '1420 / 690',
   [artRanking]: '1048 / 738',
   [artFunnel]: '1048 / 738',
   [artBuild]: '1048 / 738',
   [artInterview]: '1048 / 738',
   [artBrain]: '1060 / 714',
+  [artSilence]: '1048 / 738',
+  [artPiles]: '1048 / 738',
+  [artMemory]: '1060 / 714',
 }
 
 function artStyle(src: string) {

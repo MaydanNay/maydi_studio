@@ -1,4 +1,5 @@
 /** Первые экраны лендингов: своя сцена у каждой аудитории. Всё на CSS, без картинок. */
+import type { CSSProperties } from 'react'
 
 // 0 — слабый макет гаснет, 1 и 2 — победители.
 const ADS = [0, 0, 1, 0, 0, 0, 0, 0, 0, 2, 0, 0]
@@ -66,6 +67,33 @@ export function CustdevArt() {
             <i />
             <i />
           </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+// Возражения и правки из примера ниже на странице, коротко.
+const DOUBTS = [
+  ['Не верю сроку', 'Кейсы с датами'],
+  ['Страх звонка ради цены', 'Вилка цены до заявки'],
+  ['Не моя аудитория', 'Один сегмент'],
+]
+
+export function ObjectionsArt() {
+  return (
+    <div className="v2-scene v2-scene--doubts" aria-hidden>
+      {DOUBTS.map(([doubt, fix], i) => (
+        <div key={doubt} className="v2-doubt" style={{ '--at': i } as CSSProperties}>
+          <p>
+            <span>{doubt}</span>
+          </p>
+          <p>
+            <svg viewBox="0 0 16 12" width="16" height="12" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M1 6l5 5 9-10" pathLength="1" />
+            </svg>
+            {fix}
+          </p>
         </div>
       ))}
     </div>
