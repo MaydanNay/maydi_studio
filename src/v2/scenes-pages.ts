@@ -283,201 +283,239 @@ export function interview(): Scene {
   }
 }
 
-/** Шум для извилин: плавный, при каждом открытии один и тот же. */
-function noise3(seed: number) {
-  const rnd = seeded(seed)
-  const table = Float32Array.from({ length: 4096 }, () => rnd() * 2 - 1)
-  const at = (x: number, y: number, z: number) => table[((x * 73856093) ^ (y * 19349663) ^ (z * 83492791)) & 4095]
-  const ease = (v: number) => v * v * (3 - 2 * v)
-  const lerp = (a: number, b: number, t: number) => a + (b - a) * t
-  return (x: number, y: number, z: number) => {
-    const xi = Math.floor(x)
-    const yi = Math.floor(y)
-    const zi = Math.floor(z)
-    const u = ease(x - xi)
-    const v = ease(y - yi)
-    const w = ease(z - zi)
-    const face = (k: number) => lerp(lerp(at(xi, yi, k), at(xi + 1, yi, k), u), lerp(at(xi, yi + 1, k), at(xi + 1, yi + 1, k), u), v)
-    return lerp(face(zi), face(zi + 1), w)
-  }
-}
-
-/** Манифест: объёмный мозг. Модель крутится, кадр рисуется ровной сеткой точек. */
+/** Манифест: объёмный мозг в изометрии. Извилины — гладкие трубки со светом и обводкой. */
 export function brain(): Scene {
   const W = 1060
   const H = 714
-  const GRID = 8
-  const ROW = GRID * 0.866
-  const COLS = Math.ceil(W / GRID) + 1
-  const ROWS = Math.ceil(H / ROW) + 1
-  const SCALE = 318
-
-  // Модель: x вперёд-назад (лоб слева), y вверх, z к зрителю. Считается один раз.
+  const SCALE = 306
   type V = [number, number, number]
-  const data: number[] = [] // x, y, z, нормаль, борозда
-  const add = (p: V, n: V, groove: number) => {
-    const len = Math.hypot(...n) || 1
-    data.push(p[0], p[1], p[2], n[0] / len, n[1] / len, n[2] / len, groove)
+  /** Кусок трубки: точки подряд, их нормали и толщина. */
+  type Tube = { at: V[]; normal: V[]; width: number; part: number }
+
+  const rad = (deg: number) => (deg * Math.PI) / 180
+  const unit = (v: V): V => {
+    const len = Math.hypot(...v) || 1
+    return [v[0] / len, v[1] / len, v[2] / len]
   }
-  const warp = noise3(11)
-  const fold = noise3(29)
-  /** Извивы: полосы вдоль линий плавного шума, поэтому вьются и идут на равном расстоянии. */
-  const wave = (x: number, y: number, z: number) => {
-    const k = 1.5
-    const wx = x * k + warp(x * 1.8, y * 1.8, z * 1.8) * 0.5
-    const wy = y * k * 1.25 + warp(y * 1.8 + 9, z * 1.8, x * 1.8) * 0.5
-    const wz = z * k * 0.9 + warp(z * 1.8, x * 1.8 + 5, y * 1.8) * 0.5
-    return Math.sin(fold(wx, wy, wz) * 10)
+  /**
+   * Поверхность полушария. along: от лба (0°) к затылку (180°), around: от щели сверху (0°) вниз по боку.
+   * x вперёд-назад (лоб слева), y вверх, z к зрителю.
+   */
+  const surface = (side: number, along: number, around: number): V => {
+    const t = rad(along)
+    const f = rad(around)
+    const u = -Math.cos(t)
+    const v = Math.sin(t) * Math.cos(f)
+    const w = Math.max(0, Math.sin(t) * Math.sin(f))
+    const x = 1.24 * u
+    let y = v > 0 ? 0.74 * v * (1 - 0.08 * u * u) : 0.44 * v
+    // Височная доля: свисает вниз сбоку, ближе к лбу.
+    if (v < 0) y -= 0.26 * Math.exp(-((u + 0.18) ** 2) / 0.16) * smooth(w * 1.5) * smooth(-v * 2.4)
+    return [x, y, side * (0.05 + 0.66 * Math.pow(w, 0.7) * (1 - 0.14 * u * u))]
   }
-  /** Расстояние до ближайшей борозды в единицах модели. */
-  const groove = (x: number, y: number, z: number) => {
-    const e = 0.008
-    const f = wave(x, y, z)
-    const slope = Math.hypot(wave(x + e, y, z) - f, wave(x, y + e, z) - f, wave(x, y, z + e) - f) / e
-    // Две главные щели: боковая (отделяет височную долю) и центральная.
-    const side = x > -0.66 && x < 0.5 ? Math.abs(y - (-0.2 + 0.3 * (x + 0.6) + 0.04 * Math.sin(x * 11))) : 1
-    const middle = y > 0.02 ? Math.abs(x - (0.14 - 0.3 * (y - 0.1) + 0.05 * Math.sin(y * 17))) : 1
-    return Math.min(Math.abs(f) / Math.max(slope, 1.5), Math.min(side, middle) * 0.8)
-  }
-  const GOLDEN = Math.PI * (3 - Math.sqrt(5))
-  const sphere = (n: number, fn: (u: number, v: number, w: number) => void) => {
-    for (let i = 0; i < n; i++) {
-      const w = 1 - (2 * (i + 0.5)) / n
-      const r = Math.sqrt(1 - w * w)
-      fn(Math.cos(i * GOLDEN) * r, Math.sin(i * GOLDEN) * r, w)
-    }
+  const normalAt = (side: number, along: number, around: number): V => {
+    const t = rad(along)
+    const f = rad(around)
+    return unit([-Math.cos(t) / 1.24, (Math.sin(t) * Math.cos(f)) / 0.66, (side * Math.sin(t) * Math.sin(f)) / 0.6])
   }
 
-  // Два полушария с щелью между ними.
-  for (const side of [1, -1]) {
-    sphere(36000, (u, v, w) => {
-      if (w < 0) return
-      const x = 1.16 * u
-      let y = v > 0 ? 0.8 * v * (1 - 0.1 * u * u) : 0.52 * v
-      // Височная доля: свисает вниз сбоку, ближе к лбу.
-      if (v < 0) y -= 0.3 * Math.exp(-((u + 0.2) ** 2) / 0.14) * smooth(w * 1.6) * smooth(-v * 2.4)
-      const z = side * (0.035 + 0.7 * Math.pow(w, 0.72) * (1 - 0.16 * Math.max(0, u) ** 2))
-      const far = groove(x, y, z)
-      const n: V = [u / 1.16, v / 0.72, (side * w) / 0.62]
-      // 0 на дне борозды, 1 на гребне: извилина получается округлой.
-      const crest = smooth(far / 0.1)
-      const sink = 0.955 + 0.045 * Math.sqrt(crest)
-      add([x * sink, y * sink, z * sink], n, 1 - crest)
-    })
+  const tubes: Tube[] = []
+  /** Извилина по поверхности: идёт от лба к затылку и плавно виляет. */
+  const gyrus = (side: number, around: number, from: number, to: number, swing: number, waves: number, phase: number, width: number) => {
+    const at: V[] = []
+    const normal: V[] = []
+    const steps = Math.round((to - from) * 0.6)
+    for (let i = 0; i <= steps; i++) {
+      const along = from + ((to - from) * i) / steps
+      const k = (i / steps) * Math.PI * 2 * waves + phase
+      // Второй, частый изгиб делает складку живой, а не ровной синусоидой.
+      const a = around + swing * (Math.sin(k) + 0.34 * Math.sin(k * 2.7 + phase))
+      const b = along + swing * 0.45 * Math.cos(k)
+      at.push(surface(side, b, a))
+      normal.push(normalAt(side, b, a))
+    }
+    tubes.push({ at, normal, width, part: side > 0 ? 2 : 0 })
   }
-  // Мозжечок: полосатый, под затылком.
-  sphere(5000, (u, v, w) => {
-    const g = 1 - smooth(Math.abs(Math.sin((v + 0.12 * u * u) * 10)) / 0.95)
-    add([0.66 + 0.4 * u, -0.6 + 0.25 * v, 0.56 * w], [u / 0.4, v / 0.25 + g * 2.5, w / 0.56], g)
-  })
+  for (const side of [-1, 1]) {
+    const o = side > 0 ? 0 : 1.9
+    gyrus(side, 10, 12, 170, 5, 4, o, 60)
+    gyrus(side, 30, 12, 98, 8, 2.2, o + 2.2, 62)
+    gyrus(side, 30, 104, 172, 8, 1.6, o + 0.4, 62)
+    gyrus(side, 51, 12, 76, 9, 1.7, o + 4.1, 62)
+    gyrus(side, 51, 82, 170, 9, 2.1, o + 1.3, 62)
+    gyrus(side, 72, 10, 130, 8, 2.6, o + 3.0, 62)
+    gyrus(side, 74, 134, 172, 8, 0.9, o, 58)
+    gyrus(side, 93, 14, 56, 7, 1.1, o + 1.1, 58)
+    gyrus(side, 95, 62, 166, 8, 2.3, o + 5.2, 62)
+    gyrus(side, 117, 24, 156, 7, 2.4, o + 2.7, 62)
+    gyrus(side, 139, 38, 140, 6, 1.8, o + 0.8, 54)
+  }
+  // Мозжечок: тонкие ряды под затылком.
+  for (let row = 0; row < 6; row++) {
+    const v = 0.55 - row * 0.29
+    const ring = Math.sqrt(1 - v * v)
+    const at: V[] = []
+    const normal: V[] = []
+    for (let i = 0; i <= 90; i++) {
+      const a = rad(-70 + (i / 90) * 250)
+      const p: V = [0.76 + Math.cos(a) * ring * 0.42, -0.6 + v * 0.27, Math.sin(a) * ring * 0.56]
+      at.push(p)
+      normal.push(unit([Math.cos(a) * ring, v * 1.6, Math.sin(a) * ring]))
+    }
+    tubes.push({ at, normal, width: 21, part: 1 })
+  }
   // Ствол: уходит вниз и чуть назад.
-  for (let i = 0; i <= 55; i++) {
-    const t = i / 55
-    const r = 0.14 - 0.05 * t
-    for (let j = 0; j < 30; j++) {
-      const a = (j / 30) * Math.PI * 2
-      add([0.2 + 0.26 * t + Math.cos(a) * r, -0.48 - 0.66 * t, Math.sin(a) * r], [Math.cos(a), 0.3, Math.sin(a)], 0)
-    }
+  const stem: Tube = { at: [], normal: [], width: 66, part: 1 }
+  for (let i = 0; i <= 40; i++) {
+    const t = i / 40
+    stem.at.push([0.16 + 0.22 * t + 0.06 * Math.sin(t * Math.PI), -0.42 - 0.66 * t, 0])
+    stem.normal.push([0, 0.2, 1])
   }
-  const model = Float32Array.from(data)
+  tubes.unshift(stem)
 
-  const count = model.length / 7
-  const spot = new Int32Array(count)
-  const near = new Float32Array(count)
-  const sum = new Float32Array(COLS * ROWS)
-  const hits = new Float32Array(COLS * ROWS)
-  const depth = new Float32Array(COLS * ROWS)
-  const dark = new Float32Array(COLS * ROWS)
-  const glow = new Float32Array(COLS * ROWS)
-  const paint = layers(PALETTE)
+  const SPAN = 6
+  // Тёмная подложка под извилинами: в просветах видны борозды.
+  const shells = [-1, 1].map((side) => {
+    const list: V[] = []
+    for (let a = 4; a <= 176; a += 8) for (let f = 2; f <= 152; f += 10) list.push(surface(side, a, f).map((c) => c * 0.985) as V)
+    return list
+  })
+
+  /** Контур по крайним точкам. */
+  const hull = (points: [number, number][]) => {
+    points.sort((a, b) => a[0] - b[0] || a[1] - b[1])
+    const half = (list: [number, number][]) => {
+      const out: [number, number][] = []
+      for (const p of list) {
+        while (out.length > 1) {
+          const [a, b] = out.slice(-2)
+          if ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) > 0) break
+          out.pop()
+        }
+        out.push(p)
+      }
+      out.pop()
+      return out
+    }
+    return half(points).concat(half([...points].reverse()))
+  }
+
   // Свет сверху слева спереди.
-  const LIGHT: V = [-0.5, 0.62, 0.6]
+  const LIGHT = unit([-0.34, 0.62, 0.71])
+  const SHADE: RGB = [106, 100, 95]
+  const BRIGHT: RGB = [252, 250, 246]
+  const TONES = 9
+  const HEAT = 5
+  const colors = Array.from({ length: HEAT }, (_, h) =>
+    Array.from({ length: TONES }, (_, i) => {
+      const k = i / (TONES - 1)
+      const calm = mix(SHADE, BRIGHT, k)
+      const hot = mix([120, 14, 8], [250, 66, 48], k)
+      return css(mix(calm, hot, h / (HEAT - 1)))
+    }),
+  )
 
   return {
     w: W,
     h: H,
-    reveal: 1400,
+    reveal: 1500,
     fps: 30,
-    // Точек много, а сверхчёткость им не нужна.
+    // Заливок много, а сверхчёткость им не нужна.
     dpr: 1.5,
     draw: (ctx, t) => {
-      const yaw = -0.18 + Math.sin(t / 2300) * 0.66
-      const pitch = 0.16 + Math.sin(t / 5200) * 0.05
+      const yaw = 0.5 + Math.sin(t / 2600) * 0.24
+      const pitch = 0.52 + Math.sin(t / 4100) * 0.05
       const cy = Math.cos(yaw)
       const sy = Math.sin(yaw)
       const cp = Math.cos(pitch)
       const sp = Math.sin(pitch)
-      // Свет переводим в координаты модели: так нормали поворачивать не нужно.
-      const up = LIGHT[1] * cp + LIGHT[2] * sp
-      const out = LIGHT[2] * cp - LIGHT[1] * sp
-      const lx = LIGHT[0] * cy - out * sy
-      const ly = up
-      const lz = LIGHT[0] * sy + out * cy
+      const turn = (p: V): V => {
+        const x1 = p[0] * cy + p[2] * sy
+        const z1 = p[2] * cy - p[0] * sy
+        return [x1, p[1] * cp - z1 * sp, z1 * cp + p[1] * sp]
+      }
+      const screen = (p: V): [number, number] => [W / 2 - 6 + p[0] * SCALE, H / 2 - 4 - p[1] * SCALE]
       // Очаги активности гуляют по поверхности.
       const spots = [0, 1, 2].map((i): [number, number, number, number] => {
         const a = t / (1700 + i * 450) + i * 2.1
-        return [Math.cos(a) * 0.9, 0.18 + Math.sin(a * 1.7 + i) * 0.5, Math.sin(a * 0.8 + i * 2) * 0.62, 0.5 + 0.5 * Math.sin(t / 620 + i * 2.4)]
+        return [Math.cos(a) * 0.95, 0.2 + Math.sin(a * 1.7 + i) * 0.45, Math.sin(a * 0.8 + i * 2) * 0.62, 0.55 + 0.45 * Math.sin(t / 620 + i * 2.4)]
       })
-      depth.fill(-9)
-      sum.fill(0)
-      hits.fill(0)
-      glow.fill(0)
-      // Сначала ближняя поверхность в каждой клетке.
-      for (let i = 0; i < count; i++) {
-        const k = i * 7
-        const x = model[k]
-        const y = model[k + 1]
-        const z = model[k + 2]
-        const px = x * cy + z * sy
-        const z1 = z * cy - x * sy
-        const py = y * cp - z1 * sp
-        const pz = z1 * cp + y * sp
-        const zoom = 1 + pz * 0.07
-        const row = Math.round((H / 2 - 40 - py * SCALE * zoom) / ROW)
-        const col = Math.round((W / 2 - 8 + px * SCALE * zoom - (row & 1 ? GRID / 2 : 0)) / GRID)
-        const cell = col < 0 || col >= COLS || row < 0 || row >= ROWS ? -1 : row * COLS + col
-        spot[i] = cell
-        near[i] = pz
-        if (cell >= 0 && pz > depth[cell]) depth[cell] = pz
+      const on = smooth(t / 1500)
+      ctx.lineJoin = 'round'
+      const trace = (points: [number, number][]) => {
+        ctx.beginPath()
+        points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)))
       }
-      // Потом тон клетки: среднее по всему, что лежит на этой поверхности. Так края ровнее.
-      for (let i = 0; i < count; i++) {
-        const cell = spot[i]
-        if (cell < 0 || near[i] < depth[cell] - 0.07) continue
-        const k = i * 7
-        const lit = clamp(model[k + 3] * lx + model[k + 4] * ly + model[k + 5] * lz)
-        const g = model[k + 6]
-        // Свет даёт объём, склоны темнее гребня, дно борозды остаётся светлым каналом.
-        const channel = smooth((g - 0.72) / 0.22)
-        sum[cell] += (0.09 + 0.42 * (1 - lit) ** 1.3 + 0.34 * g * g) * (1 - channel)
-        hits[cell] += 1
-        const x = model[k]
-        const y = model[k + 1]
-        const z = model[k + 2]
-        for (const [ax, ay, az, power] of spots) {
-          const far = (x - ax) ** 2 + (y - ay) ** 2 + (z - az) ** 2
-          if (far < 0.09) glow[cell] = Math.max(glow[cell], (1 - far / 0.09) * power)
+
+      // Извилина рисуется целиком: видимые отрезки от дальних к ближним. Тогда обводки не рвутся.
+      const drawn = tubes
+        .flatMap((tube) => {
+          const runs: { tube: Tube; start: number; points: [number, number][]; normals: V[]; depth: number }[] = []
+          let run: (typeof runs)[number] | null = null
+          tube.at.forEach((p, i) => {
+            const n = turn(tube.normal[i])
+            // Отвёрнутое назад не видно.
+            if (tube.part !== 1 && n[2] <= -0.24) {
+              run = null
+              return
+            }
+            const q = turn(p)
+            if (!run) runs.push((run = { tube, start: i, points: [], normals: [], depth: 0 }))
+            run.points.push(screen(q))
+            run.normals.push(n)
+            run.depth += q[2]
+          })
+          return runs.filter((r) => r.points.length > 1).map((r) => ({ ...r, depth: r.depth / r.points.length }))
+        })
+        .sort((a, b) => a.depth - b.depth)
+
+      // Сначала дальнее полушарие, потом ствол и мозжечок, потом ближнее: так они не путаются.
+      for (const part of [0, 1, 2]) {
+        if (part !== 1) {
+          trace(hull(shells[part ? 1 : 0].map((p) => screen(turn(p)))))
+          ctx.closePath()
+          ctx.fillStyle = '#3d3936'
+          ctx.fill()
+          ctx.lineWidth = 9 * on
+          ctx.strokeStyle = '#161514'
+          ctx.stroke()
+        }
+        for (const { tube, start, points, normals } of drawn) {
+          if (tube.part !== part) continue
+          const width = tube.width * on
+          ctx.lineCap = 'round'
+          trace(points)
+          ctx.strokeStyle = '#161514'
+          ctx.lineWidth = width + 9
+          ctx.stroke()
+          // Тон и накал меняются вдоль извилины, поэтому заливка идёт короткими отрезками.
+          const parts = []
+          for (let i = 0; i < points.length - 1; i += SPAN) {
+            const mid = Math.min(points.length - 1, i + SPAN / 2)
+            const n = normals[mid]
+            const [x, y, z] = tube.at[start + mid]
+            let hot = 0
+            for (const [ax, ay, az, power] of spots) {
+              const far = (x - ax) ** 2 + (y - ay) ** 2 + (z - az) ** 2
+              if (far < 0.2) hot = Math.max(hot, (1 - far / 0.2) * power)
+            }
+            parts.push({
+              line: points.slice(i, i + SPAN + 1),
+              tone: clamp(0.06 + clamp(n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]) * 0.84),
+              heat: Math.round(smooth(hot * 3.2) * (HEAT - 1)),
+            })
+          }
+          // Основа, затем два слоя света сверху слева: сечение получается круглым.
+          for (const [share, shift, up] of [[1, 0, -0.2], [0.66, 0.11, 0], [0.24, 0.19, 0.24]] as const) {
+            ctx.lineWidth = width * share
+            for (const piece of parts) {
+              trace(piece.line.map(([px, py]): [number, number] => [px - width * shift, py - width * shift]))
+              ctx.strokeStyle = colors[piece.heat][Math.round(clamp(piece.tone + up) * (TONES - 1))]
+              ctx.stroke()
+            }
+          }
         }
       }
-      for (let cell = 0; cell < sum.length; cell++) dark[cell] = hits[cell] ? sum[cell] / hits[cell] : 0
-      const on = smooth(t / 1400)
-      for (let row = 0; row < ROWS; row++) {
-        for (let col = 0; col < COLS; col++) {
-          const cell = row * COLS + col
-          if (depth[cell] === -9) continue
-          const x = col * GRID + (row & 1 ? GRID / 2 : 0)
-          const y = row * ROW
-          const hot = smooth(glow[cell] * 1.8)
-          // Край силуэта чуть плотнее, чтобы форма читалась на светлом фоне.
-          const rim =
-            col === 0 || col === COLS - 1 || row === 0 || row === ROWS - 1 ||
-            depth[cell - 1] === -9 || depth[cell + 1] === -9 || depth[cell - COLS] === -9 || depth[cell + COLS] === -9
-          const d = rim ? Math.max(dark[cell], 0.32) : dark[cell]
-          const r = GRID * 0.66 * Math.sqrt(clamp(d + hot * 0.25)) * on
-          paint.add(tone(INK, hot), x, y, r)
-        }
-      }
-      paint.paint(ctx)
     },
   }
 }
