@@ -283,125 +283,200 @@ export function interview(): Scene {
   }
 }
 
-/** Манифест: мозг в профиль. По извилинам бегут сигналы. */
+/** Шум для извилин: плавный, при каждом открытии один и тот же. */
+function noise3(seed: number) {
+  const rnd = seeded(seed)
+  const table = Float32Array.from({ length: 4096 }, () => rnd() * 2 - 1)
+  const at = (x: number, y: number, z: number) => table[((x * 73856093) ^ (y * 19349663) ^ (z * 83492791)) & 4095]
+  const ease = (v: number) => v * v * (3 - 2 * v)
+  const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+  return (x: number, y: number, z: number) => {
+    const xi = Math.floor(x)
+    const yi = Math.floor(y)
+    const zi = Math.floor(z)
+    const u = ease(x - xi)
+    const v = ease(y - yi)
+    const w = ease(z - zi)
+    const face = (k: number) => lerp(lerp(at(xi, yi, k), at(xi + 1, yi, k), u), lerp(at(xi, yi + 1, k), at(xi + 1, yi + 1, k), u), v)
+    return lerp(face(zi), face(zi + 1), w)
+  }
+}
+
+/** Манифест: объёмный мозг. Модель крутится, кадр рисуется ровной сеткой точек. */
 export function brain(): Scene {
   const W = 1060
   const H = 714
-  type P = [number, number]
-  /** Кривая из кубических отрезков: начало и тройки «две опоры и конец». Точки идут с равным шагом. */
-  const curve = (start: P, parts: [P, P, P][], step: number) => {
-    const fine: P[] = [start]
-    let from = start
-    for (const [c1, c2, to] of parts) {
-      for (let i = 1; i <= 400; i++) {
-        const t = i / 400
-        const u = 1 - t
-        fine.push([0, 1].map((k) => u * u * u * from[k] + 3 * u * u * t * c1[k] + 3 * u * t * t * c2[k] + t * t * t * to[k]) as P)
-      }
-      from = to
+  const GRID = 8
+  const ROW = GRID * 0.866
+  const COLS = Math.ceil(W / GRID) + 1
+  const ROWS = Math.ceil(H / ROW) + 1
+  const SCALE = 318
+
+  // Модель: x вперёд-назад (лоб слева), y вверх, z к зрителю. Считается один раз.
+  type V = [number, number, number]
+  const data: number[] = [] // x, y, z, нормаль, борозда
+  const add = (p: V, n: V, groove: number) => {
+    const len = Math.hypot(...n) || 1
+    data.push(p[0], p[1], p[2], n[0] / len, n[1] / len, n[2] / len, groove)
+  }
+  const warp = noise3(11)
+  const fold = noise3(29)
+  /** Извивы: полосы вдоль линий плавного шума, поэтому вьются и идут на равном расстоянии. */
+  const wave = (x: number, y: number, z: number) => {
+    const k = 1.5
+    const wx = x * k + warp(x * 1.8, y * 1.8, z * 1.8) * 0.5
+    const wy = y * k * 1.25 + warp(y * 1.8 + 9, z * 1.8, x * 1.8) * 0.5
+    const wz = z * k * 0.9 + warp(z * 1.8, x * 1.8 + 5, y * 1.8) * 0.5
+    return Math.sin(fold(wx, wy, wz) * 10)
+  }
+  /** Расстояние до ближайшей борозды в единицах модели. */
+  const groove = (x: number, y: number, z: number) => {
+    const e = 0.008
+    const f = wave(x, y, z)
+    const slope = Math.hypot(wave(x + e, y, z) - f, wave(x, y + e, z) - f, wave(x, y, z + e) - f) / e
+    // Две главные щели: боковая (отделяет височную долю) и центральная.
+    const side = x > -0.66 && x < 0.5 ? Math.abs(y - (-0.2 + 0.3 * (x + 0.6) + 0.04 * Math.sin(x * 11))) : 1
+    const middle = y > 0.02 ? Math.abs(x - (0.14 - 0.3 * (y - 0.1) + 0.05 * Math.sin(y * 17))) : 1
+    return Math.min(Math.abs(f) / Math.max(slope, 1.5), Math.min(side, middle) * 0.8)
+  }
+  const GOLDEN = Math.PI * (3 - Math.sqrt(5))
+  const sphere = (n: number, fn: (u: number, v: number, w: number) => void) => {
+    for (let i = 0; i < n; i++) {
+      const w = 1 - (2 * (i + 0.5)) / n
+      const r = Math.sqrt(1 - w * w)
+      fn(Math.cos(i * GOLDEN) * r, Math.sin(i * GOLDEN) * r, w)
     }
-    const out: P[] = [start]
-    let walked = 0
-    for (let i = 1; i < fine.length; i++) {
-      walked += Math.hypot(fine[i][0] - fine[i - 1][0], fine[i][1] - fine[i - 1][1])
-      if (walked >= step) {
-        out.push(fine[i])
-        walked -= step
-      }
-    }
-    return out
   }
 
-  // Большие полушария: лоб слева, внизу спереди височная доля.
-  const shell: [P, P, P][] = [
-    [[198, 425], [170, 370], [188, 308]],
-    [[180, 238], [228, 172], [300, 154]],
-    [[342, 94], [440, 68], [526, 90]],
-    [[602, 64], [712, 88], [756, 144]],
-    [[832, 160], [886, 232], [870, 300]],
-    [[902, 362], [866, 440], [794, 456]],
-    [[752, 478], [702, 470], [660, 466]],
-    [[620, 542], [500, 562], [420, 532]],
-    [[360, 520], [328, 488], [346, 458]],
-    [[318, 452], [288, 450], [262, 442]],
-  ]
-  const plain = curve([262, 442], shell, 1)
-  // Край волнистый: маленькие бугры по всей длине.
-  const edge = plain
-    .filter((_, i) => i % 11 === 0)
-    .map(([x, y], n, all): P => {
-      const a = all[(n + all.length - 1) % all.length]
-      const b = all[(n + 1) % all.length]
-      const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
-      const bump = 7 * Math.abs(Math.sin((n * 11 * Math.PI) / 72)) - 3
-      return [x + ((b[1] - a[1]) / len) * bump, y - ((b[0] - a[0]) / len) * bump]
+  // Два полушария с щелью между ними.
+  for (const side of [1, -1]) {
+    sphere(36000, (u, v, w) => {
+      if (w < 0) return
+      const x = 1.16 * u
+      let y = v > 0 ? 0.8 * v * (1 - 0.1 * u * u) : 0.52 * v
+      // Височная доля: свисает вниз сбоку, ближе к лбу.
+      if (v < 0) y -= 0.3 * Math.exp(-((u + 0.2) ** 2) / 0.14) * smooth(w * 1.6) * smooth(-v * 2.4)
+      const z = side * (0.035 + 0.7 * Math.pow(w, 0.72) * (1 - 0.16 * Math.max(0, u) ** 2))
+      const far = groove(x, y, z)
+      const n: V = [u / 1.16, v / 0.72, (side * w) / 0.62]
+      // 0 на дне борозды, 1 на гребне: извилина получается округлой.
+      const crest = smooth(far / 0.1)
+      const sink = 0.955 + 0.045 * Math.sqrt(crest)
+      add([x * sink, y * sink, z * sink], n, 1 - crest)
     })
-
-  const FOLDS: [P, [P, P, P][]][] = [
-    [[346, 456], [[[420, 420], [500, 402], [598, 372]], [[642, 358], [682, 340], [700, 308]]]],
-    [[524, 92], [[[498, 150], [548, 182], [510, 232]], [[478, 274], [522, 312], [494, 378]]]],
-    [[304, 162], [[[334, 200], [298, 240], [350, 262]], [[392, 280], [368, 320], [424, 332]]]],
-    [[194, 312], [[[240, 298], [262, 342], [312, 330]], [[354, 322], [362, 372], [326, 408]]]],
-    [[396, 104], [[[398, 150], [452, 150], [436, 206]], [[424, 242], [452, 264], [442, 300]]]],
-    [[232, 226], [[[270, 214], [300, 250], [278, 286]]]],
-    [[622, 86], [[[600, 136], [662, 152], [632, 206]], [[610, 250], [662, 268], [648, 316]]]],
-    [[754, 150], [[[718, 180], [752, 222], [714, 246]], [[688, 268], [740, 304], [778, 290]]]],
-    [[866, 302], [[[828, 290], [808, 330], [826, 362]], [[840, 392], [798, 400], [790, 432]]]],
-    [[562, 150], [[[596, 182], [552, 226], [578, 262]], [[598, 292], [560, 306], [584, 336]]]],
-    [[384, 496], [[[444, 474], [502, 502], [560, 468]], [[610, 440], [662, 446], [702, 418]]]],
-    [[716, 388], [[[748, 362], [790, 386], [806, 350]]]],
-    [[196, 376], [[[222, 388], [254, 370], [272, 398]]]],
-  ]
-  const folds = FOLDS.map(([start, parts]) => curve(start, parts, 12))
-
-  // Мозжечок полосками и ствол.
-  const little: P[][] = [
-    curve([668, 476], [[[706, 484], [770, 478], [822, 462]], [[860, 492], [818, 552], [748, 556]], [[706, 558], [674, 528], [668, 476]]], 11),
-    curve([684, 500], [[[724, 512], [784, 506], [834, 486]]], 11),
-    curve([698, 524], [[[732, 536], [780, 532], [814, 516]]], 11),
-    curve([612, 500], [[[640, 540], [642, 590], [668, 644]]], 11),
-    curve([668, 520], [[[676, 560], [688, 596], [716, 634]]], 11),
-    curve([668, 644], [[[682, 652], [704, 648], [716, 634]]], 11),
-  ]
-
-  // Бледная заливка внутри контура, с отступом от линий.
-  const probe = document.createElement('canvas').getContext('2d')!
-  const area = new Path2D()
-  plain.forEach(([x, y], i) => (i ? area.lineTo(x, y) : area.moveTo(x, y)))
-  area.closePath()
-  const near = [...edge, ...folds.flat()]
-  const fill: P[] = []
-  for (let row = 0; row * 14 + 70 < 570; row++) {
-    for (let x = 170 + (row % 2) * 8; x < 900; x += 16) {
-      const y = 70 + row * 14
-      if (probe.isPointInPath(area, x, y) && near.every(([a, b]) => Math.hypot(a - x, b - y) > 13)) fill.push([x, y])
+  }
+  // Мозжечок: полосатый, под затылком.
+  sphere(5000, (u, v, w) => {
+    const g = 1 - smooth(Math.abs(Math.sin((v + 0.12 * u * u) * 10)) / 0.95)
+    add([0.66 + 0.4 * u, -0.6 + 0.25 * v, 0.56 * w], [u / 0.4, v / 0.25 + g * 2.5, w / 0.56], g)
+  })
+  // Ствол: уходит вниз и чуть назад.
+  for (let i = 0; i <= 55; i++) {
+    const t = i / 55
+    const r = 0.14 - 0.05 * t
+    for (let j = 0; j < 30; j++) {
+      const a = (j / 30) * Math.PI * 2
+      add([0.2 + 0.26 * t + Math.cos(a) * r, -0.48 - 0.66 * t, Math.sin(a) * r], [Math.cos(a), 0.3, Math.sin(a)], 0)
     }
   }
+  const model = Float32Array.from(data)
 
+  const count = model.length / 7
+  const spot = new Int32Array(count)
+  const near = new Float32Array(count)
+  const sum = new Float32Array(COLS * ROWS)
+  const hits = new Float32Array(COLS * ROWS)
+  const depth = new Float32Array(COLS * ROWS)
+  const dark = new Float32Array(COLS * ROWS)
+  const glow = new Float32Array(COLS * ROWS)
   const paint = layers(PALETTE)
+  // Свет сверху слева спереди.
+  const LIGHT: V = [-0.5, 0.62, 0.6]
+
   return {
     w: W,
     h: H,
-    reveal: 2000,
+    reveal: 1400,
+    fps: 30,
+    // Точек много, а сверхчёткость им не нужна.
+    dpr: 1.5,
     draw: (ctx, t) => {
-      const on = smooth(t / 900)
-      // Волна от лба к затылку подсвечивает заливку.
-      const wave = 100 + ((t % 5200) / 5200) * 900
-      for (const [x, y] of fill) {
-        const hit = clamp(1 - Math.abs(x - wave) / 90)
-        paint.add(tone(MUTED, hit), x, y, (2.1 + hit * 1.6) * on)
-      }
-      edge.forEach(([x, y], i) => paint.add(INK, x, y, 5.2 * smooth((t - (i / edge.length) * 1200) / 300)))
-      folds.forEach((fold, f) => {
-        // Сигнал пробегает по извилине, у каждой свой ритм.
-        const head = (((t / 1000) * (13 + (f % 4) * 2) + f * 17) % (fold.length + 34)) - 4
-        fold.forEach(([x, y], i) => {
-          const hit = i <= head ? clamp(1 - (head - i) / 9) : 0
-          const ends = Math.min(1, (Math.min(i, fold.length - 1 - i) + 2) / 4)
-          paint.add(tone(INK, hit), x, y, (4.6 * ends + hit * 2.4) * smooth((t - 500 - i * 26 - f * 40) / 300))
-        })
+      const yaw = -0.18 + Math.sin(t / 2300) * 0.66
+      const pitch = 0.16 + Math.sin(t / 5200) * 0.05
+      const cy = Math.cos(yaw)
+      const sy = Math.sin(yaw)
+      const cp = Math.cos(pitch)
+      const sp = Math.sin(pitch)
+      // Свет переводим в координаты модели: так нормали поворачивать не нужно.
+      const up = LIGHT[1] * cp + LIGHT[2] * sp
+      const out = LIGHT[2] * cp - LIGHT[1] * sp
+      const lx = LIGHT[0] * cy - out * sy
+      const ly = up
+      const lz = LIGHT[0] * sy + out * cy
+      // Очаги активности гуляют по поверхности.
+      const spots = [0, 1, 2].map((i): [number, number, number, number] => {
+        const a = t / (1700 + i * 450) + i * 2.1
+        return [Math.cos(a) * 0.9, 0.18 + Math.sin(a * 1.7 + i) * 0.5, Math.sin(a * 0.8 + i * 2) * 0.62, 0.5 + 0.5 * Math.sin(t / 620 + i * 2.4)]
       })
-      for (const line of little) for (const [x, y] of line) paint.add(INK, x, y, 4.4 * smooth((t - 1200) / 500))
+      depth.fill(-9)
+      sum.fill(0)
+      hits.fill(0)
+      glow.fill(0)
+      // Сначала ближняя поверхность в каждой клетке.
+      for (let i = 0; i < count; i++) {
+        const k = i * 7
+        const x = model[k]
+        const y = model[k + 1]
+        const z = model[k + 2]
+        const px = x * cy + z * sy
+        const z1 = z * cy - x * sy
+        const py = y * cp - z1 * sp
+        const pz = z1 * cp + y * sp
+        const zoom = 1 + pz * 0.07
+        const row = Math.round((H / 2 - 40 - py * SCALE * zoom) / ROW)
+        const col = Math.round((W / 2 - 8 + px * SCALE * zoom - (row & 1 ? GRID / 2 : 0)) / GRID)
+        const cell = col < 0 || col >= COLS || row < 0 || row >= ROWS ? -1 : row * COLS + col
+        spot[i] = cell
+        near[i] = pz
+        if (cell >= 0 && pz > depth[cell]) depth[cell] = pz
+      }
+      // Потом тон клетки: среднее по всему, что лежит на этой поверхности. Так края ровнее.
+      for (let i = 0; i < count; i++) {
+        const cell = spot[i]
+        if (cell < 0 || near[i] < depth[cell] - 0.07) continue
+        const k = i * 7
+        const lit = clamp(model[k + 3] * lx + model[k + 4] * ly + model[k + 5] * lz)
+        const g = model[k + 6]
+        // Свет даёт объём, склоны темнее гребня, дно борозды остаётся светлым каналом.
+        const channel = smooth((g - 0.72) / 0.22)
+        sum[cell] += (0.09 + 0.42 * (1 - lit) ** 1.3 + 0.34 * g * g) * (1 - channel)
+        hits[cell] += 1
+        const x = model[k]
+        const y = model[k + 1]
+        const z = model[k + 2]
+        for (const [ax, ay, az, power] of spots) {
+          const far = (x - ax) ** 2 + (y - ay) ** 2 + (z - az) ** 2
+          if (far < 0.09) glow[cell] = Math.max(glow[cell], (1 - far / 0.09) * power)
+        }
+      }
+      for (let cell = 0; cell < sum.length; cell++) dark[cell] = hits[cell] ? sum[cell] / hits[cell] : 0
+      const on = smooth(t / 1400)
+      for (let row = 0; row < ROWS; row++) {
+        for (let col = 0; col < COLS; col++) {
+          const cell = row * COLS + col
+          if (depth[cell] === -9) continue
+          const x = col * GRID + (row & 1 ? GRID / 2 : 0)
+          const y = row * ROW
+          const hot = smooth(glow[cell] * 1.8)
+          // Край силуэта чуть плотнее, чтобы форма читалась на светлом фоне.
+          const rim =
+            col === 0 || col === COLS - 1 || row === 0 || row === ROWS - 1 ||
+            depth[cell - 1] === -9 || depth[cell + 1] === -9 || depth[cell - COLS] === -9 || depth[cell + COLS] === -9
+          const d = rim ? Math.max(dark[cell], 0.32) : dark[cell]
+          const r = GRID * 0.66 * Math.sqrt(clamp(d + hot * 0.25)) * on
+          paint.add(tone(INK, hot), x, y, r)
+        }
+      }
       paint.paint(ctx)
     },
   }
