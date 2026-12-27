@@ -283,63 +283,125 @@ export function interview(): Scene {
   }
 }
 
-/** Манифест: отпечаток пальца. Поведение у каждого своё, по нему идёт луч. */
-export function print(): Scene {
+/** Манифест: мозг в профиль. По извилинам бегут сигналы. */
+export function brain(): Scene {
   const W = 1060
   const H = 714
-  const CX = 530
-  const CY = 357
-  const RX = 262
-  const RY = 334
-  const STEP = 12.4
-  // Разрывы линий заданы вручную: кольцо и место на линии в долях её длины.
-  const CUTS: [number, number][] = [
-    [3, 0.72], [4, 0.24], [5, 0.55], [6, 0.84], [7, 0.34], [8, 0.66], [9, 0.16],
-    [10, 0.5], [11, 0.8], [12, 0.28], [13, 0.62], [14, 0.12], [15, 0.44], [16, 0.74],
-  ]
-  const inside = (x: number, y: number) => ((x - CX) / RX) ** 2 + ((y - CY) / RY) ** 2 <= 1
-  const dots: { x: number; y: number; ring: number }[] = []
-  for (let ring = 1; ring <= 17; ring++) {
-    const r = ring * 15.6
-    const top = CY - 34
-    // Линия отпечатка: левая нога снизу вверх, дуга, правая нога вниз. Ноги уходят влево, как у петли.
-    const path: { x: number; y: number }[] = []
-    const put = (x: number, y: number) => {
-      const down = Math.max(0, y - top) / 300
-      path.push({ x: x - down * down * 34 + Math.sin(y / 74 + ring * 0.22) * 4, y })
+  type P = [number, number]
+  /** Кривая из кубических отрезков: начало и тройки «две опоры и конец». Точки идут с равным шагом. */
+  const curve = (start: P, parts: [P, P, P][], step: number) => {
+    const fine: P[] = [start]
+    let from = start
+    for (const [c1, c2, to] of parts) {
+      for (let i = 1; i <= 400; i++) {
+        const t = i / 400
+        const u = 1 - t
+        fine.push([0, 1].map((k) => u * u * u * from[k] + 3 * u * u * t * c1[k] + 3 * u * t * t * c2[k] + t * t * t * to[k]) as P)
+      }
+      from = to
     }
-    for (let y = CY + RY; y > top; y -= STEP) put(CX - r, y)
-    const n = Math.max(3, Math.round((Math.PI * r) / STEP))
-    for (let i = 0; i <= n; i++) {
-      const a = Math.PI + (Math.PI * i) / n
-      put(CX + Math.cos(a) * r, top + Math.sin(a) * r * 1.12)
+    const out: P[] = [start]
+    let walked = 0
+    for (let i = 1; i < fine.length; i++) {
+      walked += Math.hypot(fine[i][0] - fine[i - 1][0], fine[i][1] - fine[i - 1][1])
+      if (walked >= step) {
+        out.push(fine[i])
+        walked -= step
+      }
     }
-    for (let y = top + STEP; y < CY + RY; y += STEP) put(CX + r, y)
-    const shown = path.filter((p) => inside(p.x, p.y))
-    const cut = CUTS.find(([c]) => c === ring)
-    shown.forEach((p, k) => {
-      if (cut && Math.abs(k / shown.length - cut[1]) * shown.length < 1.6) return
-      dots.push({ x: p.x, y: p.y, ring })
-    })
+    return out
   }
-  // Сердцевина: короткая черта внутри первой петли.
-  for (let y = CY - 34; y <= CY + 74; y += STEP) dots.push({ x: CX - (Math.max(0, y - CY + 34) / 300) ** 2 * 34, y, ring: 1 })
+
+  // Большие полушария: лоб слева, внизу спереди височная доля.
+  const shell: [P, P, P][] = [
+    [[198, 425], [170, 370], [188, 308]],
+    [[180, 238], [228, 172], [300, 154]],
+    [[342, 94], [440, 68], [526, 90]],
+    [[602, 64], [712, 88], [756, 144]],
+    [[832, 160], [886, 232], [870, 300]],
+    [[902, 362], [866, 440], [794, 456]],
+    [[752, 478], [702, 470], [660, 466]],
+    [[620, 542], [500, 562], [420, 532]],
+    [[360, 520], [328, 488], [346, 458]],
+    [[318, 452], [288, 450], [262, 442]],
+  ]
+  const plain = curve([262, 442], shell, 1)
+  // Край волнистый: маленькие бугры по всей длине.
+  const edge = plain
+    .filter((_, i) => i % 11 === 0)
+    .map(([x, y], n, all): P => {
+      const a = all[(n + all.length - 1) % all.length]
+      const b = all[(n + 1) % all.length]
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
+      const bump = 7 * Math.abs(Math.sin((n * 11 * Math.PI) / 72)) - 3
+      return [x + ((b[1] - a[1]) / len) * bump, y - ((b[0] - a[0]) / len) * bump]
+    })
+
+  const FOLDS: [P, [P, P, P][]][] = [
+    [[346, 456], [[[420, 420], [500, 402], [598, 372]], [[642, 358], [682, 340], [700, 308]]]],
+    [[524, 92], [[[498, 150], [548, 182], [510, 232]], [[478, 274], [522, 312], [494, 378]]]],
+    [[304, 162], [[[334, 200], [298, 240], [350, 262]], [[392, 280], [368, 320], [424, 332]]]],
+    [[194, 312], [[[240, 298], [262, 342], [312, 330]], [[354, 322], [362, 372], [326, 408]]]],
+    [[396, 104], [[[398, 150], [452, 150], [436, 206]], [[424, 242], [452, 264], [442, 300]]]],
+    [[232, 226], [[[270, 214], [300, 250], [278, 286]]]],
+    [[622, 86], [[[600, 136], [662, 152], [632, 206]], [[610, 250], [662, 268], [648, 316]]]],
+    [[754, 150], [[[718, 180], [752, 222], [714, 246]], [[688, 268], [740, 304], [778, 290]]]],
+    [[866, 302], [[[828, 290], [808, 330], [826, 362]], [[840, 392], [798, 400], [790, 432]]]],
+    [[562, 150], [[[596, 182], [552, 226], [578, 262]], [[598, 292], [560, 306], [584, 336]]]],
+    [[384, 496], [[[444, 474], [502, 502], [560, 468]], [[610, 440], [662, 446], [702, 418]]]],
+    [[716, 388], [[[748, 362], [790, 386], [806, 350]]]],
+    [[196, 376], [[[222, 388], [254, 370], [272, 398]]]],
+  ]
+  const folds = FOLDS.map(([start, parts]) => curve(start, parts, 12))
+
+  // Мозжечок полосками и ствол.
+  const little: P[][] = [
+    curve([668, 476], [[[706, 484], [770, 478], [822, 462]], [[860, 492], [818, 552], [748, 556]], [[706, 558], [674, 528], [668, 476]]], 11),
+    curve([684, 500], [[[724, 512], [784, 506], [834, 486]]], 11),
+    curve([698, 524], [[[732, 536], [780, 532], [814, 516]]], 11),
+    curve([612, 500], [[[640, 540], [642, 590], [668, 644]]], 11),
+    curve([668, 520], [[[676, 560], [688, 596], [716, 634]]], 11),
+    curve([668, 644], [[[682, 652], [704, 648], [716, 634]]], 11),
+  ]
+
+  // Бледная заливка внутри контура, с отступом от линий.
+  const probe = document.createElement('canvas').getContext('2d')!
+  const area = new Path2D()
+  plain.forEach(([x, y], i) => (i ? area.lineTo(x, y) : area.moveTo(x, y)))
+  area.closePath()
+  const near = [...edge, ...folds.flat()]
+  const fill: P[] = []
+  for (let row = 0; row * 14 + 70 < 570; row++) {
+    for (let x = 170 + (row % 2) * 8; x < 900; x += 16) {
+      const y = 70 + row * 14
+      if (probe.isPointInPath(area, x, y) && near.every(([a, b]) => Math.hypot(a - x, b - y) > 13)) fill.push([x, y])
+    }
+  }
+
   const paint = layers(PALETTE)
   return {
     w: W,
     h: H,
-    reveal: 1900,
+    reveal: 2000,
     draw: (ctx, t) => {
-      const scan = -60 + ((t % 6000) / 6000) * 840
-      for (const d of dots) {
-        const on = smooth((t - d.ring * 70) / 600)
-        const hit = clamp(1 - Math.abs(d.y - scan) / 66)
-        const odd = d.ring % 2
-        paint.add(tone(odd ? INK : MUTED, smooth(hit * 1.6)), d.x, d.y, ((odd ? 4.9 : 4.2) + hit * 1.4) * on)
+      const on = smooth(t / 900)
+      // Волна от лба к затылку подсвечивает заливку.
+      const wave = 100 + ((t % 5200) / 5200) * 900
+      for (const [x, y] of fill) {
+        const hit = clamp(1 - Math.abs(x - wave) / 90)
+        paint.add(tone(MUTED, hit), x, y, (2.1 + hit * 1.6) * on)
       }
-      // Сам луч.
-      const beam = smooth((scan - 6) / 60) * smooth((708 - scan) / 60)
-      for (let x = 190; x <= 870; x += 13.6) paint.add(HOT, x, scan, 2.4 * beam * smooth((x - 180) / 140) * smooth((880 - x) / 140))
+      edge.forEach(([x, y], i) => paint.add(INK, x, y, 5.2 * smooth((t - (i / edge.length) * 1200) / 300)))
+      folds.forEach((fold, f) => {
+        // Сигнал пробегает по извилине, у каждой свой ритм.
+        const head = (((t / 1000) * (13 + (f % 4) * 2) + f * 17) % (fold.length + 34)) - 4
+        fold.forEach(([x, y], i) => {
+          const hit = i <= head ? clamp(1 - (head - i) / 9) : 0
+          const ends = Math.min(1, (Math.min(i, fold.length - 1 - i) + 2) / 4)
+          paint.add(tone(INK, hit), x, y, (4.6 * ends + hit * 2.4) * smooth((t - 500 - i * 26 - f * 40) / 300))
+        })
+      })
+      for (const line of little) for (const [x, y] of line) paint.add(INK, x, y, 4.4 * smooth((t - 1200) / 500))
       paint.paint(ctx)
     },
   }

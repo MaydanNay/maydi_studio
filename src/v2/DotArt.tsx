@@ -9,7 +9,7 @@ import artRanking from '../assets/art-ranking.webp'
 import artFunnel from '../assets/art-funnel.webp'
 import artBuild from '../assets/art-build.webp'
 import artInterview from '../assets/art-interview.webp'
-import artPrint from '../assets/art-print.webp'
+import artBrain from '../assets/art-brain.webp'
 import crowd from '../assets/crowd-walk.webp'
 import { useScene } from './dots'
 import { SCENES } from './scenes'
@@ -27,7 +27,7 @@ const ART_RATIO: Record<string, string> = {
   [artFunnel]: '1048 / 738',
   [artBuild]: '1048 / 738',
   [artInterview]: '1048 / 738',
-  [artPrint]: '1060 / 714',
+  [artBrain]: '1060 / 714',
 }
 
 function artStyle(src: string) {

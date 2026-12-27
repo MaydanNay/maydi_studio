@@ -8,12 +8,12 @@ import artRanking from '../assets/art-ranking.webp'
 import artFunnel from '../assets/art-funnel.webp'
 import artBuild from '../assets/art-build.webp'
 import artInterview from '../assets/art-interview.webp'
-import artPrint from '../assets/art-print.webp'
+import artBrain from '../assets/art-brain.webp'
 import burnDots from '../assets/dots/burn.bin?url'
 import networkDots from '../assets/dots/network.bin?url'
 import links from '../assets/dots/network-links.json'
 import partnersDots from '../assets/dots/partners.bin?url'
-import { build, funnel, interview, print, ranking } from './scenes-pages'
+import { brain, build, funnel, interview, ranking } from './scenes-pages'
 import { circle, clamp, css, layers, loadDots, mix, seeded, smooth, type RGB, type Scene } from './dots'
 
 const RED: RGB = [220, 36, 24]
@@ -468,7 +468,7 @@ export const SCENES: Record<string, () => Scene | Promise<Scene>> = {
   [artFunnel]: funnel,
   [artBuild]: build,
   [artInterview]: interview,
-  [artPrint]: print,
+  [artBrain]: brain,
   [artCreatives]: creatives,
   [artBurn]: burn,
   [artHelix]: helix,
