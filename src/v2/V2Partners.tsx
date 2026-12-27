@@ -52,7 +52,7 @@ function Hero() {
   const names = DIRECTORY_PARTNERS.map((p) => p.name)
   return (
     <>
-      <section className="v2-lhero v2-lhero--art">
+      <section className="v2-lhero v2-lhero--art v2-lhero--money">
         <div className="v2-wrap v2-lhero__row">
           <R className="v2-hero__text">
             <p className="v2-eyebrow">{T.hero.eyebrow}</p>
