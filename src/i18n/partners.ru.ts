@@ -128,7 +128,7 @@ export const partnersRu = {
     priceLabel: 'Твоя цена клиенту, % от розницы',
     promoDiscountLabel: 'Скидка клиенту от цены на сайте, %',
     hint: {
-      referral: 'Расчёт, если клиент платит каждый месяц. Проценты берутся от оплаты после НДС и комиссии банка.',
+      referral: '',
       resale: '',
     },
     clientsAria: 'Число клиентов',

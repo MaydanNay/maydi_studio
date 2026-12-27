@@ -268,7 +268,7 @@ function Cabinet() {
   const C = T.benefits.cabinet
   return (
     <Section id="partner-cabinet">
-      <Head eyebrow="В разработке" {...two(C.title, 'партнёра')} lead={C.lead} />
+      <Head eyebrow="Уже работает" {...two(C.title, 'партнёра')} lead={C.lead} />
       <div className="v2-row v2-row--2">
         <div className="v2-cell">
           <h3>{C.nowTitle}</h3>
