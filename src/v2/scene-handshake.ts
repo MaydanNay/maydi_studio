@@ -8,8 +8,8 @@ import { EMPTY, loadModel, pixelDots, rasterizer } from './mesh'
 export async function handshake(url: string): Promise<Scene> {
   // Размеры модели в миллиметрах, начало координат между ладонями. x вправо, y вверх, z к зрителю.
   const { count, at, normal, groove, faces: single } = await loadModel(url, [0.1, 0.1, 0.1])
-  const W = 1640
-  const H = 700
+  const W = 1420
+  const H = 690
   const GRID = 6.4
   const ROW = GRID * 0.866
   const CELL = GRID / 2

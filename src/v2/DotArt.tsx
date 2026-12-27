@@ -27,7 +27,7 @@ const ART_RATIO: Record<string, string> = {
   [artHelix]: '1158 / 511',
   [artNetwork]: '1060 / 714',
   [artPartners]: '1200 / 725',
-  [artHandshake]: '1640 / 700',
+  [artHandshake]: '1420 / 690',
   [artRanking]: '1048 / 738',
   [artFunnel]: '1048 / 738',
   [artBuild]: '1048 / 738',
