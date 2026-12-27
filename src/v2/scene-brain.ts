@@ -2,6 +2,9 @@ import { clamp, mix, smooth, type RGB, type Scene } from './dots'
 
 type Model = { count: number; at: Float32Array; normal: Float32Array; groove: Float32Array; faces: Uint16Array }
 
+/** Чуть длиннее и ниже оригинала: в изометрии длина сжимается, и мозг кажется круглым. */
+const STRETCH = [1, 1.2, 0.95]
+
 /** Модель мозга: сжатый файл, размер координат от -1 до 1. x вправо, y вперёд, z вверх. */
 async function loadModel(url: string): Promise<Model> {
   const response = await fetch(url)
@@ -16,7 +19,7 @@ async function loadModel(url: string): Promise<Model> {
     for (let i = 0; i < count; i++) {
       const code = data[from + i] | (data[from + count + i] << 8)
       value += code & 1 ? -(code + 1) / 2 : code / 2
-      at[i * 3 + axis] = value / 600
+      at[i * 3 + axis] = (value / 600) * STRETCH[axis]
     }
     from += count * 2
   }
@@ -124,14 +127,14 @@ export async function brain(url: string): Promise<Scene> {
     reveal: 1600,
     fps: 30,
     draw: (ctx, t) => {
-      const yaw = -2.2 + Math.sin(t / 3400) * 0.34
+      const yaw = -1.98 + Math.sin(t / 3400) * 0.26
       const pitch = 0.58 + Math.sin(t / 5200) * 0.06
       const [cy, sy, cp, sp] = [Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch)]
       const on = t / 1600
       // Очаги активности обходят кору, каждый загорается и гаснет в своём ритме.
       const spots = [0, 1, 2].map((i) => {
         const a = t / (2300 + i * 500) + i * 2.1
-        return [-0.42 + 0.3 * Math.sin(a * 1.3 + i), 0.62 * Math.cos(a), 0.34 + 0.3 * Math.sin(a * 0.9 + i * 2), smooth(0.62 + 0.6 * Math.sin(t / 900 + i * 2.1))]
+        return [-0.42 + 0.3 * Math.sin(a * 1.3 + i), 0.74 * Math.cos(a), 0.32 + 0.3 * Math.sin(a * 0.9 + i * 2), smooth(0.62 + 0.6 * Math.sin(t / 900 + i * 2.1))]
       })
 
       for (let i = 0; i < count; i++) {
