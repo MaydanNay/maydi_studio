@@ -197,9 +197,9 @@ html:has(.v2) :is(a, button, summary), html:has(.v2) :is(a, button, summary) * {
 .v2 .v2-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
 .v2 .v2-tags li { padding: 8px 16px; border-radius: 999px; background: #f1f1f0; font-size: 14px; }
 
-.v2 .v2-faq { border-top: 1px solid var(--line); }
+/* Над первым вопросом черты нет. */
 .v2 .v2-faq__item { border-bottom: 1px solid var(--line); }
-.v2 .v2-faq__item.is-open { box-shadow: 0 -1px 0 #1a1a1a; }
+.v2 .v2-faq__item.is-open:not(:first-child) { box-shadow: 0 -1px 0 #1a1a1a; }
 .v2 .v2-faq__item button { display: flex; justify-content: space-between; align-items: center; gap: 24px; width: 100%; padding: 22px 0; text-align: left; font-size: clamp(16px, 1.6vw, 20px); font-weight: 500; }
 .v2 .v2-faq__item i { font-style: normal; font-size: 28px; font-weight: 300; line-height: 1; transition: transform 0.3s; }
 .v2 .v2-faq__item.is-open i { transform: rotate(45deg); }
