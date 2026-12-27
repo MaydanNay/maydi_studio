@@ -1,6 +1,6 @@
 import { MotionConfig } from 'framer-motion'
 import artHelix from '../assets/art-helix.webp'
-import artPrint from '../assets/art-print.webp'
+import artBrain from '../assets/art-brain.webp'
 import { Brandify } from '../components/Brand'
 import type { LeadContext } from '../lib/leads'
 import { DotArt } from './DotArt'
@@ -96,7 +96,7 @@ export function V2Manifesto({ onBookCall }: { onBookCall: (ctx?: LeadContext) =>
                   <p>Искусственный интеллект победил гонку интеллектов. Но проиграл гонку эмпатии.</p>
                 </div>
               </R>
-              <DotArt src={artPrint} />
+              <DotArt src={artBrain} />
             </div>
           </section>
 
