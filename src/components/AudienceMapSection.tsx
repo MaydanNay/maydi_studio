@@ -132,8 +132,8 @@ export function AudienceMapSection({
           </p>
           <h2 className="font-sans text-[clamp(1.6rem,4vw,3rem)] font-medium uppercase leading-[1.06] tracking-[0.04em] text-[#111111]">
             <LineReveal delay={0.05}>
-              <span className="block">{compact ? 'В каких странах' : 'На каких рынках'}</span>
-              <span className="block">{compact ? 'есть AI-люди' : 'можно тестировать'}</span>
+              <span className="block">{compact ? 'Тестируй на AI-людях' : 'На каких рынках'}</span>
+              <span className="block">{compact ? 'из Казахстана, России и других стран' : 'можно тестировать'}</span>
             </LineReveal>
           </h2>
           <FadeUp delay={0.12}>
