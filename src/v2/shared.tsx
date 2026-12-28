@@ -283,6 +283,7 @@ export function Footer({ onBookCall }: { onBookCall: () => void }) {
         <div className="v2-footer__bottom">
           <div className="v2-footer__legal">
             <p>© 2026 mimora</p>
+            <p>Пн–Сб, 10:00–20:00</p>
             <ContactsHover variant="text" />
           </div>
           <AudienceModeSwitch />
