@@ -123,7 +123,7 @@ function List() {
   )
 }
 
-/** Страница партнёра. Описание и контакты добавим позже, пока только имя и аватарка. */
+/** Страница партнёра. Если своих контактов у партнёра нет, знакомим через нашу почту. */
 function Profile({ id }: { id: string }) {
   const partner = DIRECTORY_PARTNERS.find((p) => p.id === id)
   const back = (
@@ -157,7 +157,26 @@ function Profile({ id }: { id: string }) {
         <div id="partner-contact" className="v2-facts">
           <h2>{L.profile.contactTitle}</h2>
           <div>
-            <p>{L.profile.contactSoon}</p>
+            {partner.link || partner.contacts?.length ? (
+              <div className="v2-ctas">
+                {[
+                  ...(partner.link ? [{ label: new URL(partner.link).hostname, href: partner.link }] : []),
+                  ...(partner.contacts ?? []),
+                ].map((c) => (
+                  <a key={c.href} href={c.href} className="v2-link" target="_blank" rel="noopener noreferrer">
+                    {c.label}
+                    <span aria-hidden> ↗</span>
+                  </a>
+                ))}
+              </div>
+            ) : (
+              <p>
+                Напишите нам, и мы вас познакомим:{' '}
+                <a href="mailto:diana@mimora.io" className="v2-inline">
+                  diana@mimora.io
+                </a>
+              </p>
+            )}
           </div>
         </div>
       </div>
